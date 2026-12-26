@@ -1,0 +1,8 @@
+# Verified with CPython 3.12.14 on 2026-12-26.
+# Generator: numpy, scipy, soundfile (bundled libsndfile writes OGG Vorbis and WAV).
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+# Validator only: supplies an ffmpeg executable for the independent ebur128 check.
+# It is not used to synthesise or encode the delivered audio.
+imageio-ffmpeg==0.8.2

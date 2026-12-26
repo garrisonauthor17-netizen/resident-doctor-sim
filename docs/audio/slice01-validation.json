@@ -1,0 +1,5446 @@
+{
+  "meta": {
+    "packId": "resident-doctor-audio-slice-01",
+    "packVersion": "1.0.0",
+    "generatedAt": "2026-12-26T09:44:47Z",
+    "manifestSha256": "66832ef810bd1b2a59e29c3fe3e85212bdbf52395d867236560b82bfb289219c",
+    "environment": {
+      "python": "3.12.14",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "soundfile": "0.14.0",
+      "libsndfile": "1.2.2",
+      "ffmpeg": "D:\\resident_audio_work\\docs\\audio\\.deps\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe",
+      "platform": "Windows-11-10.0.26300-SP0"
+    },
+    "verdict": "pass",
+    "counts": {
+      "total": 289,
+      "passed": 289,
+      "failed": 0
+    },
+    "bgmTotalSeconds": 248.0,
+    "loopReports": [
+      {
+        "id": "MUS-01",
+        "slug": "bgm-day-shift",
+        "file": "bgm/bgm-day-shift.ogg",
+        "bytes": 1949972,
+        "sha256": "4ba8ecbfe9616357b299102d7904ba3d296e7742d490bf4b0d4265a58cc2e622",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 5184000,
+        "decodedDurationSeconds": 108.0,
+        "format": "OGG Vorbis",
+        "codecBitrateKbps": 144.44,
+        "integratedLufs": -19.36,
+        "lufsUngated": -22.37,
+        "momentaryMaxLufs": -13.81,
+        "truePeakDbtp": -5.6,
+        "samplePeakDbfs": -5.61,
+        "rmsDbfs": -21.4,
+        "dcOffset": 1.79e-06,
+        "targetIntegratedLufs": -19.4,
+        "integratedLufsDelta": 0.04,
+        "ffmpegEbur128": {
+          "integratedLufs": -19.4,
+          "truePeakDbtp": -5.6
+        },
+        "seam": {
+          "wrapStepAbs": 0.0027654,
+          "wrapStepDbfs": -54.18,
+          "wrapStepRelRmsDb": -32.77,
+          "wrapStepVsInteriorP9999": 0.0888,
+          "wrapSecondDiffVsInteriorP9999": 0.3574,
+          "seam50msRmsDbfs": -21.2,
+          "seam50msRmsVsMedian": 1.1018,
+          "seam50msRmsVsQuietestWindow": 4.3441,
+          "seam25msPeakVsGlobalPeak": 0.4431,
+          "interiorAdjacentStepP9999": 0.0311408,
+          "interiorSecondDiffP9999": 0.0039079
+        }
+      },
+      {
+        "id": "MUS-02",
+        "slug": "bgm-risk-tightening",
+        "file": "bgm/bgm-risk-tightening.ogg",
+        "bytes": 995040,
+        "sha256": "4bcb2974afcc6c89953f1d54d0278c4420836e53462ff8068e435109e63a93d2",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 2880000,
+        "decodedDurationSeconds": 60.0,
+        "format": "OGG Vorbis",
+        "codecBitrateKbps": 132.67,
+        "integratedLufs": -18.95,
+        "lufsUngated": -21.97,
+        "momentaryMaxLufs": -15.44,
+        "truePeakDbtp": -7.91,
+        "samplePeakDbfs": -7.91,
+        "rmsDbfs": -21.2,
+        "dcOffset": 6.94e-06,
+        "targetIntegratedLufs": -19.0,
+        "integratedLufsDelta": 0.05,
+        "ffmpegEbur128": {
+          "integratedLufs": -19.0,
+          "truePeakDbtp": -7.9
+        },
+        "seam": {
+          "wrapStepAbs": 0.0028898,
+          "wrapStepDbfs": -53.79,
+          "wrapStepRelRmsDb": -32.6,
+          "wrapStepVsInteriorP9999": 0.1346,
+          "wrapSecondDiffVsInteriorP9999": 0.6942,
+          "seam50msRmsDbfs": -23.45,
+          "seam50msRmsVsMedian": 0.8204,
+          "seam50msRmsVsQuietestWindow": 2.3167,
+          "seam25msPeakVsGlobalPeak": 0.5318,
+          "interiorAdjacentStepP9999": 0.0214646,
+          "interiorSecondDiffP9999": 0.0043995
+        }
+      },
+      {
+        "id": "MUS-03",
+        "slug": "bgm-review-warmth",
+        "file": "bgm/bgm-review-warmth.ogg",
+        "bytes": 1375184,
+        "sha256": "2f824ace07e3f0de0f62b792ab733ee948c0bde060279932582ec2cdd99d1b04",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 3840000,
+        "decodedDurationSeconds": 80.0,
+        "format": "OGG Vorbis",
+        "codecBitrateKbps": 137.52,
+        "integratedLufs": -19.45,
+        "lufsUngated": -22.46,
+        "momentaryMaxLufs": -13.63,
+        "truePeakDbtp": -7.56,
+        "samplePeakDbfs": -7.56,
+        "rmsDbfs": -21.67,
+        "dcOffset": 2.86e-06,
+        "targetIntegratedLufs": -19.5,
+        "integratedLufsDelta": 0.05,
+        "ffmpegEbur128": {
+          "integratedLufs": -19.5,
+          "truePeakDbtp": -7.6
+        },
+        "seam": {
+          "wrapStepAbs": 0.0026063,
+          "wrapStepDbfs": -54.69,
+          "wrapStepRelRmsDb": -33.02,
+          "wrapStepVsInteriorP9999": 0.0966,
+          "wrapSecondDiffVsInteriorP9999": 0.3447,
+          "seam50msRmsDbfs": -24.57,
+          "seam50msRmsVsMedian": 0.7879,
+          "seam50msRmsVsQuietestWindow": 1.7857,
+          "seam25msPeakVsGlobalPeak": 0.4985,
+          "interiorAdjacentStepP9999": 0.0269789,
+          "interiorSecondDiffP9999": 0.0033757
+        }
+      },
+      {
+        "id": "AMB-01",
+        "slug": "amb-day-clinic-roomtone",
+        "file": "ambience/amb-day-clinic-roomtone.ogg",
+        "bytes": 770722,
+        "sha256": "34f47fc0acee8a1604607e6f5d3a9b8428ceb8cb8acf8afe1d892acc057b2ec8",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 1920000,
+        "decodedDurationSeconds": 40.0,
+        "format": "OGG Vorbis",
+        "codecBitrateKbps": 154.14,
+        "integratedLufs": -26.07,
+        "lufsUngated": -29.07,
+        "momentaryMaxLufs": -24.93,
+        "truePeakDbtp": -12.67,
+        "samplePeakDbfs": -12.67,
+        "rmsDbfs": -26.81,
+        "dcOffset": 1.374e-05,
+        "targetIntegratedLufs": -26.0,
+        "integratedLufsDelta": -0.07,
+        "ffmpegEbur128": {
+          "integratedLufs": -26.1,
+          "truePeakDbtp": -12.7
+        },
+        "seam": {
+          "wrapStepAbs": 0.0013598,
+          "wrapStepDbfs": -60.34,
+          "wrapStepRelRmsDb": -33.53,
+          "wrapStepVsInteriorP9999": 0.1585,
+          "wrapSecondDiffVsInteriorP9999": 0.7155,
+          "seam50msRmsDbfs": -26.21,
+          "seam50msRmsVsMedian": 1.0941,
+          "seam50msRmsVsQuietestWindow": 1.7212,
+          "seam25msPeakVsGlobalPeak": 0.6288,
+          "interiorAdjacentStepP9999": 0.0085817,
+          "interiorSecondDiffP9999": 0.0027577
+        }
+      },
+      {
+        "id": "AMB-02",
+        "slug": "amb-waiting-time-bed",
+        "file": "ambience/amb-waiting-time-bed.ogg",
+        "bytes": 436586,
+        "sha256": "22f2fbdb1289f9dd8591f9002fe34a06dba270b06549bc13b682a6cd3cf6342b",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 1152000,
+        "decodedDurationSeconds": 24.0,
+        "format": "OGG Vorbis",
+        "codecBitrateKbps": 145.53,
+        "integratedLufs": -26.31,
+        "lufsUngated": -29.34,
+        "momentaryMaxLufs": -24.02,
+        "truePeakDbtp": -14.44,
+        "samplePeakDbfs": -14.44,
+        "rmsDbfs": -28.24,
+        "dcOffset": 2.973e-05,
+        "targetIntegratedLufs": -26.3,
+        "integratedLufsDelta": -0.01,
+        "ffmpegEbur128": {
+          "integratedLufs": -26.3,
+          "truePeakDbtp": -14.4
+        },
+        "seam": {
+          "wrapStepAbs": 0.0017766,
+          "wrapStepDbfs": -58.02,
+          "wrapStepRelRmsDb": -29.78,
+          "wrapStepVsInteriorP9999": 0.2677,
+          "wrapSecondDiffVsInteriorP9999": 0.4305,
+          "seam50msRmsDbfs": -29.51,
+          "seam50msRmsVsMedian": 0.8564,
+          "seam50msRmsVsQuietestWindow": 1.9819,
+          "seam25msPeakVsGlobalPeak": 0.5486,
+          "interiorAdjacentStepP9999": 0.0066355,
+          "interiorSecondDiffP9999": 0.0011124
+        }
+      }
+    ],
+    "sfxReports": [
+      {
+        "id": "SFX-01",
+        "slug": "sfx-01-select",
+        "file": "sfx/sfx-01-select.wav",
+        "durationMs": 60,
+        "frames": 2880,
+        "bytes": 5804,
+        "sha256": "559bff8ddc36fe55f23553ecb1a08ed039ef30a4a2a93de6fa7a7e37055cb243",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -5.2,
+        "integratedLufs": null,
+        "lufsUngated": -13.12,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -5.19,
+        "samplePeakDbfs": -5.2,
+        "rmsDbfs": -12.56,
+        "dcOffset": 0.00010291,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.07620239,
+          "maxAbsLast1ms": 3.052e-05,
+          "peakSampleClipped": 0,
+          "crestDb": 7.36
+        }
+      },
+      {
+        "id": "SFX-02",
+        "slug": "sfx-02-confirm",
+        "file": "sfx/sfx-02-confirm.wav",
+        "durationMs": 220,
+        "frames": 10560,
+        "bytes": 21164,
+        "sha256": "794094cf27cb9ca41b70c85a3a7b1fe44130901550f19548f5b2256b51ccf3ee",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.2,
+        "integratedLufs": null,
+        "lufsUngated": -16.63,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.19,
+        "samplePeakDbfs": -4.2,
+        "rmsDbfs": -16.08,
+        "dcOffset": 2.172e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.0133667,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 11.88
+        }
+      },
+      {
+        "id": "SFX-03",
+        "slug": "sfx-03-cancel",
+        "file": "sfx/sfx-03-cancel.wav",
+        "durationMs": 150,
+        "frames": 7200,
+        "bytes": 14444,
+        "sha256": "8d3ecfb4d60805f847db1dbb6037bf3f40b9db6f9c19c5e4f21f51924e251dc2",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -5.4,
+        "integratedLufs": null,
+        "lufsUngated": -16.87,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -5.39,
+        "samplePeakDbfs": -5.4,
+        "rmsDbfs": -16.23,
+        "dcOffset": 6.1e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.03967285,
+          "maxAbsLast1ms": 3.052e-05,
+          "peakSampleClipped": 0,
+          "crestDb": 10.83
+        }
+      },
+      {
+        "id": "SFX-04",
+        "slug": "sfx-04-neutral-notice",
+        "file": "sfx/sfx-04-neutral-notice.wav",
+        "durationMs": 260,
+        "frames": 12480,
+        "bytes": 25004,
+        "sha256": "9c591dda2383a23b507e21781ba9a1cd187d9a812bb2bb657cd490b30127426c",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.7,
+        "integratedLufs": null,
+        "lufsUngated": -17.1,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.69,
+        "samplePeakDbfs": -4.7,
+        "rmsDbfs": -16.61,
+        "dcOffset": 2.498e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.00979614,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 11.91
+        }
+      },
+      {
+        "id": "SFX-05",
+        "slug": "sfx-05-page-turn",
+        "file": "sfx/sfx-05-page-turn.wav",
+        "durationMs": 300,
+        "frames": 14400,
+        "bytes": 28844,
+        "sha256": "517131e21500d7a31d2cfa8a7ad557fd9ec6f4b8b7ef19d2104cb8e0770217c2",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -5.0,
+        "integratedLufs": null,
+        "lufsUngated": -22.04,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.95,
+        "samplePeakDbfs": -5.0,
+        "rmsDbfs": -23.82,
+        "dcOffset": 1.55e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.0,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 18.82
+        }
+      },
+      {
+        "id": "SFX-06",
+        "slug": "sfx-06-time-advance",
+        "file": "sfx/sfx-06-time-advance.wav",
+        "durationMs": 150,
+        "frames": 7200,
+        "bytes": 14444,
+        "sha256": "6cf326a60a8d30290cd9db50ce230137f614c1162e692affe287ac6f7b688c49",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.9,
+        "integratedLufs": null,
+        "lufsUngated": -15.17,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.89,
+        "samplePeakDbfs": -4.9,
+        "rmsDbfs": -14.37,
+        "dcOffset": 0.00012797,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.05148315,
+          "maxAbsLast1ms": 3.052e-05,
+          "peakSampleClipped": 0,
+          "crestDb": 9.47
+        }
+      },
+      {
+        "id": "SFX-07",
+        "slug": "sfx-07-check-result",
+        "file": "sfx/sfx-07-check-result.wav",
+        "durationMs": 380,
+        "frames": 18240,
+        "bytes": 36524,
+        "sha256": "92a892f976cad80375e6028592350bc956c120f70eb1ba7fb0b34820bcb49eea",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.2,
+        "integratedLufs": null,
+        "lufsUngated": -15.84,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.19,
+        "samplePeakDbfs": -4.2,
+        "rmsDbfs": -15.23,
+        "dcOffset": 3.612e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.05801392,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 11.03
+        }
+      },
+      {
+        "id": "SFX-08",
+        "slug": "sfx-08-consult-request",
+        "file": "sfx/sfx-08-consult-request.wav",
+        "durationMs": 360,
+        "frames": 17280,
+        "bytes": 34604,
+        "sha256": "8d993f3e10da388ee9548097d247cfe08f1eeccb2bf7e2d1b77130f6c25135ff",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.5,
+        "integratedLufs": null,
+        "lufsUngated": -12.47,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.49,
+        "samplePeakDbfs": -4.5,
+        "rmsDbfs": -11.69,
+        "dcOffset": 3.842e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.08267212,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 7.19
+        }
+      },
+      {
+        "id": "SFX-09",
+        "slug": "sfx-09-receipt-ack",
+        "file": "sfx/sfx-09-receipt-ack.wav",
+        "durationMs": 200,
+        "frames": 9600,
+        "bytes": 19244,
+        "sha256": "c8b0a8940da643342da918f00795288785b1fd3c67ea8e24c17038808705bdcd",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.8,
+        "integratedLufs": null,
+        "lufsUngated": -15.28,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.79,
+        "samplePeakDbfs": -4.8,
+        "rmsDbfs": -14.95,
+        "dcOffset": 5.315e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.09292603,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 10.15
+        }
+      },
+      {
+        "id": "SFX-10",
+        "slug": "sfx-10-handover-complete",
+        "file": "sfx/sfx-10-handover-complete.wav",
+        "durationMs": 480,
+        "frames": 23040,
+        "bytes": 46124,
+        "sha256": "826fa72fcdde8e948ead1ccb2e8c117ec6cbe2aad33982c6671462182d6ebbac",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -3.8,
+        "integratedLufs": null,
+        "lufsUngated": -17.51,
+        "momentaryMaxLufs": -16.73,
+        "truePeakDbtp": -3.79,
+        "samplePeakDbfs": -3.8,
+        "rmsDbfs": -16.89,
+        "dcOffset": 8.38e-06,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.02340698,
+          "maxAbsLast1ms": 3.052e-05,
+          "peakSampleClipped": 0,
+          "crestDb": 13.09
+        }
+      },
+      {
+        "id": "SFX-11",
+        "slug": "sfx-11-clue-noticed",
+        "file": "sfx/sfx-11-clue-noticed.wav",
+        "durationMs": 420,
+        "frames": 20160,
+        "bytes": 40364,
+        "sha256": "50b1aefaecb6c0334e1ff9758783cbf37c64d0119e3e91462ba4527d3244a838",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.4,
+        "integratedLufs": null,
+        "lufsUngated": -16.26,
+        "momentaryMaxLufs": -16.05,
+        "truePeakDbtp": -4.39,
+        "samplePeakDbfs": -4.4,
+        "rmsDbfs": -15.72,
+        "dcOffset": 9.21e-06,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.05773926,
+          "maxAbsLast1ms": 3.052e-05,
+          "peakSampleClipped": 0,
+          "crestDb": 11.32
+        }
+      },
+      {
+        "id": "SFX-12",
+        "slug": "sfx-12-reassess-reminder",
+        "file": "sfx/sfx-12-reassess-reminder.wav",
+        "durationMs": 480,
+        "frames": 23040,
+        "bytes": 46124,
+        "sha256": "d062f8118559bf83e10fbea791accf845cc08abb553f2dcd24e80a16f89fd957",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.6,
+        "integratedLufs": null,
+        "lufsUngated": -14.05,
+        "momentaryMaxLufs": -13.31,
+        "truePeakDbtp": -4.59,
+        "samplePeakDbfs": -4.6,
+        "rmsDbfs": -13.39,
+        "dcOffset": 3.055e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.03363037,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 8.79
+        }
+      },
+      {
+        "id": "SFX-13",
+        "slug": "sfx-13-unavailable",
+        "file": "sfx/sfx-13-unavailable.wav",
+        "durationMs": 200,
+        "frames": 9600,
+        "bytes": 19244,
+        "sha256": "671237dcc16bf09beac8e7cafd54f41a112c541f0a20da8bba0fd7455f8074aa",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -5.6,
+        "integratedLufs": null,
+        "lufsUngated": -14.78,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -5.59,
+        "samplePeakDbfs": -5.6,
+        "rmsDbfs": -13.62,
+        "dcOffset": 4.35e-06,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.01104736,
+          "maxAbsLast1ms": 3.052e-05,
+          "peakSampleClipped": 0,
+          "crestDb": 8.02
+        }
+      },
+      {
+        "id": "SFX-14",
+        "slug": "sfx-14-critical-time-window",
+        "file": "sfx/sfx-14-critical-time-window.wav",
+        "durationMs": 620,
+        "frames": 29760,
+        "bytes": 59564,
+        "sha256": "daedde83a4a21e053781b3d554ced04751c676e6f2ec2cd4001cae5f5c76bfcf",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -3.3,
+        "integratedLufs": null,
+        "lufsUngated": -14.19,
+        "momentaryMaxLufs": -12.7,
+        "truePeakDbtp": -3.29,
+        "samplePeakDbfs": -3.3,
+        "rmsDbfs": -13.59,
+        "dcOffset": 2.415e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.06015015,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 10.29
+        }
+      },
+      {
+        "id": "SFX-15",
+        "slug": "sfx-15-review-enter",
+        "file": "sfx/sfx-15-review-enter.wav",
+        "durationMs": 420,
+        "frames": 20160,
+        "bytes": 40364,
+        "sha256": "2ea70e393673678e270aefb0c7dc18b2d7288c44eab29ee4a0fc1bdc2dd998c6",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -4.6,
+        "integratedLufs": null,
+        "lufsUngated": -14.89,
+        "momentaryMaxLufs": -14.68,
+        "truePeakDbtp": -4.59,
+        "samplePeakDbfs": -4.6,
+        "rmsDbfs": -14.35,
+        "dcOffset": 2.506e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.04559326,
+          "maxAbsLast1ms": 3.052e-05,
+          "peakSampleClipped": 0,
+          "crestDb": 9.75
+        }
+      },
+      {
+        "id": "SFX-16",
+        "slug": "sfx-16-review-complete",
+        "file": "sfx/sfx-16-review-complete.wav",
+        "durationMs": 760,
+        "frames": 36480,
+        "bytes": 73004,
+        "sha256": "3a4b477f021b14f2ea4afe1825544056bab19779d51994c3e0245e6a926eb679",
+        "subtype": "PCM_16",
+        "targetSamplePeakDbfs": -3.7,
+        "integratedLufs": null,
+        "lufsUngated": -15.88,
+        "momentaryMaxLufs": -14.61,
+        "truePeakDbtp": -3.69,
+        "samplePeakDbfs": -3.7,
+        "rmsDbfs": -15.35,
+        "dcOffset": 1.174e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "edges": {
+          "firstAbs": 0.0,
+          "lastAbs": 0.0,
+          "maxAbsFirst1ms": 0.06396484,
+          "maxAbsLast1ms": 0.0,
+          "peakSampleClipped": 0,
+          "crestDb": 11.65
+        }
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "PK-01",
+      "group": "packaging",
+      "description": "manifest 声明 21 个条目：3 BGM + 2 环境 + 16 SFX",
+      "status": "pass",
+      "measured": {
+        "assets": 21
+      }
+    },
+    {
+      "id": "PK-02",
+      "group": "packaging",
+      "description": "恰好 3 条 BGM",
+      "status": "pass"
+    },
+    {
+      "id": "PK-03",
+      "group": "packaging",
+      "description": "恰好 2 条环境循环",
+      "status": "pass"
+    },
+    {
+      "id": "PK-04",
+      "group": "packaging",
+      "description": "恰好 16 条短 SFX",
+      "status": "pass"
+    },
+    {
+      "id": "PK-05",
+      "group": "packaging",
+      "description": "语义 ID 无重复且编号连续",
+      "status": "pass"
+    },
+    {
+      "id": "PK-06",
+      "group": "packaging",
+      "description": "slug 无重复",
+      "status": "pass"
+    },
+    {
+      "id": "PK-07",
+      "group": "packaging",
+      "description": "所有文件位于 public/audio/slice-01 之下",
+      "status": "pass"
+    },
+    {
+      "id": "PK-08",
+      "group": "packaging",
+      "description": "循环为 OGG，SFX 为 WAV",
+      "status": "pass"
+    },
+    {
+      "id": "PK-09",
+      "group": "packaging",
+      "description": "包目录内无清单外音频文件或残留临时文件",
+      "status": "pass",
+      "measured": {
+        "onDisk": [
+          "ambience/amb-day-clinic-roomtone.ogg",
+          "ambience/amb-waiting-time-bed.ogg",
+          "bgm/bgm-day-shift.ogg",
+          "bgm/bgm-review-warmth.ogg",
+          "bgm/bgm-risk-tightening.ogg",
+          "sfx/sfx-01-select.wav",
+          "sfx/sfx-02-confirm.wav",
+          "sfx/sfx-03-cancel.wav",
+          "sfx/sfx-04-neutral-notice.wav",
+          "sfx/sfx-05-page-turn.wav",
+          "sfx/sfx-06-time-advance.wav",
+          "sfx/sfx-07-check-result.wav",
+          "sfx/sfx-08-consult-request.wav",
+          "sfx/sfx-09-receipt-ack.wav",
+          "sfx/sfx-10-handover-complete.wav",
+          "sfx/sfx-11-clue-noticed.wav",
+          "sfx/sfx-12-reassess-reminder.wav",
+          "sfx/sfx-13-unavailable.wav",
+          "sfx/sfx-14-critical-time-window.wav",
+          "sfx/sfx-15-review-enter.wav",
+          "sfx/sfx-16-review-complete.wav"
+        ],
+        "unexpected": [],
+        "missing": []
+      }
+    },
+    {
+      "id": "PK-10",
+      "group": "packaging",
+      "description": "清单只引用本任务自有音频/文档/独立模块范围",
+      "status": "pass"
+    },
+    {
+      "id": "PK-11",
+      "group": "packaging",
+      "description": "3 条 BGM 成品总时长在 3.25–5 分钟区间",
+      "status": "pass",
+      "measured": {
+        "seconds": 248.0,
+        "display": "4:08"
+      },
+      "threshold": "195–300 s"
+    },
+    {
+      "id": "PK-12",
+      "group": "provenance",
+      "description": "每个条目均登记原创程序化合成、CC BY-NC-SA 4.0、无外部音频输入",
+      "status": "pass"
+    },
+    {
+      "id": "PK-13",
+      "group": "provenance",
+      "description": "清单声明未使用采样/录音/第三方音频/CC0 回退",
+      "status": "pass",
+      "measured": "100% original procedural synthesis in Python (numpy/scipy/soundfile); zero budget; no samples, recordings, third-party music/sound effects, subscriptions, or AI audio generators used"
+    },
+    {
+      "id": "PK-14",
+      "group": "integration",
+      "description": "清单默认静音并要求首次用户手势",
+      "status": "pass",
+      "measured": {
+        "defaultMuted": true,
+        "requiresFirstGesture": true
+      }
+    },
+    {
+      "id": "INT-01",
+      "group": "integration-contract",
+      "description": "接入契约声明三条独立音量通道、默认值在 0..1 内且不持久化启用/场景状态",
+      "status": "pass",
+      "measured": {
+        "channels": [
+          "music",
+          "ambience",
+          "sfx"
+        ],
+        "defaultVolumes": {
+          "music": 0.6,
+          "ambience": 0.5,
+          "sfx": 0.75
+        },
+        "persistence": "Only the three volumes are stored under localStorage key resident-doctor.audio.slice01.v1 as {version:1,volumes}. enabled/muted and scene are never persisted: every page load starts silent and needs a fresh user gesture."
+      }
+    },
+    {
+      "id": "INT-02",
+      "group": "integration-contract",
+      "description": "接入契约把减少动效与音频开关分离，且循环播放不使用播放端交叉淡化",
+      "status": "pass"
+    },
+    {
+      "id": "INT-03",
+      "group": "integration-contract",
+      "description": "循环登记说明实测范围（解码 OGG/主母带），无残留的播放端交叉淡化建议字段",
+      "status": "pass",
+      "measured": {
+        "declaredLoops": 5
+      }
+    },
+    {
+      "id": "ENV-01",
+      "group": "environment",
+      "description": "检测到可选 ffmpeg，用于独立 EBU R128 交叉校验",
+      "status": "pass",
+      "measured": "D:\\resident_audio_work\\docs\\audio\\.deps\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe"
+    },
+    {
+      "id": "MUS-01-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": "4ba8ecbfe9616357b299102d7904ba3d296e7742d490bf4b0d4265a58cc2e622"
+    },
+    {
+      "id": "MUS-01-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "bytes": 1949972,
+        "manifestBytes": 1949972
+      }
+    },
+    {
+      "id": "MUS-01-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "format": "OGG",
+        "subtype": "VORBIS",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 5184000,
+        "bytes": 1949972
+      }
+    },
+    {
+      "id": "MUS-01-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 90.000–120.000 s",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": 108.0,
+      "threshold": [
+        90.0,
+        120.0
+      ]
+    },
+    {
+      "id": "MUS-01-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "decodedSeconds": 108.0,
+        "manifestSeconds": 108.0
+      }
+    },
+    {
+      "id": "MUS-01-FRAMES",
+      "group": "duration",
+      "description": "解码帧数与标称循环长度精确相等（无编码器尾部补齐）",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "frames": 5184000,
+        "seconds": 108.0
+      }
+    },
+    {
+      "id": "MUS-01-LUFS",
+      "group": "loudness",
+      "description": "BS.1770-4 综合响度落入目标区间 -20.0–-18.0 LUFS 且偏离设计目标 ≤ 0.8 LU",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "integratedLufs": -19.36,
+        "target": -19.4,
+        "delta": 0.04
+      },
+      "threshold": {
+        "range": [
+          -20.0,
+          -18.0
+        ],
+        "maxAbsDelta": 0.8
+      }
+    },
+    {
+      "id": "MUS-01-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 -1.8 dBTP",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": -5.6,
+      "threshold": -1.8
+    },
+    {
+      "id": "MUS-01-HEADROOM",
+      "group": "loudness",
+      "description": "sample peak 低于 −1.0 dBFS，无满刻度削波样本",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "samplePeakDbfs": -5.61,
+        "clippedSamples": 0
+      },
+      "threshold": -1.0
+    },
+    {
+      "id": "MUS-01-DC",
+      "group": "dc",
+      "description": "声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": 1.79e-06,
+      "threshold": 0.001
+    },
+    {
+      "id": "MUS-01-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "解码后实测响度、真峰值、帧数与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "integratedLufs": -19.36,
+        "manifestIntegratedLufs": -19.36,
+        "truePeakDbtp": -5.6,
+        "manifestTruePeakDbtp": -5.6
+      }
+    },
+    {
+      "id": "MUS-01-FFMPEG-I",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 综合响度与 audio_common 实测差异 ≤ 0.35 LU",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "ffmpegLufs": -19.4,
+        "audioCommonLufs": -19.36,
+        "delta": -0.04
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "MUS-01-FFMPEG-TP",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 真峰值与 4× 过采样实测差异 ≤ 0.35 dB",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "ffmpegDbtp": -5.6,
+        "measuredDbtp": -5.6,
+        "delta": 0.0
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "MUS-01-SEAM-STEP",
+      "group": "loop-seam",
+      "description": "回绕首步差 ≤ 相邻样本步差内部分布 P99.99 的 6 倍（无阶跃爆音）",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "wrapStepAbs": 0.0027654,
+        "wrapStepRelRmsDb": -32.77,
+        "ratioToInteriorP9999": 0.0888,
+        "interiorP9999": 0.0311408
+      },
+      "threshold": "≤ 6.0× interior P99.99"
+    },
+    {
+      "id": "MUS-01-SEAM-D2",
+      "group": "loop-seam",
+      "description": "跨缝二阶差分 ≤ 内部分布 P99.99 的 8 倍（无折角/断点）",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "ratioToInteriorP9999": 0.3574,
+        "interiorP9999": 0.0039079
+      },
+      "threshold": "≤ 8.0× interior P99.99"
+    },
+    {
+      "id": "MUS-01-SEAM-RMS",
+      "group": "loop-seam",
+      "description": "跨缝 50 ms 窗口 RMS 在内部 50 ms 窗口的 0.5–1.6 倍内（无塌陷/突起）",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "seam50msRmsVsMedian": 1.1018,
+        "seam50msRmsVsQuietestWindow": 4.3441,
+        "seam50msRmsDbfs": -21.2
+      },
+      "threshold": [
+        0.5,
+        1.6
+      ]
+    },
+    {
+      "id": "MUS-01-SEAM-PEAK",
+      "group": "loop-seam",
+      "description": "跨缝 ±25 ms 内最大采样值不超过全曲峰值的 1.05 倍（无边界过响尖峰）",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": 0.4431,
+      "threshold": 1.05
+    },
+    {
+      "id": "MUS-01-LOOP-META",
+      "group": "loop-seam",
+      "description": "循环元数据标注 0 起止、无淡入淡出、无交叉淡化依赖",
+      "status": "pass",
+      "assetId": "MUS-01",
+      "measured": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 108000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis: every pad note, pluck, pulse, rustle, echo and reverb tail is wrap-added/convolved modulo the 108.000 s buffer length; zero crossfade editing; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      }
+    },
+    {
+      "id": "MUS-02-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": "4bcb2974afcc6c89953f1d54d0278c4420836e53462ff8068e435109e63a93d2"
+    },
+    {
+      "id": "MUS-02-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "bytes": 995040,
+        "manifestBytes": 995040
+      }
+    },
+    {
+      "id": "MUS-02-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "format": "OGG",
+        "subtype": "VORBIS",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 2880000,
+        "bytes": 995040
+      }
+    },
+    {
+      "id": "MUS-02-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 45.000–90.000 s",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": 60.0,
+      "threshold": [
+        45.0,
+        90.0
+      ]
+    },
+    {
+      "id": "MUS-02-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "decodedSeconds": 60.0,
+        "manifestSeconds": 60.0
+      }
+    },
+    {
+      "id": "MUS-02-FRAMES",
+      "group": "duration",
+      "description": "解码帧数与标称循环长度精确相等（无编码器尾部补齐）",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "frames": 2880000,
+        "seconds": 60.0
+      }
+    },
+    {
+      "id": "MUS-02-LUFS",
+      "group": "loudness",
+      "description": "BS.1770-4 综合响度落入目标区间 -20.0–-18.0 LUFS 且偏离设计目标 ≤ 0.8 LU",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "integratedLufs": -18.95,
+        "target": -19.0,
+        "delta": 0.05
+      },
+      "threshold": {
+        "range": [
+          -20.0,
+          -18.0
+        ],
+        "maxAbsDelta": 0.8
+      }
+    },
+    {
+      "id": "MUS-02-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 -1.8 dBTP",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": -7.91,
+      "threshold": -1.8
+    },
+    {
+      "id": "MUS-02-HEADROOM",
+      "group": "loudness",
+      "description": "sample peak 低于 −1.0 dBFS，无满刻度削波样本",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "samplePeakDbfs": -7.91,
+        "clippedSamples": 0
+      },
+      "threshold": -1.0
+    },
+    {
+      "id": "MUS-02-DC",
+      "group": "dc",
+      "description": "声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": 6.94e-06,
+      "threshold": 0.001
+    },
+    {
+      "id": "MUS-02-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "解码后实测响度、真峰值、帧数与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "integratedLufs": -18.95,
+        "manifestIntegratedLufs": -18.95,
+        "truePeakDbtp": -7.91,
+        "manifestTruePeakDbtp": -7.91
+      }
+    },
+    {
+      "id": "MUS-02-FFMPEG-I",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 综合响度与 audio_common 实测差异 ≤ 0.35 LU",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "ffmpegLufs": -19.0,
+        "audioCommonLufs": -18.95,
+        "delta": -0.05
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "MUS-02-FFMPEG-TP",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 真峰值与 4× 过采样实测差异 ≤ 0.35 dB",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "ffmpegDbtp": -7.9,
+        "measuredDbtp": -7.91,
+        "delta": 0.01
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "MUS-02-SEAM-STEP",
+      "group": "loop-seam",
+      "description": "回绕首步差 ≤ 相邻样本步差内部分布 P99.99 的 6 倍（无阶跃爆音）",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "wrapStepAbs": 0.0028898,
+        "wrapStepRelRmsDb": -32.6,
+        "ratioToInteriorP9999": 0.1346,
+        "interiorP9999": 0.0214646
+      },
+      "threshold": "≤ 6.0× interior P99.99"
+    },
+    {
+      "id": "MUS-02-SEAM-D2",
+      "group": "loop-seam",
+      "description": "跨缝二阶差分 ≤ 内部分布 P99.99 的 8 倍（无折角/断点）",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "ratioToInteriorP9999": 0.6942,
+        "interiorP9999": 0.0043995
+      },
+      "threshold": "≤ 8.0× interior P99.99"
+    },
+    {
+      "id": "MUS-02-SEAM-RMS",
+      "group": "loop-seam",
+      "description": "跨缝 50 ms 窗口 RMS 在内部 50 ms 窗口的 0.5–1.6 倍内（无塌陷/突起）",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "seam50msRmsVsMedian": 0.8204,
+        "seam50msRmsVsQuietestWindow": 2.3167,
+        "seam50msRmsDbfs": -23.45
+      },
+      "threshold": [
+        0.5,
+        1.6
+      ]
+    },
+    {
+      "id": "MUS-02-SEAM-PEAK",
+      "group": "loop-seam",
+      "description": "跨缝 ±25 ms 内最大采样值不超过全曲峰值的 1.05 倍（无边界过响尖峰）",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": 0.5318,
+      "threshold": 1.05
+    },
+    {
+      "id": "MUS-02-LOOP-META",
+      "group": "loop-seam",
+      "description": "循环元数据标注 0 起止、无淡入淡出、无交叉淡化依赖",
+      "status": "pass",
+      "assetId": "MUS-02",
+      "measured": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 60000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis modulo the 60.000 s buffer length (every event, echo and reverb tail wrapped); zero crossfade editing; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      }
+    },
+    {
+      "id": "MUS-03-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": "2f824ace07e3f0de0f62b792ab733ee948c0bde060279932582ec2cdd99d1b04"
+    },
+    {
+      "id": "MUS-03-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "bytes": 1375184,
+        "manifestBytes": 1375184
+      }
+    },
+    {
+      "id": "MUS-03-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "format": "OGG",
+        "subtype": "VORBIS",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 3840000,
+        "bytes": 1375184
+      }
+    },
+    {
+      "id": "MUS-03-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 60.000–90.000 s",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": 80.0,
+      "threshold": [
+        60.0,
+        90.0
+      ]
+    },
+    {
+      "id": "MUS-03-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "decodedSeconds": 80.0,
+        "manifestSeconds": 80.0
+      }
+    },
+    {
+      "id": "MUS-03-FRAMES",
+      "group": "duration",
+      "description": "解码帧数与标称循环长度精确相等（无编码器尾部补齐）",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "frames": 3840000,
+        "seconds": 80.0
+      }
+    },
+    {
+      "id": "MUS-03-LUFS",
+      "group": "loudness",
+      "description": "BS.1770-4 综合响度落入目标区间 -20.0–-18.0 LUFS 且偏离设计目标 ≤ 0.8 LU",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "integratedLufs": -19.45,
+        "target": -19.5,
+        "delta": 0.05
+      },
+      "threshold": {
+        "range": [
+          -20.0,
+          -18.0
+        ],
+        "maxAbsDelta": 0.8
+      }
+    },
+    {
+      "id": "MUS-03-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 -1.8 dBTP",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": -7.56,
+      "threshold": -1.8
+    },
+    {
+      "id": "MUS-03-HEADROOM",
+      "group": "loudness",
+      "description": "sample peak 低于 −1.0 dBFS，无满刻度削波样本",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "samplePeakDbfs": -7.56,
+        "clippedSamples": 0
+      },
+      "threshold": -1.0
+    },
+    {
+      "id": "MUS-03-DC",
+      "group": "dc",
+      "description": "声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": 2.86e-06,
+      "threshold": 0.001
+    },
+    {
+      "id": "MUS-03-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "解码后实测响度、真峰值、帧数与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "integratedLufs": -19.45,
+        "manifestIntegratedLufs": -19.45,
+        "truePeakDbtp": -7.56,
+        "manifestTruePeakDbtp": -7.56
+      }
+    },
+    {
+      "id": "MUS-03-FFMPEG-I",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 综合响度与 audio_common 实测差异 ≤ 0.35 LU",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "ffmpegLufs": -19.5,
+        "audioCommonLufs": -19.45,
+        "delta": -0.05
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "MUS-03-FFMPEG-TP",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 真峰值与 4× 过采样实测差异 ≤ 0.35 dB",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "ffmpegDbtp": -7.6,
+        "measuredDbtp": -7.56,
+        "delta": -0.04
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "MUS-03-SEAM-STEP",
+      "group": "loop-seam",
+      "description": "回绕首步差 ≤ 相邻样本步差内部分布 P99.99 的 6 倍（无阶跃爆音）",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "wrapStepAbs": 0.0026063,
+        "wrapStepRelRmsDb": -33.02,
+        "ratioToInteriorP9999": 0.0966,
+        "interiorP9999": 0.0269789
+      },
+      "threshold": "≤ 6.0× interior P99.99"
+    },
+    {
+      "id": "MUS-03-SEAM-D2",
+      "group": "loop-seam",
+      "description": "跨缝二阶差分 ≤ 内部分布 P99.99 的 8 倍（无折角/断点）",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "ratioToInteriorP9999": 0.3447,
+        "interiorP9999": 0.0033757
+      },
+      "threshold": "≤ 8.0× interior P99.99"
+    },
+    {
+      "id": "MUS-03-SEAM-RMS",
+      "group": "loop-seam",
+      "description": "跨缝 50 ms 窗口 RMS 在内部 50 ms 窗口的 0.5–1.6 倍内（无塌陷/突起）",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "seam50msRmsVsMedian": 0.7879,
+        "seam50msRmsVsQuietestWindow": 1.7857,
+        "seam50msRmsDbfs": -24.57
+      },
+      "threshold": [
+        0.5,
+        1.6
+      ]
+    },
+    {
+      "id": "MUS-03-SEAM-PEAK",
+      "group": "loop-seam",
+      "description": "跨缝 ±25 ms 内最大采样值不超过全曲峰值的 1.05 倍（无边界过响尖峰）",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": 0.4985,
+      "threshold": 1.05
+    },
+    {
+      "id": "MUS-03-LOOP-META",
+      "group": "loop-seam",
+      "description": "循环元数据标注 0 起止、无淡入淡出、无交叉淡化依赖",
+      "status": "pass",
+      "assetId": "MUS-03",
+      "measured": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 80000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis modulo the 80.000 s buffer length (every event, echo and reverb tail wrapped); zero crossfade editing; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      }
+    },
+    {
+      "id": "AMB-01-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": "34f47fc0acee8a1604607e6f5d3a9b8428ceb8cb8acf8afe1d892acc057b2ec8"
+    },
+    {
+      "id": "AMB-01-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "bytes": 770722,
+        "manifestBytes": 770722
+      }
+    },
+    {
+      "id": "AMB-01-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "format": "OGG",
+        "subtype": "VORBIS",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 1920000,
+        "bytes": 770722
+      }
+    },
+    {
+      "id": "AMB-01-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 30.000–60.000 s",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": 40.0,
+      "threshold": [
+        30.0,
+        60.0
+      ]
+    },
+    {
+      "id": "AMB-01-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "decodedSeconds": 40.0,
+        "manifestSeconds": 40.0
+      }
+    },
+    {
+      "id": "AMB-01-FRAMES",
+      "group": "duration",
+      "description": "解码帧数与标称循环长度精确相等（无编码器尾部补齐）",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "frames": 1920000,
+        "seconds": 40.0
+      }
+    },
+    {
+      "id": "AMB-01-LUFS",
+      "group": "loudness",
+      "description": "BS.1770-4 综合响度落入目标区间 -28.0–-24.0 LUFS 且偏离设计目标 ≤ 0.8 LU",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "integratedLufs": -26.07,
+        "target": -26.0,
+        "delta": -0.07
+      },
+      "threshold": {
+        "range": [
+          -28.0,
+          -24.0
+        ],
+        "maxAbsDelta": 0.8
+      }
+    },
+    {
+      "id": "AMB-01-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 -3.5 dBTP",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": -12.67,
+      "threshold": -3.5
+    },
+    {
+      "id": "AMB-01-HEADROOM",
+      "group": "loudness",
+      "description": "sample peak 低于 −1.0 dBFS，无满刻度削波样本",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "samplePeakDbfs": -12.67,
+        "clippedSamples": 0
+      },
+      "threshold": -1.0
+    },
+    {
+      "id": "AMB-01-DC",
+      "group": "dc",
+      "description": "声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": 1.374e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "AMB-01-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "解码后实测响度、真峰值、帧数与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "integratedLufs": -26.07,
+        "manifestIntegratedLufs": -26.07,
+        "truePeakDbtp": -12.67,
+        "manifestTruePeakDbtp": -12.67
+      }
+    },
+    {
+      "id": "AMB-01-FFMPEG-I",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 综合响度与 audio_common 实测差异 ≤ 0.35 LU",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "ffmpegLufs": -26.1,
+        "audioCommonLufs": -26.07,
+        "delta": -0.03
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "AMB-01-FFMPEG-TP",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 真峰值与 4× 过采样实测差异 ≤ 0.35 dB",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "ffmpegDbtp": -12.7,
+        "measuredDbtp": -12.67,
+        "delta": -0.03
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "AMB-01-SEAM-STEP",
+      "group": "loop-seam",
+      "description": "回绕首步差 ≤ 相邻样本步差内部分布 P99.99 的 6 倍（无阶跃爆音）",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "wrapStepAbs": 0.0013598,
+        "wrapStepRelRmsDb": -33.53,
+        "ratioToInteriorP9999": 0.1585,
+        "interiorP9999": 0.0085817
+      },
+      "threshold": "≤ 6.0× interior P99.99"
+    },
+    {
+      "id": "AMB-01-SEAM-D2",
+      "group": "loop-seam",
+      "description": "跨缝二阶差分 ≤ 内部分布 P99.99 的 8 倍（无折角/断点）",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "ratioToInteriorP9999": 0.7155,
+        "interiorP9999": 0.0027577
+      },
+      "threshold": "≤ 8.0× interior P99.99"
+    },
+    {
+      "id": "AMB-01-SEAM-RMS",
+      "group": "loop-seam",
+      "description": "跨缝 50 ms 窗口 RMS 在内部 50 ms 窗口的 0.5–1.6 倍内（无塌陷/突起）",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "seam50msRmsVsMedian": 1.0941,
+        "seam50msRmsVsQuietestWindow": 1.7212,
+        "seam50msRmsDbfs": -26.21
+      },
+      "threshold": [
+        0.5,
+        1.6
+      ]
+    },
+    {
+      "id": "AMB-01-SEAM-PEAK",
+      "group": "loop-seam",
+      "description": "跨缝 ±25 ms 内最大采样值不超过全曲峰值的 1.05 倍（无边界过响尖峰）",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": 0.6288,
+      "threshold": 1.05
+    },
+    {
+      "id": "AMB-01-LOOP-META",
+      "group": "loop-seam",
+      "description": "循环元数据标注 0 起止、无淡入淡出、无交叉淡化依赖",
+      "status": "pass",
+      "assetId": "AMB-01",
+      "measured": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 40000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "periodic shaped-noise beds (generated via inverse FFT over the full 40.000 s loop), integer-cycle sinusoidal hum and LFOs, wrap-added rustles/bumps, circular reverb convolution; no seam; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      }
+    },
+    {
+      "id": "AMB-02-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": "22f2fbdb1289f9dd8591f9002fe34a06dba270b06549bc13b682a6cd3cf6342b"
+    },
+    {
+      "id": "AMB-02-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "bytes": 436586,
+        "manifestBytes": 436586
+      }
+    },
+    {
+      "id": "AMB-02-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "format": "OGG",
+        "subtype": "VORBIS",
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 1152000,
+        "bytes": 436586
+      }
+    },
+    {
+      "id": "AMB-02-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 20.000–30.000 s",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": 24.0,
+      "threshold": [
+        20.0,
+        30.0
+      ]
+    },
+    {
+      "id": "AMB-02-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "decodedSeconds": 24.0,
+        "manifestSeconds": 24.0
+      }
+    },
+    {
+      "id": "AMB-02-FRAMES",
+      "group": "duration",
+      "description": "解码帧数与标称循环长度精确相等（无编码器尾部补齐）",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "frames": 1152000,
+        "seconds": 24.0
+      }
+    },
+    {
+      "id": "AMB-02-LUFS",
+      "group": "loudness",
+      "description": "BS.1770-4 综合响度落入目标区间 -28.0–-24.0 LUFS 且偏离设计目标 ≤ 0.8 LU",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "integratedLufs": -26.31,
+        "target": -26.3,
+        "delta": -0.01
+      },
+      "threshold": {
+        "range": [
+          -28.0,
+          -24.0
+        ],
+        "maxAbsDelta": 0.8
+      }
+    },
+    {
+      "id": "AMB-02-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 -3.5 dBTP",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": -14.44,
+      "threshold": -3.5
+    },
+    {
+      "id": "AMB-02-HEADROOM",
+      "group": "loudness",
+      "description": "sample peak 低于 −1.0 dBFS，无满刻度削波样本",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "samplePeakDbfs": -14.44,
+        "clippedSamples": 0
+      },
+      "threshold": -1.0
+    },
+    {
+      "id": "AMB-02-DC",
+      "group": "dc",
+      "description": "声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": 2.973e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "AMB-02-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "解码后实测响度、真峰值、帧数与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "integratedLufs": -26.31,
+        "manifestIntegratedLufs": -26.31,
+        "truePeakDbtp": -14.44,
+        "manifestTruePeakDbtp": -14.44
+      }
+    },
+    {
+      "id": "AMB-02-FFMPEG-I",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 综合响度与 audio_common 实测差异 ≤ 0.35 LU",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "ffmpegLufs": -26.3,
+        "audioCommonLufs": -26.31,
+        "delta": 0.01
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "AMB-02-FFMPEG-TP",
+      "group": "independent-loudness",
+      "description": "ffmpeg ebur128 真峰值与 4× 过采样实测差异 ≤ 0.35 dB",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "ffmpegDbtp": -14.4,
+        "measuredDbtp": -14.44,
+        "delta": 0.04
+      },
+      "threshold": 0.35
+    },
+    {
+      "id": "AMB-02-SEAM-STEP",
+      "group": "loop-seam",
+      "description": "回绕首步差 ≤ 相邻样本步差内部分布 P99.99 的 6 倍（无阶跃爆音）",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "wrapStepAbs": 0.0017766,
+        "wrapStepRelRmsDb": -29.78,
+        "ratioToInteriorP9999": 0.2677,
+        "interiorP9999": 0.0066355
+      },
+      "threshold": "≤ 6.0× interior P99.99"
+    },
+    {
+      "id": "AMB-02-SEAM-D2",
+      "group": "loop-seam",
+      "description": "跨缝二阶差分 ≤ 内部分布 P99.99 的 8 倍（无折角/断点）",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "ratioToInteriorP9999": 0.4305,
+        "interiorP9999": 0.0011124
+      },
+      "threshold": "≤ 8.0× interior P99.99"
+    },
+    {
+      "id": "AMB-02-SEAM-RMS",
+      "group": "loop-seam",
+      "description": "跨缝 50 ms 窗口 RMS 在内部 50 ms 窗口的 0.5–1.6 倍内（无塌陷/突起）",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "seam50msRmsVsMedian": 0.8564,
+        "seam50msRmsVsQuietestWindow": 1.9819,
+        "seam50msRmsDbfs": -29.51
+      },
+      "threshold": [
+        0.5,
+        1.6
+      ]
+    },
+    {
+      "id": "AMB-02-SEAM-PEAK",
+      "group": "loop-seam",
+      "description": "跨缝 ±25 ms 内最大采样值不超过全曲峰值的 1.05 倍（无边界过响尖峰）",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": 0.5486,
+      "threshold": 1.05
+    },
+    {
+      "id": "AMB-02-LOOP-META",
+      "group": "loop-seam",
+      "description": "循环元数据标注 0 起止、无淡入淡出、无交叉淡化依赖",
+      "status": "pass",
+      "assetId": "AMB-02",
+      "measured": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 24000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis modulo the 24.000 s buffer: pad crossfades, sparse pulses, dotted-eighth echo, noise beds and reverb are all wrapped; no seam; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      }
+    },
+    {
+      "id": "SFX-01-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": "559bff8ddc36fe55f23553ecb1a08ed039ef30a4a2a93de6fa7a7e37055cb243"
+    },
+    {
+      "id": "SFX-01-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": {
+        "bytes": 5804,
+        "manifestBytes": 5804
+      }
+    },
+    {
+      "id": "SFX-01-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 2880,
+        "bytes": 5804
+      }
+    },
+    {
+      "id": "SFX-01-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.030–0.080 s",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": 0.06,
+      "threshold": [
+        0.03,
+        0.08
+      ]
+    },
+    {
+      "id": "SFX-01-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": {
+        "decodedSeconds": 0.06,
+        "manifestSeconds": 0.06
+      }
+    },
+    {
+      "id": "SFX-01-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": {
+        "samplePeakDbfs": -5.2,
+        "target": -5.2,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-01-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": -5.19,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-01-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": {
+        "maxAbsFirst1ms": 0.07620239,
+        "maxAbsLast1ms": 3.052e-05,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-01-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": 0.00010291,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-01-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": {
+        "truePeakDbtp": -5.19,
+        "lufsUngated": -13.12,
+        "rmsDbfs": -12.56
+      }
+    },
+    {
+      "id": "SFX-01-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-01",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.5,
+        "fadeOutMs": 8.0
+      }
+    },
+    {
+      "id": "SFX-02-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": "794094cf27cb9ca41b70c85a3a7b1fe44130901550f19548f5b2256b51ccf3ee"
+    },
+    {
+      "id": "SFX-02-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": {
+        "bytes": 21164,
+        "manifestBytes": 21164
+      }
+    },
+    {
+      "id": "SFX-02-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 10560,
+        "bytes": 21164
+      }
+    },
+    {
+      "id": "SFX-02-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.120–0.250 s",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": 0.22,
+      "threshold": [
+        0.12,
+        0.25
+      ]
+    },
+    {
+      "id": "SFX-02-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": {
+        "decodedSeconds": 0.22,
+        "manifestSeconds": 0.22
+      }
+    },
+    {
+      "id": "SFX-02-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": {
+        "samplePeakDbfs": -4.2,
+        "target": -4.2,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-02-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": -4.19,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-02-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": {
+        "maxAbsFirst1ms": 0.0133667,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-02-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": 2.172e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-02-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": {
+        "truePeakDbtp": -4.19,
+        "lufsUngated": -16.63,
+        "rmsDbfs": -16.08
+      }
+    },
+    {
+      "id": "SFX-02-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-02",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 6.0
+      }
+    },
+    {
+      "id": "SFX-03-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": "8d3ecfb4d60805f847db1dbb6037bf3f40b9db6f9c19c5e4f21f51924e251dc2"
+    },
+    {
+      "id": "SFX-03-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": {
+        "bytes": 14444,
+        "manifestBytes": 14444
+      }
+    },
+    {
+      "id": "SFX-03-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 7200,
+        "bytes": 14444
+      }
+    },
+    {
+      "id": "SFX-03-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.080–0.180 s",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": 0.15,
+      "threshold": [
+        0.08,
+        0.18
+      ]
+    },
+    {
+      "id": "SFX-03-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": {
+        "decodedSeconds": 0.15,
+        "manifestSeconds": 0.15
+      }
+    },
+    {
+      "id": "SFX-03-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": {
+        "samplePeakDbfs": -5.4,
+        "target": -5.4,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-03-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": -5.39,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-03-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": {
+        "maxAbsFirst1ms": 0.03967285,
+        "maxAbsLast1ms": 3.052e-05,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-03-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": 6.1e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-03-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": {
+        "truePeakDbtp": -5.39,
+        "lufsUngated": -16.87,
+        "rmsDbfs": -16.23
+      }
+    },
+    {
+      "id": "SFX-03-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-03",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 8.0
+      }
+    },
+    {
+      "id": "SFX-04-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": "9c591dda2383a23b507e21781ba9a1cd187d9a812bb2bb657cd490b30127426c"
+    },
+    {
+      "id": "SFX-04-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": {
+        "bytes": 25004,
+        "manifestBytes": 25004
+      }
+    },
+    {
+      "id": "SFX-04-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 12480,
+        "bytes": 25004
+      }
+    },
+    {
+      "id": "SFX-04-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.150–0.300 s",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": 0.26,
+      "threshold": [
+        0.15,
+        0.3
+      ]
+    },
+    {
+      "id": "SFX-04-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": {
+        "decodedSeconds": 0.26,
+        "manifestSeconds": 0.26
+      }
+    },
+    {
+      "id": "SFX-04-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": {
+        "samplePeakDbfs": -4.7,
+        "target": -4.7,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-04-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": -4.69,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-04-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": {
+        "maxAbsFirst1ms": 0.00979614,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-04-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": 2.498e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-04-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": {
+        "truePeakDbtp": -4.69,
+        "lufsUngated": -17.1,
+        "rmsDbfs": -16.61
+      }
+    },
+    {
+      "id": "SFX-04-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-04",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 8.0
+      }
+    },
+    {
+      "id": "SFX-05-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": "517131e21500d7a31d2cfa8a7ad557fd9ec6f4b8b7ef19d2104cb8e0770217c2"
+    },
+    {
+      "id": "SFX-05-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": {
+        "bytes": 28844,
+        "manifestBytes": 28844
+      }
+    },
+    {
+      "id": "SFX-05-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 14400,
+        "bytes": 28844
+      }
+    },
+    {
+      "id": "SFX-05-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.150–0.350 s",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": 0.3,
+      "threshold": [
+        0.15,
+        0.35
+      ]
+    },
+    {
+      "id": "SFX-05-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": {
+        "decodedSeconds": 0.3,
+        "manifestSeconds": 0.3
+      }
+    },
+    {
+      "id": "SFX-05-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": {
+        "samplePeakDbfs": -5.0,
+        "target": -5.0,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-05-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": -4.95,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-05-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": {
+        "maxAbsFirst1ms": 0.0,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-05-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": 1.55e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-05-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": {
+        "truePeakDbtp": -4.95,
+        "lufsUngated": -22.04,
+        "rmsDbfs": -23.82
+      }
+    },
+    {
+      "id": "SFX-05-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-05",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 2.0,
+        "fadeOutMs": 24.0
+      }
+    },
+    {
+      "id": "SFX-06-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": "6cf326a60a8d30290cd9db50ce230137f614c1162e692affe287ac6f7b688c49"
+    },
+    {
+      "id": "SFX-06-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": {
+        "bytes": 14444,
+        "manifestBytes": 14444
+      }
+    },
+    {
+      "id": "SFX-06-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 7200,
+        "bytes": 14444
+      }
+    },
+    {
+      "id": "SFX-06-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.080–0.200 s",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": 0.15,
+      "threshold": [
+        0.08,
+        0.2
+      ]
+    },
+    {
+      "id": "SFX-06-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": {
+        "decodedSeconds": 0.15,
+        "manifestSeconds": 0.15
+      }
+    },
+    {
+      "id": "SFX-06-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": {
+        "samplePeakDbfs": -4.9,
+        "target": -4.9,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-06-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": -4.89,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-06-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": {
+        "maxAbsFirst1ms": 0.05148315,
+        "maxAbsLast1ms": 3.052e-05,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-06-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": 0.00012797,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-06-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": {
+        "truePeakDbtp": -4.89,
+        "lufsUngated": -15.17,
+        "rmsDbfs": -14.37
+      }
+    },
+    {
+      "id": "SFX-06-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-06",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.5,
+        "fadeOutMs": 8.0
+      }
+    },
+    {
+      "id": "SFX-07-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": "92a892f976cad80375e6028592350bc956c120f70eb1ba7fb0b34820bcb49eea"
+    },
+    {
+      "id": "SFX-07-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": {
+        "bytes": 36524,
+        "manifestBytes": 36524
+      }
+    },
+    {
+      "id": "SFX-07-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 18240,
+        "bytes": 36524
+      }
+    },
+    {
+      "id": "SFX-07-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.200–0.500 s",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": 0.38,
+      "threshold": [
+        0.2,
+        0.5
+      ]
+    },
+    {
+      "id": "SFX-07-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": {
+        "decodedSeconds": 0.38,
+        "manifestSeconds": 0.38
+      }
+    },
+    {
+      "id": "SFX-07-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": {
+        "samplePeakDbfs": -4.2,
+        "target": -4.2,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-07-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": -4.19,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-07-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": {
+        "maxAbsFirst1ms": 0.05801392,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-07-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": 3.612e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-07-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": {
+        "truePeakDbtp": -4.19,
+        "lufsUngated": -15.84,
+        "rmsDbfs": -15.23
+      }
+    },
+    {
+      "id": "SFX-07-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-07",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      }
+    },
+    {
+      "id": "SFX-08-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": "8d993f3e10da388ee9548097d247cfe08f1eeccb2bf7e2d1b77130f6c25135ff"
+    },
+    {
+      "id": "SFX-08-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": {
+        "bytes": 34604,
+        "manifestBytes": 34604
+      }
+    },
+    {
+      "id": "SFX-08-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 17280,
+        "bytes": 34604
+      }
+    },
+    {
+      "id": "SFX-08-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.200–0.400 s",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": 0.36,
+      "threshold": [
+        0.2,
+        0.4
+      ]
+    },
+    {
+      "id": "SFX-08-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": {
+        "decodedSeconds": 0.36,
+        "manifestSeconds": 0.36
+      }
+    },
+    {
+      "id": "SFX-08-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": {
+        "samplePeakDbfs": -4.5,
+        "target": -4.5,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-08-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": -4.49,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-08-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": {
+        "maxAbsFirst1ms": 0.08267212,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-08-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": 3.842e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-08-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": {
+        "truePeakDbtp": -4.49,
+        "lufsUngated": -12.47,
+        "rmsDbfs": -11.69
+      }
+    },
+    {
+      "id": "SFX-08-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-08",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      }
+    },
+    {
+      "id": "SFX-09-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": "c8b0a8940da643342da918f00795288785b1fd3c67ea8e24c17038808705bdcd"
+    },
+    {
+      "id": "SFX-09-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": {
+        "bytes": 19244,
+        "manifestBytes": 19244
+      }
+    },
+    {
+      "id": "SFX-09-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 9600,
+        "bytes": 19244
+      }
+    },
+    {
+      "id": "SFX-09-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.120–0.250 s",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": 0.2,
+      "threshold": [
+        0.12,
+        0.25
+      ]
+    },
+    {
+      "id": "SFX-09-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": {
+        "decodedSeconds": 0.2,
+        "manifestSeconds": 0.2
+      }
+    },
+    {
+      "id": "SFX-09-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": {
+        "samplePeakDbfs": -4.8,
+        "target": -4.8,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-09-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": -4.79,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-09-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": {
+        "maxAbsFirst1ms": 0.09292603,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-09-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": 5.315e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-09-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": {
+        "truePeakDbtp": -4.79,
+        "lufsUngated": -15.28,
+        "rmsDbfs": -14.95
+      }
+    },
+    {
+      "id": "SFX-09-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-09",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 5.0
+      }
+    },
+    {
+      "id": "SFX-10-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": "826fa72fcdde8e948ead1ccb2e8c117ec6cbe2aad33982c6671462182d6ebbac"
+    },
+    {
+      "id": "SFX-10-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": {
+        "bytes": 46124,
+        "manifestBytes": 46124
+      }
+    },
+    {
+      "id": "SFX-10-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 23040,
+        "bytes": 46124
+      }
+    },
+    {
+      "id": "SFX-10-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.250–0.500 s",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": 0.48,
+      "threshold": [
+        0.25,
+        0.5
+      ]
+    },
+    {
+      "id": "SFX-10-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": {
+        "decodedSeconds": 0.48,
+        "manifestSeconds": 0.48
+      }
+    },
+    {
+      "id": "SFX-10-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": {
+        "samplePeakDbfs": -3.8,
+        "target": -3.8,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-10-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": -3.79,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-10-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": {
+        "maxAbsFirst1ms": 0.02340698,
+        "maxAbsLast1ms": 3.052e-05,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-10-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": 8.38e-06,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-10-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": {
+        "truePeakDbtp": -3.79,
+        "lufsUngated": -17.51,
+        "rmsDbfs": -16.89
+      }
+    },
+    {
+      "id": "SFX-10-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-10",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      }
+    },
+    {
+      "id": "SFX-11-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": "50b1aefaecb6c0334e1ff9758783cbf37c64d0119e3e91462ba4527d3244a838"
+    },
+    {
+      "id": "SFX-11-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": {
+        "bytes": 40364,
+        "manifestBytes": 40364
+      }
+    },
+    {
+      "id": "SFX-11-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 20160,
+        "bytes": 40364
+      }
+    },
+    {
+      "id": "SFX-11-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.200–0.500 s",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": 0.42,
+      "threshold": [
+        0.2,
+        0.5
+      ]
+    },
+    {
+      "id": "SFX-11-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": {
+        "decodedSeconds": 0.42,
+        "manifestSeconds": 0.42
+      }
+    },
+    {
+      "id": "SFX-11-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": {
+        "samplePeakDbfs": -4.4,
+        "target": -4.4,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-11-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": -4.39,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-11-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": {
+        "maxAbsFirst1ms": 0.05773926,
+        "maxAbsLast1ms": 3.052e-05,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-11-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": 9.21e-06,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-11-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": {
+        "truePeakDbtp": -4.39,
+        "lufsUngated": -16.26,
+        "rmsDbfs": -15.72
+      }
+    },
+    {
+      "id": "SFX-11-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-11",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      }
+    },
+    {
+      "id": "SFX-12-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": "d062f8118559bf83e10fbea791accf845cc08abb553f2dcd24e80a16f89fd957"
+    },
+    {
+      "id": "SFX-12-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": {
+        "bytes": 46124,
+        "manifestBytes": 46124
+      }
+    },
+    {
+      "id": "SFX-12-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 23040,
+        "bytes": 46124
+      }
+    },
+    {
+      "id": "SFX-12-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.250–0.500 s",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": 0.48,
+      "threshold": [
+        0.25,
+        0.5
+      ]
+    },
+    {
+      "id": "SFX-12-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": {
+        "decodedSeconds": 0.48,
+        "manifestSeconds": 0.48
+      }
+    },
+    {
+      "id": "SFX-12-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": {
+        "samplePeakDbfs": -4.6,
+        "target": -4.6,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-12-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": -4.59,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-12-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": {
+        "maxAbsFirst1ms": 0.03363037,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-12-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": 3.055e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-12-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": {
+        "truePeakDbtp": -4.59,
+        "lufsUngated": -14.05,
+        "rmsDbfs": -13.39
+      }
+    },
+    {
+      "id": "SFX-12-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-12",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      }
+    },
+    {
+      "id": "SFX-13-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": "671237dcc16bf09beac8e7cafd54f41a112c541f0a20da8bba0fd7455f8074aa"
+    },
+    {
+      "id": "SFX-13-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": {
+        "bytes": 19244,
+        "manifestBytes": 19244
+      }
+    },
+    {
+      "id": "SFX-13-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 9600,
+        "bytes": 19244
+      }
+    },
+    {
+      "id": "SFX-13-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.100–0.250 s",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": 0.2,
+      "threshold": [
+        0.1,
+        0.25
+      ]
+    },
+    {
+      "id": "SFX-13-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": {
+        "decodedSeconds": 0.2,
+        "manifestSeconds": 0.2
+      }
+    },
+    {
+      "id": "SFX-13-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": {
+        "samplePeakDbfs": -5.6,
+        "target": -5.6,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-13-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": -5.59,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-13-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": {
+        "maxAbsFirst1ms": 0.01104736,
+        "maxAbsLast1ms": 3.052e-05,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-13-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": 4.35e-06,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-13-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": {
+        "truePeakDbtp": -5.59,
+        "lufsUngated": -14.78,
+        "rmsDbfs": -13.62
+      }
+    },
+    {
+      "id": "SFX-13-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-13",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.5,
+        "fadeOutMs": 8.0
+      }
+    },
+    {
+      "id": "SFX-14-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": "daedde83a4a21e053781b3d554ced04751c676e6f2ec2cd4001cae5f5c76bfcf"
+    },
+    {
+      "id": "SFX-14-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": {
+        "bytes": 59564,
+        "manifestBytes": 59564
+      }
+    },
+    {
+      "id": "SFX-14-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 29760,
+        "bytes": 59564
+      }
+    },
+    {
+      "id": "SFX-14-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.300–0.700 s",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": 0.62,
+      "threshold": [
+        0.3,
+        0.7
+      ]
+    },
+    {
+      "id": "SFX-14-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": {
+        "decodedSeconds": 0.62,
+        "manifestSeconds": 0.62
+      }
+    },
+    {
+      "id": "SFX-14-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": {
+        "samplePeakDbfs": -3.3,
+        "target": -3.3,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-14-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": -3.29,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-14-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": {
+        "maxAbsFirst1ms": 0.06015015,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-14-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": 2.415e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-14-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": {
+        "truePeakDbtp": -3.29,
+        "lufsUngated": -14.19,
+        "rmsDbfs": -13.59
+      }
+    },
+    {
+      "id": "SFX-14-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-14",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 18.0
+      }
+    },
+    {
+      "id": "SFX-15-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": "2ea70e393673678e270aefb0c7dc18b2d7288c44eab29ee4a0fc1bdc2dd998c6"
+    },
+    {
+      "id": "SFX-15-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": {
+        "bytes": 40364,
+        "manifestBytes": 40364
+      }
+    },
+    {
+      "id": "SFX-15-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 20160,
+        "bytes": 40364
+      }
+    },
+    {
+      "id": "SFX-15-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.200–0.500 s",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": 0.42,
+      "threshold": [
+        0.2,
+        0.5
+      ]
+    },
+    {
+      "id": "SFX-15-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": {
+        "decodedSeconds": 0.42,
+        "manifestSeconds": 0.42
+      }
+    },
+    {
+      "id": "SFX-15-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": {
+        "samplePeakDbfs": -4.6,
+        "target": -4.6,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-15-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": -4.59,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-15-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": {
+        "maxAbsFirst1ms": 0.04559326,
+        "maxAbsLast1ms": 3.052e-05,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-15-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": 2.506e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-15-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": {
+        "truePeakDbtp": -4.59,
+        "lufsUngated": -14.89,
+        "rmsDbfs": -14.35
+      }
+    },
+    {
+      "id": "SFX-15-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-15",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      }
+    },
+    {
+      "id": "SFX-16-SHA",
+      "group": "integrity",
+      "description": "SHA-256 与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": "3a4b477f021b14f2ea4afe1825544056bab19779d51994c3e0245e6a926eb679"
+    },
+    {
+      "id": "SFX-16-BYTES",
+      "group": "integrity",
+      "description": "文件字节数与 manifest 一致",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": {
+        "bytes": 73004,
+        "manifestBytes": 73004
+      }
+    },
+    {
+      "id": "SFX-16-FORMAT",
+      "group": "format",
+      "description": "容器/编码/采样率/声道符合交付规格",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": {
+        "format": "WAV",
+        "subtype": "PCM_16",
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 36480,
+        "bytes": 73004
+      }
+    },
+    {
+      "id": "SFX-16-DUR",
+      "group": "duration",
+      "description": "时长在调研建议区间 0.300–0.800 s",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": 0.76,
+      "threshold": [
+        0.3,
+        0.8
+      ]
+    },
+    {
+      "id": "SFX-16-DUR-MATCH",
+      "group": "duration",
+      "description": "实测时长与 manifest 登记一致",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": {
+        "decodedSeconds": 0.76,
+        "manifestSeconds": 0.76
+      }
+    },
+    {
+      "id": "SFX-16-PEAK",
+      "group": "loudness",
+      "description": "16-bit 实测 sample peak 接近设计目标且位于 −6 至 −3 dBFS",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": {
+        "samplePeakDbfs": -3.7,
+        "target": -3.7,
+        "deltaDb": 0.0
+      },
+      "threshold": [
+        -6.3,
+        -3.0
+      ]
+    },
+    {
+      "id": "SFX-16-TP",
+      "group": "loudness",
+      "description": "4× 过采样真峰值不超过 −1.0 dBTP",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": -3.69,
+      "threshold": -1.0
+    },
+    {
+      "id": "SFX-16-EDGE",
+      "group": "edges",
+      "description": "首尾 1 ms 峰值低于 −20 dBFS（无硬切边缘）且无满刻度削波样本",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": {
+        "maxAbsFirst1ms": 0.06396484,
+        "maxAbsLast1ms": 0.0,
+        "peakSampleClipped": 0
+      },
+      "threshold": {
+        "maxAbsFirst1ms": 0.1,
+        "maxAbsLast1ms": 0.1,
+        "clipped": 0
+      }
+    },
+    {
+      "id": "SFX-16-DC",
+      "group": "dc",
+      "description": "单声道 DC 偏移小于 0.001",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": 1.174e-05,
+      "threshold": 0.001
+    },
+    {
+      "id": "SFX-16-MEASURE-MATCH",
+      "group": "manifest",
+      "description": "实测响度/真峰值与 manifest 登记一致（容差 0.1）",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": {
+        "truePeakDbtp": -3.69,
+        "lufsUngated": -15.88,
+        "rmsDbfs": -15.35
+      }
+    },
+    {
+      "id": "SFX-16-NO-LOOP",
+      "group": "semantics",
+      "description": "SFX 标记为非循环且 fade 参数已登记",
+      "status": "pass",
+      "assetId": "SFX-16",
+      "measured": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 20.0
+      }
+    },
+    {
+      "id": "SUM-01",
+      "group": "summary",
+      "description": "BGM 独立成品合计约 3.25–5 分钟",
+      "status": "pass",
+      "measured": {
+        "seconds": 248.0,
+        "display": "4:08"
+      },
+      "threshold": [
+        195,
+        300
+      ]
+    },
+    {
+      "id": "SUM-02",
+      "group": "summary",
+      "description": "16 条 SFX 实测峰值均位于 −6 至 −3 dBFS 且真峰值低于 −1.0 dBTP",
+      "status": "pass",
+      "measured": {
+        "minPeakDbfs": -5.6,
+        "maxPeakDbfs": -3.3,
+        "maxTruePeakDbtp": -3.29,
+        "ungatedLufsRange": [
+          -22.04,
+          -12.47
+        ]
+      }
+    },
+    {
+      "id": "SUM-03",
+      "group": "summary",
+      "description": "SFX 峰值层级：SFX-14 时限提示为 sample peak 最高项、SFX-13 不可用为最低项，且全部低于 −3 dBFS",
+      "status": "pass",
+      "measured": {
+        "highestSamplePeakDbfs": [
+          "SFX-14",
+          -3.3
+        ],
+        "lowestSamplePeakDbfs": [
+          "SFX-13",
+          -5.6
+        ],
+        "highestUngatedLufsReference": [
+          "SFX-08",
+          -12.47
+        ],
+        "lowestUngatedLufsReference": [
+          "SFX-05",
+          -22.04
+        ]
+      }
+    },
+    {
+      "id": "SUM-04",
+      "group": "summary",
+      "description": "5 条循环解码长度精确为 108/60/80/40/24 s",
+      "status": "pass",
+      "measured": [
+        108.0,
+        60.0,
+        80.0,
+        40.0,
+        24.0
+      ]
+    },
+    {
+      "id": "SUM-05",
+      "group": "summary",
+      "description": "所有循环的所有接缝检查均通过",
+      "status": "pass",
+      "measured": {
+        "loopCount": 5
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "MUS-01",
+      "slug": "bgm-day-shift",
+      "category": "bgm",
+      "title": "白班·日常底色",
+      "englishTitle": "Day Shift · Everyday Ground",
+      "file": "public/audio/slice-01/bgm/bgm-day-shift.ogg",
+      "fileRelativeToPack": "bgm/bgm-day-shift.ogg",
+      "sha256": "4ba8ecbfe9616357b299102d7904ba3d296e7742d490bf4b0d4265a58cc2e622",
+      "bytes": 1949972,
+      "format": "OGG Vorbis",
+      "codec": "vorbis",
+      "encoding": "libsndfile 1.2.2 / libvorbis VBR, compression_level=0.4 (~q4)",
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitDepth": null,
+      "durationMs": 108000,
+      "durationSeconds": 108.0,
+      "loop": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 108000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis: every pad note, pluck, pulse, rustle, echo and reverb tail is wrap-added/convolved modulo the 108.000 s buffer length; zero crossfade editing; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      },
+      "loudness": {
+        "integratedLufs": -19.36,
+        "lufsUngated": -22.37,
+        "momentaryMaxLufs": -13.81,
+        "truePeakDbtp": -5.6,
+        "samplePeakDbfs": -5.61,
+        "rmsDbfs": -21.4,
+        "dcOffset": 1.79e-06,
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 5184000,
+        "targetIntegratedLufs": -19.4,
+        "integratedLufsDelta": 0.04,
+        "measurementMethod": "Delivered OGG decoded to float; ITU-R BS.1770-4 integrated loudness (48 kHz K-weighting, 400 ms blocks / 100 ms hop, -70 LUFS absolute and -10 LU relative gates); 4x oversampled true peak."
+      },
+      "masterReference": {
+        "delivery": "not stored in git; regenerate 48 kHz / 24-bit stereo WAV from source with --masters-dir",
+        "targetIntegratedLufs": -19.4,
+        "truePeakCeilingDbtp": -1.8
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive synthesis, seeded PRNG noise, synthetic convolution reverb; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_loop('MUS-01')",
+        "seed": 356694940
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "白班/常规阅读底乐：暖木拨奏主题、轻微电声脉冲、纸与空气；不抢阅读。",
+      "suggestedScene": "day-shift / routine reading",
+      "composition": {
+        "key": "D major (major pentatonic colour in theme, add9 / maj9 / m9 pad voicings)",
+        "tempoBpm": 80,
+        "bars": 36,
+        "beatsPerBar": 4,
+        "musicalForm": "A-B-A' within one seamless loop",
+        "theme": "head motif then development; same 8-bar phrase sounded three times with changing texture",
+        "instrumentation": "additive pad, soft bass, wooden pluck theme, muted round pulse, soft reed counter-line, seeded noise air and paper-like rustles, synthetic reverb",
+        "seed": 356694940
+      }
+    },
+    {
+      "id": "MUS-02",
+      "slug": "bgm-risk-tightening",
+      "category": "bgm",
+      "title": "风险收紧",
+      "englishTitle": "Tightening Thread",
+      "file": "public/audio/slice-01/bgm/bgm-risk-tightening.ogg",
+      "fileRelativeToPack": "bgm/bgm-risk-tightening.ogg",
+      "sha256": "4bcb2974afcc6c89953f1d54d0278c4420836e53462ff8068e435109e63a93d2",
+      "bytes": 995040,
+      "format": "OGG Vorbis",
+      "codec": "vorbis",
+      "encoding": "libsndfile 1.2.2 / libvorbis VBR, compression_level=0.4 (~q4)",
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitDepth": null,
+      "durationMs": 60000,
+      "durationSeconds": 60.0,
+      "loop": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 60000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis modulo the 60.000 s buffer length (every event, echo and reverb tail wrapped); zero crossfade editing; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      },
+      "loudness": {
+        "integratedLufs": -18.95,
+        "lufsUngated": -21.97,
+        "momentaryMaxLufs": -15.44,
+        "truePeakDbtp": -7.91,
+        "samplePeakDbfs": -7.91,
+        "rmsDbfs": -21.2,
+        "dcOffset": 6.94e-06,
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 2880000,
+        "targetIntegratedLufs": -19.0,
+        "integratedLufsDelta": 0.05,
+        "measurementMethod": "Delivered OGG decoded to float; ITU-R BS.1770-4 integrated loudness (48 kHz K-weighting, 400 ms blocks / 100 ms hop, -70 LUFS absolute and -10 LU relative gates); 4x oversampled true peak."
+      },
+      "masterReference": {
+        "delivery": "not stored in git; regenerate 48 kHz / 24-bit stereo WAV from source with --masters-dir",
+        "targetIntegratedLufs": -19.0,
+        "truePeakCeilingDbtp": -1.8
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive synthesis, seeded PRNG noise, synthetic convolution reverb; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_loop('MUS-02')",
+        "seed": 206301734
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "风险/急诊节奏层（调研原名“白班·风险收紧”）：同一动机的小调变体，钢片琴音色，低音张力与更清晰但不急促的八分脉冲；非警笛、非警报。",
+      "suggestedScene": "risk-tightening / emergency-acuity rhythm layer (not a siren or alarm)",
+      "composition": {
+        "key": "D natural minor / Aeolian with Phrygian bII colour (Bbmaj9, A7b9)",
+        "tempoBpm": 96,
+        "bars": 24,
+        "beatsPerBar": 4,
+        "musicalForm": "A-B-A' within one seamless loop",
+        "theme": "minor-colour variant of the same 8-bar head motif, celesta lead, cool inner reed line in cycle B",
+        "instrumentation": "lower-brightness additive pad, muted round pulse ostinato, soft bass, celesta additive voice, soft reed inner line, seeded brush-like noise, synthetic dark reverb",
+        "seed": 206301734
+      }
+    },
+    {
+      "id": "MUS-03",
+      "slug": "bgm-review-warmth",
+      "category": "bgm",
+      "title": "复盘·余温",
+      "englishTitle": "Afterglow · Review",
+      "file": "public/audio/slice-01/bgm/bgm-review-warmth.ogg",
+      "fileRelativeToPack": "bgm/bgm-review-warmth.ogg",
+      "sha256": "2f824ace07e3f0de0f62b792ab733ee948c0bde060279932582ec2cdd99d1b04",
+      "bytes": 1375184,
+      "format": "OGG Vorbis",
+      "codec": "vorbis",
+      "encoding": "libsndfile 1.2.2 / libvorbis VBR, compression_level=0.4 (~q4)",
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitDepth": null,
+      "durationMs": 80000,
+      "durationSeconds": 80.0,
+      "loop": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 80000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis modulo the 80.000 s buffer length (every event, echo and reverb tail wrapped); zero crossfade editing; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      },
+      "loudness": {
+        "integratedLufs": -19.45,
+        "lufsUngated": -22.46,
+        "momentaryMaxLufs": -13.63,
+        "truePeakDbtp": -7.56,
+        "samplePeakDbfs": -7.56,
+        "rmsDbfs": -21.67,
+        "dcOffset": 2.86e-06,
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 3840000,
+        "targetIntegratedLufs": -19.5,
+        "integratedLufsDelta": 0.05,
+        "measurementMethod": "Delivered OGG decoded to float; ITU-R BS.1770-4 integrated loudness (48 kHz K-weighting, 400 ms blocks / 100 ms hop, -70 LUFS absolute and -10 LU relative gates); 4x oversampled true peak."
+      },
+      "masterReference": {
+        "delivery": "not stored in git; regenerate 48 kHz / 24-bit stereo WAV from source with --masters-dir",
+        "targetIntegratedLufs": -19.5,
+        "truePeakCeilingDbtp": -1.8
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive synthesis, seeded PRNG noise, synthetic convolution reverb; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_loop('MUS-03')",
+        "seed": 2068634288
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "复盘/结局/夜班安静备用：主题的温暖简化重述，毡感键盘与长音铺底，平和收束但不煽情。",
+      "suggestedScene": "debrief / ending / quiet night-shift fallback",
+      "composition": {
+        "key": "D major (warm add9 / maj9 colour)",
+        "tempoBpm": 72,
+        "bars": 24,
+        "beatsPerBar": 4,
+        "musicalForm": "A-B-A' within one seamless loop",
+        "theme": "full major head motif presented warmly; felt-key lead and broken figures; soft reed inner harmony only in cycle B",
+        "instrumentation": "warm additive pad, soft bass, felt-key additive lead/arpeggios, soft reed inner line, seeded noise air, synthetic reverb",
+        "seed": 2068634288
+      }
+    },
+    {
+      "id": "AMB-01",
+      "slug": "amb-day-clinic-roomtone",
+      "category": "ambience",
+      "title": "白班诊室底噪",
+      "englishTitle": "Day Clinic Room Tone",
+      "file": "public/audio/slice-01/ambience/amb-day-clinic-roomtone.ogg",
+      "fileRelativeToPack": "ambience/amb-day-clinic-roomtone.ogg",
+      "sha256": "34f47fc0acee8a1604607e6f5d3a9b8428ceb8cb8acf8afe1d892acc057b2ec8",
+      "bytes": 770722,
+      "format": "OGG Vorbis",
+      "codec": "vorbis",
+      "encoding": "libsndfile 1.2.2 / libvorbis VBR, compression_level=0.4 (~q4)",
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitDepth": null,
+      "durationMs": 40000,
+      "durationSeconds": 40.0,
+      "loop": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 40000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "periodic shaped-noise beds (generated via inverse FFT over the full 40.000 s loop), integer-cycle sinusoidal hum and LFOs, wrap-added rustles/bumps, circular reverb convolution; no seam; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      },
+      "loudness": {
+        "integratedLufs": -26.07,
+        "lufsUngated": -29.07,
+        "momentaryMaxLufs": -24.93,
+        "truePeakDbtp": -12.67,
+        "samplePeakDbfs": -12.67,
+        "rmsDbfs": -26.81,
+        "dcOffset": 1.374e-05,
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 1920000,
+        "targetIntegratedLufs": -26.0,
+        "integratedLufsDelta": -0.07,
+        "measurementMethod": "Delivered OGG decoded to float; ITU-R BS.1770-4 integrated loudness (48 kHz K-weighting, 400 ms blocks / 100 ms hop, -70 LUFS absolute and -10 LU relative gates); 4x oversampled true peak."
+      },
+      "masterReference": {
+        "delivery": "not stored in git; regenerate 48 kHz / 24-bit stereo WAV from source with --masters-dir",
+        "targetIntegratedLufs": -26.0,
+        "truePeakCeilingDbtp": -1.8
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive synthesis, seeded PRNG noise, synthetic convolution reverb; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_loop('AMB-01')",
+        "seed": 1521850206
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "白班非语言环境底噪：低房间底噪、缓慢通风感与极少量纸张/家具质感；不含人声、不克隆真实设备报警。",
+      "suggestedScene": "day-shift clinic/workbench ambience",
+      "composition": {
+        "tempoBpm": null,
+        "bars": null,
+        "soundSources": [
+          "seeded band-limited noise: low room rumble, slow modulated mid airflow, faint rolled-off upper air",
+          "synthetic 55 Hz ventilation-like hum with gentle periodic amplitude drift (no alarm pattern)",
+          "5 soft paper/cloth-like noise rustles and 2 distant low furniture/fabric bumps, all reverb-wrapped circularly"
+        ],
+        "constraints": "no speech, no real recording, no equipment alarm tones, no periodic every-second tick",
+        "seed": 1521850206
+      }
+    },
+    {
+      "id": "AMB-02",
+      "slug": "amb-waiting-time-bed",
+      "category": "ambience",
+      "title": "等待/时间层",
+      "englishTitle": "Waiting Room · Time Passing",
+      "file": "public/audio/slice-01/ambience/amb-waiting-time-bed.ogg",
+      "fileRelativeToPack": "ambience/amb-waiting-time-bed.ogg",
+      "sha256": "22f2fbdb1289f9dd8591f9002fe34a06dba270b06549bc13b682a6cd3cf6342b",
+      "bytes": 436586,
+      "format": "OGG Vorbis",
+      "codec": "vorbis",
+      "encoding": "libsndfile 1.2.2 / libvorbis VBR, compression_level=0.4 (~q4)",
+      "sampleRate": 48000,
+      "channels": 2,
+      "bitDepth": null,
+      "durationMs": 24000,
+      "durationSeconds": 24.0,
+      "loop": {
+        "isLoop": true,
+        "loopStartMs": 0,
+        "loopEndMs": 24000,
+        "seamless": true,
+        "seamlessScope": "Measured continuity of the circular master/decoded OGG buffer; no crossfade is applied at playback. Target-browser loop audition is still recommended.",
+        "method": "circular synthesis modulo the 24.000 s buffer: pad crossfades, sparse pulses, dotted-eighth echo, noise beds and reverb are all wrapped; no seam; OGG Vorbis granulepos preserves the exact decoded length.",
+        "fadeInMs": 0,
+        "fadeOutMs": 0
+      },
+      "loudness": {
+        "integratedLufs": -26.31,
+        "lufsUngated": -29.34,
+        "momentaryMaxLufs": -24.02,
+        "truePeakDbtp": -14.44,
+        "samplePeakDbfs": -14.44,
+        "rmsDbfs": -28.24,
+        "dcOffset": 2.973e-05,
+        "sampleRate": 48000,
+        "channels": 2,
+        "frames": 1152000,
+        "targetIntegratedLufs": -26.3,
+        "integratedLufsDelta": -0.01,
+        "measurementMethod": "Delivered OGG decoded to float; ITU-R BS.1770-4 integrated loudness (48 kHz K-weighting, 400 ms blocks / 100 ms hop, -70 LUFS absolute and -10 LU relative gates); 4x oversampled true peak."
+      },
+      "masterReference": {
+        "delivery": "not stored in git; regenerate 48 kHz / 24-bit stereo WAV from source with --masters-dir",
+        "targetIntegratedLufs": -26.3,
+        "truePeakCeilingDbtp": -1.8
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive synthesis, seeded PRNG noise, synthetic convolution reverb; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_loop('AMB-02')",
+        "seed": 1136445156
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "等待/时间流逝的轻量底层：极慢呼吸铺底与每小节 1–2 个不规则间隔的柔和低脉冲，暗示等待在走但不催促；非监护仪滴答。",
+      "suggestedScene": "waiting / time-pressure layer underneath BGM or dialogue-free UI",
+      "composition": {
+        "tempoBpm": 80,
+        "bars": 8,
+        "beatsPerBar": 4,
+        "key": "Dsus2 → A7sus4, calmly unresolved to loop back into Dsus2",
+        "harmony": "two sustained pad chords (3 s each bar; chords change at 0 s and 12 s), slow crossfading pad attacks/releases",
+        "pulsePattern": "1–2 soft low-mid pulses per bar, irregular spacing (0.75–1.875 s), circular dotted-eighth echo, no per-second tick and no real monitor tones",
+        "soundSources": [
+          "additive pad",
+          "seeded low/mid airflow noise with slow periodic breath",
+          "muted additive round pulses",
+          "synthetic reverb"
+        ],
+        "seed": 1136445156
+      }
+    },
+    {
+      "id": "SFX-01",
+      "slug": "sfx-01-select",
+      "category": "sfx",
+      "title": "选择/聚焦",
+      "englishTitle": "Select / Focus",
+      "file": "public/audio/slice-01/sfx/sfx-01-select.wav",
+      "fileRelativeToPack": "sfx/sfx-01-select.wav",
+      "sha256": "559bff8ddc36fe55f23553ecb1a08ed039ef30a4a2a93de6fa7a7e37055cb243",
+      "bytes": 5804,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 60,
+      "durationSeconds": 0.06,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.5,
+        "fadeOutMs": 8.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -13.12,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -5.19,
+        "samplePeakDbfs": -5.2,
+        "rmsDbfs": -12.56,
+        "dcOffset": 0.00010291,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 2880,
+        "targetSamplePeakDbfs": -5.2,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-01')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "选择、聚焦或移动焦点：很短的柔和木质感轻触。",
+      "designNotes": "单次圆润木槌轻触 (D5 + 弱 D4 体感)，约 4 ms 轻起音、快速自然衰减，无高频尖峰、无长尾。"
+    },
+    {
+      "id": "SFX-02",
+      "slug": "sfx-02-confirm",
+      "category": "sfx",
+      "title": "确认/提交",
+      "englishTitle": "Confirm / Submit",
+      "file": "public/audio/slice-01/sfx/sfx-02-confirm.wav",
+      "fileRelativeToPack": "sfx/sfx-02-confirm.wav",
+      "sha256": "794094cf27cb9ca41b70c85a3a7b1fe44130901550f19548f5b2256b51ccf3ee",
+      "bytes": 21164,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 220,
+      "durationSeconds": 0.22,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 6.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -16.63,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.19,
+        "samplePeakDbfs": -4.2,
+        "rmsDbfs": -16.08,
+        "dcOffset": 2.172e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 10560,
+        "targetSamplePeakDbfs": -4.2,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-02')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "确认、提交或接受当前操作：柔和木质音色的两音上行。",
+      "designNotes": "圆润木槌 A4→D5（D 大调 5→1），间隔约 60 ms；音色偏暗、无铃声长尾，表达完成而非奖赏。"
+    },
+    {
+      "id": "SFX-03",
+      "slug": "sfx-03-cancel",
+      "category": "sfx",
+      "title": "取消/返回",
+      "englishTitle": "Cancel / Back",
+      "file": "public/audio/slice-01/sfx/sfx-03-cancel.wav",
+      "fileRelativeToPack": "sfx/sfx-03-cancel.wav",
+      "sha256": "8d3ecfb4d60805f847db1dbb6037bf3f40b9db6f9c19c5e4f21f51924e251dc2",
+      "bytes": 14444,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 150,
+      "durationSeconds": 0.15,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 8.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -16.87,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -5.39,
+        "samplePeakDbfs": -5.4,
+        "rmsDbfs": -16.23,
+        "dcOffset": 6.1e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 7200,
+        "targetSamplePeakDbfs": -5.4,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-03')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "取消、返回上一步或收起：更轻、更短的两音下行，不伪装失败。",
+      "designNotes": "柔和木槌 D5→A4，较 SFX-02 更轻更短，无低音蜂鸣、无否定性粗糙音色。"
+    },
+    {
+      "id": "SFX-04",
+      "slug": "sfx-04-neutral-notice",
+      "category": "sfx",
+      "title": "中性提示",
+      "englishTitle": "Neutral Notice",
+      "file": "public/audio/slice-01/sfx/sfx-04-neutral-notice.wav",
+      "fileRelativeToPack": "sfx/sfx-04-neutral-notice.wav",
+      "sha256": "9c591dda2383a23b507e21781ba9a1cd187d9a812bb2bb657cd490b30127426c",
+      "bytes": 25004,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 260,
+      "durationSeconds": 0.26,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 8.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -17.1,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.69,
+        "samplePeakDbfs": -4.7,
+        "rmsDbfs": -16.61,
+        "dcOffset": 2.498e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 12480,
+        "targetSamplePeakDbfs": -4.7,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-04')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "中性信息提示、一般状态更新：柔和、无方向性的两音提示。",
+      "designNotes": "低亮度钢片琴合成音 A4→E5（上行纯五度），起音柔和、衰减短，无重复蜂鸣，区别于确认与告急。"
+    },
+    {
+      "id": "SFX-05",
+      "slug": "sfx-05-page-turn",
+      "category": "sfx",
+      "title": "翻页/纸卡",
+      "englishTitle": "Page Turn / Paper Card",
+      "file": "public/audio/slice-01/sfx/sfx-05-page-turn.wav",
+      "fileRelativeToPack": "sfx/sfx-05-page-turn.wav",
+      "sha256": "517131e21500d7a31d2cfa8a7ad557fd9ec6f4b8b7ef19d2104cb8e0770217c2",
+      "bytes": 28844,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 300,
+      "durationSeconds": 0.3,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 2.0,
+        "fadeOutMs": 24.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -22.04,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.95,
+        "samplePeakDbfs": -5.0,
+        "rmsDbfs": -23.82,
+        "dcOffset": 1.55e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 14400,
+        "targetSamplePeakDbfs": -5.0,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-05')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "翻页、卡片切换或纸质感界面过渡：原创噪声合成的轻柔纸张摩擦。",
+      "designNotes": "700–4000 Hz 带限噪声的三层软包络（主体、低频纸体、末端轻脆），带随机幅度纹理；非录音采样，无元音/人声。"
+    },
+    {
+      "id": "SFX-06",
+      "slug": "sfx-06-time-advance",
+      "category": "sfx",
+      "title": "时间推进",
+      "englishTitle": "Time Advance",
+      "file": "public/audio/slice-01/sfx/sfx-06-time-advance.wav",
+      "fileRelativeToPack": "sfx/sfx-06-time-advance.wav",
+      "sha256": "6cf326a60a8d30290cd9db50ce230137f614c1162e692affe287ac6f7b688c49",
+      "bytes": 14444,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 150,
+      "durationSeconds": 0.15,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.5,
+        "fadeOutMs": 8.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -15.17,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.89,
+        "samplePeakDbfs": -4.9,
+        "rmsDbfs": -14.37,
+        "dcOffset": 0.00012797,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 7200,
+        "targetSamplePeakDbfs": -4.9,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-06')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "时间推进或轻量步进：低中频的柔和一步，而非嘀嗒钟声。",
+      "designNotes": "D4 圆润低中频脉冲 + 弱 D3 体感正弦，无高频滴答、无每秒重复；单次短音。"
+    },
+    {
+      "id": "SFX-07",
+      "slug": "sfx-07-check-result",
+      "category": "sfx",
+      "title": "检查/结果回报",
+      "englishTitle": "Check Result",
+      "file": "public/audio/slice-01/sfx/sfx-07-check-result.wav",
+      "fileRelativeToPack": "sfx/sfx-07-check-result.wav",
+      "sha256": "92a892f976cad80375e6028592350bc956c120f70eb1ba7fb0b34820bcb49eea",
+      "bytes": 36524,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 380,
+      "durationSeconds": 0.38,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -15.84,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.19,
+        "samplePeakDbfs": -4.2,
+        "rmsDbfs": -15.23,
+        "dcOffset": 3.612e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 18240,
+        "targetSamplePeakDbfs": -4.2,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-07')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "检查动作完成或结果回报：三音上行的柔和小槌音，信息明确、不作好坏评判。",
+      "designNotes": "圆润木槌 F#4→A4→D5（D 大调 3-5-1），间隔约 70 ms；最后一个音略长以表示信息落定。"
+    },
+    {
+      "id": "SFX-08",
+      "slug": "sfx-08-consult-request",
+      "category": "sfx",
+      "title": "发起会诊/求助",
+      "englishTitle": "Consult Request",
+      "file": "public/audio/slice-01/sfx/sfx-08-consult-request.wav",
+      "fileRelativeToPack": "sfx/sfx-08-consult-request.wav",
+      "sha256": "8d993f3e10da388ee9548097d247cfe08f1eeccb2bf7e2d1b77130f6c25135ff",
+      "bytes": 34604,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 360,
+      "durationSeconds": 0.36,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -12.47,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.49,
+        "samplePeakDbfs": -4.5,
+        "rmsDbfs": -11.69,
+        "dcOffset": 3.842e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 17280,
+        "targetSamplePeakDbfs": -4.5,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-08')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "发起会诊或求助：温暖的开放五度触感，中性且被支持，不是弱者错误音。",
+      "designNotes": "毡感键盘 D4 长触 + 其上轻柔 A4 木槌回响，开放五度；无上升警报、无呼叫铃音色，音量与普通回报相近。"
+    },
+    {
+      "id": "SFX-09",
+      "slug": "sfx-09-receipt-ack",
+      "category": "sfx",
+      "title": "接收确认回执",
+      "englishTitle": "Receipt Acknowledged",
+      "file": "public/audio/slice-01/sfx/sfx-09-receipt-ack.wav",
+      "fileRelativeToPack": "sfx/sfx-09-receipt-ack.wav",
+      "sha256": "c8b0a8940da643342da918f00795288785b1fd3c67ea8e24c17038808705bdcd",
+      "bytes": 19244,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 200,
+      "durationSeconds": 0.2,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 5.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -15.28,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -4.79,
+        "samplePeakDbfs": -4.8,
+        "rmsDbfs": -14.95,
+        "dcOffset": 5.315e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 9600,
+        "targetSamplePeakDbfs": -4.8,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-09')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "收到、已递交或回执确认：短促、轻盈的两音回应。",
+      "designNotes": "低亮度钢片琴 E5→A5，约 55 ms 间隔，短衰减，无长余音、无重复提示；与 SFX-08 的求助语义区分。"
+    },
+    {
+      "id": "SFX-10",
+      "slug": "sfx-10-handover-complete",
+      "category": "sfx",
+      "title": "交接完成/归档",
+      "englishTitle": "Handover Complete / Filed",
+      "file": "public/audio/slice-01/sfx/sfx-10-handover-complete.wav",
+      "fileRelativeToPack": "sfx/sfx-10-handover-complete.wav",
+      "sha256": "826fa72fcdde8e948ead1ccb2e8c117ec6cbe2aad33982c6671462182d6ebbac",
+      "bytes": 46124,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 480,
+      "durationSeconds": 0.48,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -17.51,
+        "momentaryMaxLufs": -16.73,
+        "truePeakDbtp": -3.79,
+        "samplePeakDbfs": -3.8,
+        "rmsDbfs": -16.89,
+        "dcOffset": 8.38e-06,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 23040,
+        "targetSamplePeakDbfs": -3.8,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-10')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "交接完成或归档：三音落定的小乐句，有完成感但不庆祝、不煽情。",
+      "designNotes": "毡感键盘 G4→A4→D5（D 大调 4-5-1 延续到主音），底部轻叠 D4 木槌体感，末音延长自然衰减。"
+    },
+    {
+      "id": "SFX-11",
+      "slug": "sfx-11-clue-noticed",
+      "category": "sfx",
+      "title": "线索被注意",
+      "englishTitle": "Clue Noticed",
+      "file": "public/audio/slice-01/sfx/sfx-11-clue-noticed.wav",
+      "fileRelativeToPack": "sfx/sfx-11-clue-noticed.wav",
+      "sha256": "50b1aefaecb6c0334e1ff9758783cbf37c64d0119e3e91462ba4527d3244a838",
+      "bytes": 40364,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 420,
+      "durationSeconds": 0.42,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -16.26,
+        "momentaryMaxLufs": -16.05,
+        "truePeakDbtp": -4.39,
+        "samplePeakDbfs": -4.4,
+        "rmsDbfs": -15.72,
+        "dcOffset": 9.21e-06,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 20160,
+        "targetSamplePeakDbfs": -4.4,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-11')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "注意到细节、线索或可供追问的要点：轻轻亮起的主题动机片段与一丝纸张气息。",
+      "designNotes": "钢片琴片段 A4→D5→E5（主题动机 5-1-2），低亮度、非持续高音；开头极轻的纸感噪声只做质地，不抢注意。"
+    },
+    {
+      "id": "SFX-12",
+      "slug": "sfx-12-reassess-reminder",
+      "category": "sfx",
+      "title": "需复评提示",
+      "englishTitle": "Reassess Reminder",
+      "file": "public/audio/slice-01/sfx/sfx-12-reassess-reminder.wav",
+      "fileRelativeToPack": "sfx/sfx-12-reassess-reminder.wav",
+      "sha256": "d062f8118559bf83e10fbea791accf845cc08abb553f2dcd24e80a16f89fd957",
+      "bytes": 46124,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 480,
+      "durationSeconds": 0.48,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -14.05,
+        "momentaryMaxLufs": -13.31,
+        "truePeakDbtp": -4.59,
+        "samplePeakDbfs": -4.6,
+        "rmsDbfs": -13.39,
+        "dcOffset": 3.055e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 23040,
+        "targetSamplePeakDbfs": -4.6,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-12')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "提示需要回看、复评或再次确认：柔和的来回两音，不催促、不制造焦虑。",
+      "designNotes": "毡感键盘 A4→B4→A4，先上行再回落形成“回看”轮廓；无重复警报、无低频轰鸣，峰值低于一般确认音。"
+    },
+    {
+      "id": "SFX-13",
+      "slug": "sfx-13-unavailable",
+      "category": "sfx",
+      "title": "当前不可用",
+      "englishTitle": "Unavailable",
+      "file": "public/audio/slice-01/sfx/sfx-13-unavailable.wav",
+      "fileRelativeToPack": "sfx/sfx-13-unavailable.wav",
+      "sha256": "671237dcc16bf09beac8e7cafd54f41a112c541f0a20da8bba0fd7455f8074aa",
+      "bytes": 19244,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 200,
+      "durationSeconds": 0.2,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.5,
+        "fadeOutMs": 8.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -14.78,
+        "momentaryMaxLufs": null,
+        "truePeakDbtp": -5.59,
+        "samplePeakDbfs": -5.6,
+        "rmsDbfs": -13.62,
+        "dcOffset": 4.35e-06,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 9600,
+        "targetSamplePeakDbfs": -5.6,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-13')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "当前不可用或条件未满足：低中频、柔和的轻声“压住”，不是错误蜂鸣或惩罚音。",
+      "designNotes": "E3→D3 两个极短、低亮度的圆润低中频触音；无蜂鸣、无粗糙方波、无突然增大；全套 SFX 中峰值最低。"
+    },
+    {
+      "id": "SFX-14",
+      "slug": "sfx-14-critical-time-window",
+      "category": "sfx",
+      "title": "危急升级/时间窗告急",
+      "englishTitle": "Time Window Narrowing",
+      "file": "public/audio/slice-01/sfx/sfx-14-critical-time-window.wav",
+      "fileRelativeToPack": "sfx/sfx-14-critical-time-window.wav",
+      "sha256": "daedde83a4a21e053781b3d554ced04751c676e6f2ec2cd4001cae5f5c76bfcf",
+      "bytes": 59564,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 620,
+      "durationSeconds": 0.62,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 18.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -14.19,
+        "momentaryMaxLufs": -12.7,
+        "truePeakDbtp": -3.29,
+        "samplePeakDbfs": -3.3,
+        "rmsDbfs": -13.59,
+        "dcOffset": 2.415e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 29760,
+        "targetSamplePeakDbfs": -3.3,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-14')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "时间窗收紧、需要优先关注：比普通提示更清晰、低中频更有分量，但仍圆润、不尖刺、不突然最大化。",
+      "designNotes": "毡感键盘 G4→B4→D5（G 大三和弦分解，低中频支撑更足）+ 底部 D4/A4 软支撑；全套 SFX 中峰值最高 (-3.3 dBFS) 但仍在安全区，无高频报警尖峰、无重复抢救设备节奏。"
+    },
+    {
+      "id": "SFX-15",
+      "slug": "sfx-15-review-enter",
+      "category": "sfx",
+      "title": "科普/复盘进入",
+      "englishTitle": "Enter Review",
+      "file": "public/audio/slice-01/sfx/sfx-15-review-enter.wav",
+      "fileRelativeToPack": "sfx/sfx-15-review-enter.wav",
+      "sha256": "2ea70e393673678e270aefb0c7dc18b2d7288c44eab29ee4a0fc1bdc2dd998c6",
+      "bytes": 40364,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 420,
+      "durationSeconds": 0.42,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 10.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -14.89,
+        "momentaryMaxLufs": -14.68,
+        "truePeakDbtp": -4.59,
+        "samplePeakDbfs": -4.6,
+        "rmsDbfs": -14.35,
+        "dcOffset": 2.506e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 20160,
+        "targetSamplePeakDbfs": -4.6,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-15')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "进入科普或复盘空间：与 MUS-03 同源的温暖毡感键盘动机片段，引导进入平静的回顾。",
+      "designNotes": "毡感键盘 A4→D5→F#5（主题动机 5-1-3），柔和上行；音色与 MUS-03 主奏一致，速度自由无拍点。"
+    },
+    {
+      "id": "SFX-16",
+      "slug": "sfx-16-review-complete",
+      "category": "sfx",
+      "title": "完成/收束",
+      "englishTitle": "Review Complete",
+      "file": "public/audio/slice-01/sfx/sfx-16-review-complete.wav",
+      "fileRelativeToPack": "sfx/sfx-16-review-complete.wav",
+      "sha256": "3a4b477f021b14f2ea4afe1825544056bab19779d51994c3e0245e6a926eb679",
+      "bytes": 73004,
+      "format": "WAV PCM",
+      "codec": "pcm_s16le",
+      "sampleRate": 48000,
+      "channels": 1,
+      "bitDepth": 16,
+      "durationMs": 760,
+      "durationSeconds": 0.76,
+      "loop": {
+        "isLoop": false,
+        "loopStartMs": null,
+        "loopEndMs": null,
+        "seamless": null,
+        "fadeInMs": 1.0,
+        "fadeOutMs": 20.0
+      },
+      "loudness": {
+        "integratedLufs": null,
+        "lufsUngated": -15.88,
+        "momentaryMaxLufs": -14.61,
+        "truePeakDbtp": -3.69,
+        "samplePeakDbfs": -3.7,
+        "rmsDbfs": -15.35,
+        "dcOffset": 1.174e-05,
+        "sampleRate": 48000,
+        "channels": 1,
+        "frames": 36480,
+        "targetSamplePeakDbfs": -3.7,
+        "measurementMethod": "Delivered WAV decoded to float; sample peak = max |x| in dBFS; true peak = 4x oversampled (dBTP); lufsUngated = K-weighted ungated level reference only (too short for BS.1770 integrated gating); rmsDbfs across full file.",
+        "integratedGateNote": "integratedLufs intentionally null: 400 ms gating blocks are not meaningful for 60–760 ms one-shots"
+      },
+      "source": {
+        "origin": "original-procedural-synthesis",
+        "author": "Resident Doctor audio worker (AI-assisted code authored for this repository)",
+        "date": "2026-12-26",
+        "method": "Python/numpy additive struck/mallet tones, soft sine sweeps and seeded band-limited noise; no recordings, no sample libraries, no third-party audio assets.",
+        "externalInputs": [],
+        "generator": "docs/audio/tools/synth_slice01.py",
+        "sfxDefinitions": "docs/audio/tools/sfx_slice01.py",
+        "synthCore": "docs/audio/tools/synth_core.py",
+        "entry": "render_sfx('SFX-16')"
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "cue": "完成回顾或结束一节内容：温暖、完整但不评判好坏的收束和弦；只确认内容闭环。",
+      "designNotes": "毡感键盘 A4→D5→F#5 引出 D 大调加九和弦的柔和落定 (D4/A4/D5/F#5)，自然衰减约 0.7 s；无胜利号角、无奖赏音效或过度明亮高频。"
+    }
+  ]
+}
