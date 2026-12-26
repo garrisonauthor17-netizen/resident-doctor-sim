@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title-role-primary-patient desc-role-primary-patient">
+  <title id="title-role-primary-patient">主患者角色标识</title>
+  <desc id="desc-role-primary-patient">原创抽象几何角色徽章，无五官、无真人肖像；右下角“患”为角色字标。对应 primary patient。</desc>
+  <rect x="6" y="8" width="244" height="242" rx="52" fill="#7A4A22" opacity=".13"/>
+  <rect x="6" y="4" width="244" height="242" rx="52" fill="#F3D8B8" stroke="#7A4A22" stroke-width="2.5"/>
+  <g clip-path="url(#clip-role-primary-patient)">
+    <rect x="6" y="4" width="244" height="242" fill="#F3D8B8"/>
+    <circle cx="128" cy="112" r="95" fill="#7A4A22" opacity=".055"/>
+    <path d="M172 34 222 84" stroke="#B36A2E" stroke-width="2" opacity=".32"/>
+    <path d="M186 34 222 70" stroke="#B36A2E" stroke-width="2" opacity=".32"/>
+    <circle cx="122" cy="104" r="32" fill="#7A4A22"/>
+    <path d="M68 196c2-39 23-60 54-60s52 21 54 60" fill="none" stroke="#7A4A22" stroke-width="24" stroke-linecap="round"/>
+    <path d="M171 57l23 23-23 23-23-23 23-23Z" fill="none" stroke="#B36A2E" stroke-width="5" stroke-linejoin="round" opacity=".9"/>
+  </g>
+  <clipPath id="clip-role-primary-patient"><rect x="6" y="4" width="244" height="242" rx="52"/></clipPath>
+  <rect x="26" y="28" width="38" height="9" rx="4.5" fill="#B36A2E"/>
+  <rect x="164" y="184" width="68" height="52" rx="16" fill="#7A4A22"/>
+  <rect x="164" y="184" width="68" height="52" rx="16" fill="none" stroke="#F3D8B8" stroke-width="3" opacity=".28"/>
+  <text x="198" y="222" text-anchor="middle" font-family="'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif" font-size="35" font-weight="800" fill="#F3D8B8">患</text>
+</svg>

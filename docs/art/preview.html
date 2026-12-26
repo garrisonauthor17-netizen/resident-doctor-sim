@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>规培医生 · A 档视觉规范预览 · Slice 01</title>
+  <link rel="stylesheet" href="../../src/assets/slice/tokens/slice01.css">
+  <style>
+    /* Preview sheet only. Product styles should consume the tokens from slice01.css. */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--rd-color-ink);
+      background:
+        radial-gradient(70% 320px at 86% 0%, rgba(255,253,246,.98), rgba(255,253,246,0) 100%),
+        linear-gradient(180deg, #F7F3EA 0%, #F5F0E6 42%, #F7F3EA 100%);
+      font-family: var(--rd-font-ui);
+      font-size: var(--rd-text-body);
+      line-height: var(--rd-leading-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    img { max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .shell { width: min(calc(100% - 64px), 1344px); margin-inline: auto; }
+    .mono { font-family: var(--rd-font-mono); }
+    .icon { display: inline-flex; width: 24px; height: 24px; flex: none; }
+    .icon svg { width: 100%; height: 100%; display: block; }
+
+    /* ---------- Masthead ---------- */
+    .masthead { padding: 22px 0 14px; }
+    .masthead__row { display: flex; align-items: center; gap: 24px; }
+    .brand-lock { display: flex; align-items: center; gap: 12px; flex: none; }
+    .brand-lock img { width: 46px; height: 46px; border-radius: 11px; display: block; }
+    .brand-lock__text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-lock__text strong { font: 800 24px/1.15 var(--rd-font-display); letter-spacing: .02em; }
+    .brand-lock__text span { margin-top: 4px; font: 600 10px/1.2 var(--rd-font-mono); color: var(--rd-color-accent); letter-spacing: .11em; }
+    .nav { display: flex; align-items: center; gap: 3px; margin-left: 12px; }
+    .nav a { padding: 8px 12px; border-radius: var(--rd-radius-round); font-size: 13.5px; font-weight: 600; color: var(--rd-color-ink-secondary); transition: background var(--rd-duration-quick), color var(--rd-duration-quick); }
+    .nav a:hover { background: var(--rd-color-primary-surface); color: var(--rd-color-primary); }
+    .edition { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
+    .edition strong { font: 600 11px/1.3 var(--rd-font-mono); letter-spacing: .08em; color: var(--rd-color-ink); }
+    .edition span { font-size: 12px; color: var(--rd-color-ink-tertiary); }
+
+    /* ---------- 01 Hero ---------- */
+    .hero { padding-top: 18px; }
+    .hero__frame { margin: 0; border-radius: 24px; overflow: hidden; border: 1px solid rgba(23,42,53,.16); box-shadow: var(--rd-shadow-lift); background: #142B37; }
+    .hero__frame img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    .hero__caption { display: flex; align-items: flex-end; gap: 24px; padding: 20px 6px 0; }
+    .hero__caption .eyebrow { margin: 0 0 6px; font: 600 11px/1.3 var(--rd-font-mono); letter-spacing: .12em; color: var(--rd-color-accent); }
+    .hero__caption h2 { margin: 0; font: 800 30px/1.25 var(--rd-font-display); letter-spacing: .01em; }
+    .meta-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; padding-bottom: 4px; }
+    .meta-chips span { padding: 5px 11px; border: 1px solid var(--rd-color-border); border-radius: var(--rd-radius-round); background: var(--rd-color-surface); font: 500 11.5px/1.4 var(--rd-font-mono); color: var(--rd-color-ink-secondary); white-space: nowrap; }
+    .hero__foot { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 12px 6px 0; color: var(--rd-color-ink-secondary); font-size: 13.5px; }
+    .hero__foot strong { color: var(--rd-color-ink); font-weight: 600; }
+    .hero__foot .dot { color: var(--rd-color-accent); margin-right: 8px; }
+
+    /* ---------- Section rhythm ---------- */
+    .section { padding-top: 86px; }
+    .section-head { display: flex; align-items: flex-end; gap: 18px; padding-bottom: 18px; margin-bottom: 26px; border-bottom: 1px solid var(--rd-color-border); position: relative; }
+    .section-head::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 42px; height: 3px; background: var(--rd-color-accent); border-radius: 3px; }
+    .sec-no { flex: none; font: 600 12px/1.4 var(--rd-font-mono); letter-spacing: .08em; color: var(--rd-color-accent); padding-bottom: 6px; }
+    .section-head h2 { margin: 0; font: 800 var(--rd-text-h2)/1.22 var(--rd-font-display); letter-spacing: var(--rd-tracking-heading); }
+    .section-head .lead { margin: 0 0 3px auto; max-width: 440px; color: var(--rd-color-ink-secondary); font-size: 14px; line-height: 1.7; text-align: right; }
+
+    /* ---------- 02 Palette ---------- */
+    .theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .theme-card { display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 22px; color: var(--rd-color-ink); background: var(--rd-color-canvas); border: 1px solid var(--rd-color-border); box-shadow: var(--rd-shadow-paper); }
+    .theme-card__head { display: flex; align-items: flex-start; gap: 10px; }
+    .theme-card__head h3 { margin: 0; font: 800 24px/1.2 var(--rd-font-display); letter-spacing: .01em; }
+    .theme-card__head p { margin: 5px 0 0; font-size: 13px; color: var(--rd-color-ink-secondary); line-height: 1.5; }
+    .theme-card__tag { margin-left: auto; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--rd-color-border); font: 600 10px/1.4 var(--rd-font-mono); letter-spacing: .08em; color: var(--rd-color-accent); white-space: nowrap; }
+    .swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+    .swatch { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .swatch__chip { flex: none; width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.28), 0 1px 2px rgba(0,0,0,.06); }
+    .swatch code { display: block; overflow: hidden; text-overflow: ellipsis; font: 600 10.5px/1.35 var(--rd-font-mono); letter-spacing: -.01em; color: var(--rd-color-ink); white-space: nowrap; }
+    .swatch small { display: block; font: 500 10.5px/1.45 var(--rd-font-mono); color: var(--rd-color-ink-secondary); letter-spacing: .01em; }
+    .theme-card__foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; padding-top: 14px; border-top: 1px solid var(--rd-color-border); font-size: 12px; line-height: 1.6; color: var(--rd-color-ink-secondary); }
+    .theme-card__foot strong { color: var(--rd-color-ink); font: 600 12px/1.6 var(--rd-font-mono); }
+    .palette-note { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 16px; color: var(--rd-color-ink-secondary); font-size: 13px; }
+    .palette-note span { padding: 6px 12px; border-radius: 999px; background: var(--rd-color-surface); border: 1px solid var(--rd-color-border); }
+    .palette-note b { color: var(--rd-color-ink); font-weight: 600; }
+
+    /* ---------- 03 Brand ---------- */
+    .brand-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 20px; }
+    .brand-panel { min-height: 380px; padding: 32px 34px 24px; border-radius: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; }
+    .brand-panel.day { background: linear-gradient(145deg, #FFFDF8, #FFFCF4 60%, #F5EFE4); border: 1px solid var(--rd-color-border); box-shadow: var(--rd-shadow-paper); }
+    .brand-panel.night { color: #EAF2F0; background: radial-gradient(120% 120% at 92% 0%, #244350 0%, #142632 48%, #0F1B25 100%); border: 1px solid #314956; box-shadow: 0 16px 38px rgba(15,27,37,.24); }
+    .brand-panel__label { display: flex; align-items: center; gap: 8px; font: 600 11px/1.4 var(--rd-font-mono); letter-spacing: .1em; text-transform: uppercase; }
+    .brand-panel.day .brand-panel__label { color: #96601A; }
+    .brand-panel.night .brand-panel__label { color: #F4C56A; }
+    .brand-panel__label::before { content: ""; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
+    .brand-main { display: block; height: auto; margin: 6px 0 4px; }
+    .brand-panel.day .brand-main { width: min(100%, 500px); }
+    .brand-panel.night .brand-main { width: min(100%, 468px); }
+    .brand-variants { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 20px 26px; padding-top: 18px; border-top: 1px solid rgba(23,42,53,.13); }
+    .brand-panel.night .brand-variants { border-top-color: rgba(234,242,240,.16); }
+    .brand-fig { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+    .brand-fig img { display: block; height: auto; }
+    .brand-fig figcaption { font-size: 11.5px; line-height: 1.4; opacity: .72; }
+    .brand-note { margin: 0 0 2px auto; max-width: 212px; font-size: 12.5px; line-height: 1.72; color: #4E6470; }
+    .brand-panel.night .brand-note { color: #B6C5CC; }
+    .mono-chip { display: inline-flex; align-items: center; justify-content: center; padding: 12px 14px; border-radius: 13px; background: #F7F3EA; box-shadow: inset 0 0 0 1px rgba(23,42,53,.15); }
+    .mono-chip img { display: block; width: 36px; height: 36px; }
+
+    /* ---------- 04 Scene ---------- */
+    .scene-frame { margin: 0; border-radius: 24px; overflow: hidden; border: 1px solid var(--rd-color-border); box-shadow: var(--rd-shadow-paper); background: #FFFCF4; }
+    .scene-frame img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 2; }
+    .scene-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+    .scene-note { padding: 17px 20px; background: var(--rd-color-surface); border: 1px solid var(--rd-color-border); border-radius: 16px; display: flex; align-items: flex-start; gap: 12px; }
+    .scene-note__no { flex: none; font: 600 11px/1.65 var(--rd-font-mono); color: var(--rd-color-accent); }
+    .scene-note h3 { margin: 0 0 3px; font-size: 14.5px; line-height: 1.5; font-weight: 700; }
+    .scene-note p { margin: 0; font-size: 12.5px; line-height: 1.72; color: var(--rd-color-ink-secondary); }
+
+    /* ---------- 05 Roles ---------- */
+    .roles-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .role-card { padding: 22px 22px 20px; background: var(--rd-color-surface); border: 1px solid var(--rd-color-border); border-radius: 20px; box-shadow: 0 1px 0 rgba(23,42,53,.04), 0 8px 22px rgba(23,42,53,.05); display: flex; flex-direction: column; }
+    .role-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .role-avatar { width: 98px; height: 98px; flex: none; display: block; }
+    .role-name { min-width: 0; }
+    .role-name .role-key { display: block; font: 600 10px/1.5 var(--rd-font-mono); letter-spacing: .08em; color: var(--rd-color-accent); margin-bottom: 3px; }
+    .role-name h3 { margin: 0; font: 800 23px/1.3 var(--rd-font-display); letter-spacing: .01em; }
+    .role-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+    .role-tags span { padding: 3px 9px; border-radius: 999px; background: var(--rd-color-surface-muted); color: var(--rd-color-ink-secondary); font-size: 11.5px; line-height: 1.6; font-weight: 500; }
+    .role-card p { margin: 0; font-size: 13px; line-height: 1.75; color: var(--rd-color-ink-secondary); }
+    .roles-night { margin-top: 16px; padding: 18px 24px; border-radius: 20px; background: var(--rd-color-canvas); border: 1px solid var(--rd-color-border); color: var(--rd-color-ink); display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .roles-night__label { flex: 1 1 220px; }
+    .roles-night__label strong { display: block; font: 700 15px/1.5 var(--rd-font-ui); }
+    .roles-night__label span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.65; color: var(--rd-color-ink-secondary); }
+    .roles-night__items { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+    .night-role { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--rd-color-ink); }
+    .night-role img { display: block; width: 64px; height: 64px; }
+
+    /* ---------- 06 Icons ---------- */
+    .icon-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; align-items: start; }
+    .icon-board { background: var(--rd-color-surface); border: 1px solid var(--rd-color-border); border-radius: 22px; padding: 22px 22px 20px; box-shadow: var(--rd-shadow-paper); }
+    .icon-board__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+    .icon-board__head h3 { margin: 0; font: 800 21px/1.35 var(--rd-font-display); }
+    .icon-board__head span { margin-left: auto; font: 500 10.5px/1.5 var(--rd-font-mono); color: var(--rd-color-ink-tertiary); letter-spacing: .01em; }
+    .icon-grid { display: grid; gap: 8px; }
+    .icon-grid.base { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .icon-grid.domain { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .icon-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 13px 5px 11px; text-align: center; border-radius: 14px; background: var(--rd-color-canvas); color: var(--rd-color-primary); border: 1px solid rgba(23,42,53,.035); }
+    .icon-tile .icon { width: 28px; height: 28px; }
+    .icon-tile b { font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--rd-color-ink); }
+    .icon-tile small { font: 500 9.5px/1.25 var(--rd-font-mono); color: var(--rd-color-ink-tertiary); letter-spacing: -.01em; white-space: nowrap; }
+    .icon-grid.domain .icon-tile { background: var(--rd-color-attention-surface); color: var(--rd-color-accent); }
+    .icon-night { margin-top: 16px; padding: 18px 22px 16px; border-radius: 22px; display: block; background: var(--rd-color-surface); color: var(--rd-color-ink); border: 1px solid var(--rd-color-border); }
+    .icon-night__head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .icon-night__head strong { font-size: 14px; font-weight: 700; color: #EAF2F0; }
+    .icon-night__head span { margin-left: auto; font: 500 10px/1.4 var(--rd-font-mono); color: #F4C56A; }
+    .icon-night__grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+    .icon-night__item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #68D8C4; }
+    .icon-night__item .icon { width: 25px; height: 25px; }
+    .icon-night__item span { font-size: 10px; line-height: 1.4; color: #B6C5CC; white-space: nowrap; }
+    .icon-foot { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; color: var(--rd-color-ink-secondary); font-size: 12.5px; }
+    .icon-foot b { color: var(--rd-color-ink); font-weight: 600; }
+
+    /* ---------- 07 Theme samples ---------- */
+    .sample-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+    .theme-sample { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 24px; background: var(--rd-color-canvas); color: var(--rd-color-ink); border: 1px solid var(--rd-color-border); box-shadow: var(--rd-shadow-paper); }
+    .sample-head { display: flex; align-items: flex-start; gap: 10px; }
+    .sample-head h3 { margin: 0; font: 800 23px/1.3 var(--rd-font-display); letter-spacing: .01em; }
+    .sample-head p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--rd-color-ink-secondary); }
+    .sample-head .tag { margin-left: auto; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--rd-color-border); font: 600 10px/1.4 var(--rd-font-mono); letter-spacing: .08em; color: var(--rd-color-accent); white-space: nowrap; }
+    .demo-paper { position: relative; isolation: isolate; flex: 1; display: flex; flex-direction: column; padding: 22px 22px 20px; border-radius: 16px; background: var(--rd-color-surface-raised); border: 1px solid var(--rd-color-border); box-shadow: var(--rd-shadow-paper); color: var(--rd-color-ink); overflow: hidden; }
+    .demo-paper::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url(../../src/assets/slice/decor/paper-grain-512.webp); background-size: 256px 256px; opacity: var(--rd-paper-grain-opacity); mix-blend-mode: var(--rd-paper-grain-blend); border-radius: inherit; }
+    .demo-paper__top { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+    .demo-paper__top span { font: 600 10px/1.4 var(--rd-font-mono); letter-spacing: .1em; color: var(--rd-color-accent); }
+    .demo-paper__top .pin { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: var(--rd-color-confirm-surface); color: var(--rd-color-confirm); font: 600 10.5px/1.5 var(--rd-font-ui); letter-spacing: .01em; }
+    .demo-paper__top .pin .icon { width: 13px; height: 13px; }
+    .demo-paper h4 { margin: 0 0 8px; font: 800 26px/1.32 var(--rd-font-display); letter-spacing: .01em; }
+    .demo-paper p { margin: 0 0 16px; font-size: 13.5px; line-height: 1.8; color: var(--rd-color-ink-secondary); }
+    .sample-rule { height: 1px; background: var(--rd-color-border); margin: 0 0 16px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: auto; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 15px; border-radius: 11px; border: 1.5px solid transparent; font: 600 13px/1.4 var(--rd-font-ui); letter-spacing: .01em; cursor: pointer; transition: background var(--rd-duration-quick), color var(--rd-duration-quick), border-color var(--rd-duration-quick); }
+    .btn .icon { width: 17px; height: 17px; }
+    .btn-primary { background: var(--rd-color-primary); color: var(--rd-color-on-primary); }
+    .btn-primary:hover { background: var(--rd-color-primary-hover); }
+    .btn-secondary { background: transparent; color: var(--rd-color-primary); border-color: var(--rd-color-control-border); }
+    .btn-secondary:hover { background: var(--rd-color-primary-surface); }
+    .btn:focus-visible, a:focus-visible { outline: var(--rd-focus-width) solid var(--rd-color-focus); outline-offset: var(--rd-focus-offset); }
+    .notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border-radius: 13px; background: var(--rd-color-info-surface); color: var(--rd-color-info); border-left: 4px solid currentColor; }
+    .notice.warn { background: var(--rd-color-attention-surface); color: var(--rd-color-attention); }
+    .notice .icon { width: 20px; height: 20px; margin-top: 1px; }
+    .notice strong { display: block; font-size: 13.5px; line-height: 1.5; font-weight: 700; }
+    .notice p { margin: 2px 0 0; font-size: 12px; line-height: 1.65; color: var(--rd-color-ink); }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px 4px 7px; border-radius: 999px; font-size: 11.5px; line-height: 1.5; font-weight: 600; white-space: nowrap; }
+    .badge .icon { width: 14px; height: 14px; }
+    .badge.info { background: var(--rd-color-info-surface); color: var(--rd-color-info); }
+    .badge.attention { background: var(--rd-color-attention-surface); color: var(--rd-color-attention); }
+    .badge.escalate { background: var(--rd-color-escalate-surface); color: var(--rd-color-escalate); }
+    .badge.confirm { background: var(--rd-color-confirm-surface); color: var(--rd-color-confirm); }
+
+    /* ---------- 08 Paper primitives ---------- */
+    .decor-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .decor-card { padding: 17px 17px 16px; background: var(--rd-color-surface); border: 1px solid var(--rd-color-border); border-radius: 20px; box-shadow: var(--rd-shadow-paper); display: flex; flex-direction: column; gap: 11px; }
+    .decor-stage { height: 148px; border-radius: 13px; background: var(--rd-color-surface-muted); border: 1px solid rgba(23,42,53,.06); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 14px; }
+    .decor-stage > svg { display: block; width: 100%; height: auto; color: var(--rd-color-primary); }
+    .grain-stage { background-color: #F7F3EA; background-image: none; box-shadow: inset 0 0 0 1px rgba(23,42,53,.08); isolation: isolate; }
+    .grain-stage::before { content: ""; position: absolute; inset: 0; background-image: url(../../src/assets/slice/decor/paper-grain-512.webp); background-size: 256px 256px; background-position: center; opacity: .18; mix-blend-mode: multiply; }
+    .grain-stage span { position: relative; z-index: 1; padding: 6px 11px; border-radius: 8px; background: rgba(255,252,244,.86); border: 1px solid rgba(23,42,53,.12); font: 600 10px/1.4 var(--rd-font-mono); letter-spacing: .06em; color: #3F5660; }
+    .tape-stage { background: var(--rd-color-surface); }
+    .tape-sample { position: relative; display: inline-flex; align-items: center; justify-content: center; width: min(100%, 220px); height: 49px; color: var(--rd-color-accent); }
+    .tape-sample svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .tape-sample span { position: relative; padding-top: 1px; font-size: 14px; font-weight: 700; color: var(--rd-color-accent); letter-spacing: .12em; }
+    .fold-stage { background: linear-gradient(145deg, #F4EEE2, #EAE2D4); }
+    .fold-paper { position: relative; width: 150px; height: 108px; border-radius: 9px 9px 11px 11px; background: #FFFDF7; border: 1px solid rgba(23,42,53,.13); box-shadow: 0 1px 0 rgba(23,42,53,.08), 0 10px 18px rgba(23,42,53,.11); padding: 28px 16px 12px; }
+    .fold-paper > svg { position: absolute; top: -1px; right: -1px; width: 40px; height: 40px; color: var(--rd-color-accent); display: block; }
+    .fold-paper strong { display: block; font: 800 23px/1.2 var(--rd-font-display); color: var(--rd-color-ink); letter-spacing: .06em; }
+    .fold-paper small { display: block; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(23,42,53,.13); font: 500 9px/1.3 var(--rd-font-mono); color: var(--rd-color-ink-secondary); letter-spacing: .01em; }
+    .decor-card h3 { margin: 0; font: 800 18px/1.35 var(--rd-font-display); }
+    .decor-card p { margin: 0; font-size: 12.5px; line-height: 1.7; color: var(--rd-color-ink-secondary); }
+    .decor-card code { display: block; margin-top: 3px; font: 500 9.5px/1.4 var(--rd-font-mono); color: var(--rd-color-ink-tertiary); letter-spacing: -.01em; overflow-wrap: anywhere; }
+
+    /* ---------- Footer ---------- */
+    .site-footer { margin-top: 92px; background: #0F1A24; color: #EAF2F0; }
+    .site-footer__row { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 26px; padding: 26px 0; }
+    .foot-brand { display: flex; align-items: center; gap: 10px; }
+    .foot-brand svg { width: 34px; height: 34px; display: block; color: #68D8C4; }
+    .foot-brand strong { display: block; font: 800 19px/1.2 var(--rd-font-display); letter-spacing: .03em; }
+    .foot-brand span { display: block; margin-top: 2px; font: 600 9px/1.4 var(--rd-font-mono); letter-spacing: .1em; color: #F4C56A; }
+    .foot-copy { font-size: 12px; line-height: 1.75; color: #B6C5CC; }
+    .foot-top { margin-left: auto; font: 600 11px/1.4 var(--rd-font-mono); letter-spacing: .06em; color: #68D8C4; padding: 7px 11px; border: 1px solid #314956; border-radius: 999px; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1180px) {
+      .nav { display: none; }
+      .roles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .decor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .theme-card { padding: 20px; }
+    }
+    @media (max-width: 960px) {
+      .theme-grid, .sample-grid { grid-template-columns: 1fr; }
+      .brand-grid, .icon-layout { grid-template-columns: 1fr; }
+      .section-head { flex-wrap: wrap; align-items: flex-start; }
+      .section-head .lead { margin: 0; max-width: 620px; text-align: left; flex-basis: 100%; }
+      .icon-night__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
+      .scene-notes { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(calc(100% - 32px), 1344px); }
+      .masthead { padding-top: 16px; }
+      .edition { display: none; }
+      .section { padding-top: 58px; }
+      .hero__caption { flex-wrap: wrap; gap: 12px; }
+      .meta-chips { margin-left: 0; justify-content: flex-start; }
+      .hero__frame, .scene-frame { border-radius: 16px; }
+      .brand-panel { padding: 24px 20px 20px; min-height: 0; }
+      .roles-grid { grid-template-columns: 1fr; }
+      .decor-grid { grid-template-columns: 1fr; }
+      .icon-grid.base { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .icon-grid.domain { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .icon-board { padding: 16px 12px; }
+      .icon-tile small { font-size: 8.5px; }
+      .demo-paper h4 { font-size: 24px; }
+      .roles-night { gap: 14px; padding: 18px; }
+      .foot-top { margin-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 1ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="sr-only" href="#main">跳到内容</a>
+  <header class="masthead">
+    <div class="shell masthead__row">
+      <a class="brand-lock" href="#top" aria-label="规培医生 · 回到顶部">
+        <img src="../../src/assets/slice/brand/mark.svg" alt="">
+        <span class="brand-lock__text"><strong>规培医生</strong><span>ART SYSTEM · SLICE 01</span></span>
+      </a>
+      <nav class="nav" aria-label="预览目录">
+        <a href="#palette">色板</a>
+        <a href="#brand">字标</a>
+        <a href="#scene">白班场景</a>
+        <a href="#roles">角色徽章</a>
+        <a href="#icons">图标</a>
+        <a href="#components">组件语气</a>
+        <a href="#paper">纸感零件</a>
+      </nav>
+      <div class="edition"><strong>2026.12.26 / v1.0</strong><span>A 档 · 极简临床工作台</span></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <h1 class="sr-only">《规培医生》A 档首切片视觉规范与最小美术包预览</h1>
+
+    <!-- 01 -->
+    <section class="hero shell" id="hero" aria-labelledby="hero-caption-title">
+      <figure class="hero__frame">
+        <img src="../../src/assets/slice/illustrations/hero-title-1440.webp" width="1440" height="810" alt="原创标题页主视觉：深墨青左区写有“规培医生”，眉题为“急诊 · 最后一周”，副文案为“最后一周，把名字签稳。”右侧是清晨值班桌上的夹板、空白交接纸、未合盖的钢笔、听诊器、无标识马克杯与空白工牌。">
+      </figure>
+      <div class="hero__caption">
+        <div>
+          <p class="eyebrow">01 / TITLE KEY ART</p>
+          <h2 id="hero-caption-title">白班之前，先把名字签稳。</h2>
+        </div>
+        <div class="meta-chips" aria-label="交付规格">
+          <span>1440×810</span><span>16:9</span><span>72.4 KiB</span><span>WebP</span><span>文字安全对比 ≥ 7.05:1</span>
+        </div>
+      </div>
+      <div class="hero__foot">
+        <span><span class="dot">●</span><strong>插画底：</strong>Gemini 3 Pro Image，三选一，人工审看</span>
+        <span><span class="dot">●</span><strong>字标层：</strong>原创 R 符号 + Noto Serif / Sans SC 描边字</span>
+        <span><span class="dot">●</span><strong>后处理：</strong>左侧墨青阅读衬底、合成、WebP 多尺寸导出</span>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="section shell" id="palette" aria-labelledby="palette-title">
+      <div class="section-head">
+        <span class="sec-no">02</span>
+        <h2 id="palette-title">三种光线，一套语义</h2>
+        <p class="lead">主题只改色彩与阴影，不改间距、圆角、栅格和组件尺寸。白班是暖纸，夜间是墨蓝层次，叙评是低唤醒的薄荷纸。</p>
+      </div>
+      <div class="theme-grid">
+        <article class="theme-card" data-rd-theme="day">
+          <div class="theme-card__head">
+            <div><h3>白班 · 纸与晨光</h3><p>临床白班 / 日间工作台 / 平静的日常秩序</p></div>
+            <span class="theme-card__tag">DAY</span>
+          </div>
+          <div class="swatches" aria-label="白班色板">
+            <div class="swatch"><span class="swatch__chip" style="background:#F7F3EA"></span><div><code>canvas</code><small>#F7F3EA</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#FFFCF4"></span><div><code>surface</code><small>#FFFCF4</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#EFE8DA"></span><div><code>surface-muted</code><small>#EFE8DA</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#172A35"></span><div><code>ink</code><small>#172A35</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#3F5660"></span><div><code>ink-secondary</code><small>#3F5660</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#0B6664"></span><div><code>primary</code><small>#0B6664</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#E1F0EA"></span><div><code>primary-surface</code><small>#E1F0EA</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#FFFCF4"></span><div><code>on-primary</code><small>#FFFCF4</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#96601A"></span><div><code>accent</code><small>#96601A</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#E8B25A"></span><div><code>accent-bright</code><small>#E8B25A</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#235A8C"></span><div><code>info</code><small>#235A8C</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#E7F0F8"></span><div><code>info-surface</code><small>#E7F0F8</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#6B4300"></span><div><code>attention</code><small>#6B4300</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#FFF0CE"></span><div><code>attention-surface</code><small>#FFF0CE</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#A73525"></span><div><code>escalate</code><small>#A73525</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#FBE8E2"></span><div><code>escalate-surface</code><small>#FBE8E2</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#837767"></span><div><code>control-border</code><small>#837767</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#0B6664"></span><div><code>focus</code><small>#0B6664</small></div></div>
+          </div>
+          <div class="theme-card__foot"><span>正文 <strong>14.43:1</strong></span><span>主按钮 <strong>6.61:1</strong></span><span>控件边界 <strong>4.27:1</strong></span></div>
+        </article>
+
+        <article class="theme-card" data-rd-theme="night">
+          <div class="theme-card__head">
+            <div><h3>夜间 · 留一盏灯</h3><p>深夜急诊 / 低刺激暗面 / 冷青与琥珀聚焦</p></div>
+            <span class="theme-card__tag">NIGHT</span>
+          </div>
+          <div class="swatches" aria-label="夜间色板">
+            <div class="swatch"><span class="swatch__chip" style="background:#111C26"></span><div><code>canvas</code><small>#111C26</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#172734"></span><div><code>surface</code><small>#172734</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#1D303D"></span><div><code>surface-muted</code><small>#1D303D</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#EAF2F0"></span><div><code>ink</code><small>#EAF2F0</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#B6C5CC"></span><div><code>ink-secondary</code><small>#B6C5CC</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#68D8C4"></span><div><code>primary</code><small>#68D8C4</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#173F3E"></span><div><code>primary-surface</code><small>#173F3E</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#082622"></span><div><code>on-primary</code><small>#082622</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#F4C56A"></span><div><code>accent</code><small>#F4C56A</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#F4C56A"></span><div><code>accent-bright</code><small>#F4C56A</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#8FC7FF"></span><div><code>info</code><small>#8FC7FF</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#1B344A"></span><div><code>info-surface</code><small>#1B344A</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#F4C56A"></span><div><code>attention</code><small>#F4C56A</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#3B2E18"></span><div><code>attention-surface</code><small>#3B2E18</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#FF9A83"></span><div><code>escalate</code><small>#FF9A83</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#3F2524"></span><div><code>escalate-surface</code><small>#3F2524</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#7893A2"></span><div><code>control-border</code><small>#7893A2</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#F4C56A"></span><div><code>focus</code><small>#F4C56A</small></div></div>
+          </div>
+          <div class="theme-card__foot"><span>正文 <strong>13.41:1</strong></span><span>主按钮 <strong>9.31:1</strong></span><span>控件边界 <strong>4.72:1</strong></span></div>
+        </article>
+
+        <article class="theme-card" data-rd-theme="review">
+          <div class="theme-card__head">
+            <div><h3>叙评 · 把呼吸放慢</h3><p>复盘 / 回顾 / 教学讨论，几何不变，降低唤醒</p></div>
+            <span class="theme-card__tag">REVIEW</span>
+          </div>
+          <div class="swatches" aria-label="叙评色板">
+            <div class="swatch"><span class="swatch__chip" style="background:#EEF5F1"></span><div><code>canvas</code><small>#EEF5F1</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#F8FCF9"></span><div><code>surface</code><small>#F8FCF9</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#E2EEE9"></span><div><code>surface-muted</code><small>#E2EEE9</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#173532"></span><div><code>ink</code><small>#173532</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#3E5955"></span><div><code>ink-secondary</code><small>#3E5955</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#0B6664"></span><div><code>primary</code><small>#0B6664</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#DFF0EA"></span><div><code>primary-surface</code><small>#DFF0EA</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#F8FCF9"></span><div><code>on-primary</code><small>#F8FCF9</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#865616"></span><div><code>accent</code><small>#865616</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#D9A445"></span><div><code>accent-bright</code><small>#D9A445</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#24486A"></span><div><code>info</code><small>#24486A</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#E2ECF4"></span><div><code>info-surface</code><small>#E2ECF4</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#6B4300"></span><div><code>attention</code><small>#6B4300</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#FFF3D8"></span><div><code>attention-surface</code><small>#FFF3D8</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#A73525"></span><div><code>escalate</code><small>#A73525</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#FBE9E4"></span><div><code>escalate-surface</code><small>#FBE9E4</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#617D75"></span><div><code>control-border</code><small>#617D75</small></div></div>
+            <div class="swatch"><span class="swatch__chip" style="background:#0B6664"></span><div><code>focus</code><small>#0B6664</small></div></div>
+          </div>
+          <div class="theme-card__foot"><span>正文 <strong>12.74:1</strong></span><span>主按钮 <strong>6.55:1</strong></span><span>控件边界 <strong>4.32:1</strong></span></div>
+        </article>
+      </div>
+      <div class="palette-note" aria-label="色板使用要点">
+        <span><b>强调不使用砖红：</b>砖红只留给升级 / 警示，不与主按钮竞争。</span>
+        <span><b>亮琥珀只做装饰：</b>承载文字时改用 <b>accent</b> 深金。</span>
+        <span><b>浅底 tint 不叠白字：</b>状态文字取同族深色，正文用 ink。</span>
+      </div>
+    </section>
+
+    <!-- 03 -->
+    <section class="section shell" id="brand" aria-labelledby="brand-title">
+      <div class="section-head">
+        <span class="sec-no">03</span>
+        <h2 id="brand-title">一枚把姓名签稳的符号</h2>
+        <p class="lead">交接纸、折角、手写 R 与琥珀索引签组成原创符号。中文字标以 Noto Serif SC 800 描边，英文副标以 Noto Sans SC 600 描边；运行时无需安装字体。</p>
+      </div>
+      <div class="brand-grid">
+        <div class="brand-panel day">
+          <div>
+            <div class="brand-panel__label">PRIMARY LOCKUP · 暖底日间版</div>
+            <img class="brand-main" src="../../src/assets/slice/brand/logo-horizontal.svg" width="560" height="144" alt="规培医生 · RESIDENT · FINAL WEEK 日间横版字标">
+          </div>
+          <div class="brand-variants">
+            <figure class="brand-fig"><img src="../../src/assets/slice/brand/mark.svg" width="64" height="64" alt="原创 R 交接纸符号"><figcaption>符号 · 独立使用 ≥ 32px</figcaption></figure>
+            <figure class="brand-fig"><img src="../../src/assets/slice/brand/logo-stacked.svg" width="108" height="186" alt="规培医生日间竖版字标"><figcaption>竖版字标 · 对称页面</figcaption></figure>
+            <p class="brand-note">横版完整字标最小宽度 360px；窄于 360px 时改用“符号 + 实时文字”，不缩小副标硬塞。</p>
+          </div>
+        </div>
+        <div class="brand-panel night">
+          <div>
+            <div class="brand-panel__label">REVERSED LOCKUP · 墨底反白版</div>
+            <img class="brand-main" src="../../src/assets/slice/brand/logo-horizontal-reversed.svg" width="560" height="144" alt="规培医生 · RESIDENT · FINAL WEEK 夜间反白横版字标">
+          </div>
+          <div class="brand-variants">
+            <figure class="brand-fig"><img src="../../src/assets/slice/brand/logo-stacked-reversed.svg" width="104" height="179" alt="规培医生夜间反白竖版字标"><figcaption>反白竖版 · 仅用于稳定墨底</figcaption></figure>
+            <figure class="brand-fig"><span class="mono-chip"><img src="../../src/assets/slice/brand/mark-mono.svg" width="36" height="36" alt="单色符号"></span><figcaption>单色符号 · currentColor</figcaption></figure>
+            <p class="brand-note">反白字标不压在插画高光或纹理上。墨色底优先用反白版；单色 / 烫印用 mono 版。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="section shell" id="scene" aria-labelledby="scene-title">
+      <div class="section-head">
+        <span class="sec-no">04</span>
+        <h2 id="scene-title">白班急诊：空间自己讲故事</h2>
+        <p class="lead">一个虚构的日间急诊接待 / 分诊角。没有人脸，也没有可读的结构化文字；暖纸墙、青绿门框、浅橡木弧形台与留白排班格构成平静的日常秩序。</p>
+      </div>
+      <figure class="scene-frame">
+        <img src="../../src/assets/slice/illustrations/ed-day-scene-1920.webp" width="1920" height="768" alt="白班急诊接待区插画：暖象牙色墙面与淡青墙裙、深青玻璃门框、浅橡木弧形接待台、空白排班格、空白交接纸、台灯、绿植、按压瓶、木长椅与晨光窗景，没有人物或可读文字。">
+      </figure>
+      <div class="scene-notes">
+        <div class="scene-note"><span class="scene-note__no">A</span><div><h3>用途 · 章节页 / 标题背景 / 场景横幅</h3><p>5:2 宽幅便于裁成横幅；图像已含空间层次，叠加界面时优先把文字放在独立纸面或底部渐变上。</p></div></div>
+        <div class="scene-note"><span class="scene-note__no">B</span><div><h3>安全视觉 · 无真实机构与人物</h3><p>无医院商标、无真人、无可读文字与数字、无血腥；排班格与时钟是装饰性留白，不是正式医疗记录。</p></div></div>
+        <div class="scene-note"><span class="scene-note__no">C</span><div><h3>交付 · 2400×960 母版 + 3 档 WebP</h3><p>2400 / 1920 / 1280 三档，质量 88 / 85 / 83，仅裁切与缩放，不重绘、不调色；单档 ≤ 176 KiB。</p></div></div>
+      </div>
+    </section>
+
+    <!-- 05 -->
+    <section class="section shell" id="roles" aria-labelledby="roles-title">
+      <div class="section-head">
+        <span class="sec-no">05</span>
+        <h2 id="roles-title">四枚值班纸徽章</h2>
+        <p class="lead">几何半身弧 + 角色字印，无五官、肤色、年龄、性别或病容暗示。颜色只是索引，角色名称始终以可见文字出现。</p>
+      </div>
+      <div class="roles-grid">
+        <article class="role-card">
+          <div class="role-head">
+            <img class="role-avatar" src="../../src/assets/slice/avatars/role-primary-patient-256.webp" width="98" height="98" alt="主患者：杏色纸底、折角菱形角色徽章">
+            <div class="role-name"><span class="role-key">01 / PRIMARY PATIENT</span><h3>主患者</h3></div>
+          </div>
+          <div class="role-tags"><span>角色入口</span><span>不暗示病种</span></div>
+          <p>杏色纸底配折角菱形，是四枚中最暖的一枚，作为当前主患者的稳定锚点。</p>
+        </article>
+        <article class="role-card">
+          <div class="role-head">
+            <img class="role-avatar" src="../../src/assets/slice/avatars/role-companion-256.webp" width="98" height="98" alt="陪诊者：浅蓝纸底、双弧叠影角色徽章">
+            <div class="role-name"><span class="role-key">02 / COMPANION</span><h3>陪诊者</h3></div>
+          </div>
+          <div class="role-tags"><span>陪同支持</span><span>不限定亲属</span></div>
+          <p>浅蓝纸底、双弧叠影表示陪伴与双向沟通，不限定为亲属，也不暗示性别或年龄。</p>
+        </article>
+        <article class="role-card">
+          <div class="role-head">
+            <img class="role-avatar" src="../../src/assets/slice/avatars/role-nurse-256.webp" width="98" height="98" alt="护理：浅青绿纸底、纸色肩带角色徽章">
+            <div class="role-name"><span class="role-key">03 / NURSING</span><h3>护理</h3></div>
+          </div>
+          <div class="role-tags"><span>照护支持</span><span>非性别化</span></div>
+          <p>浅青绿纸底、纸色肩部斜带与索引扣。不使用性别化头像或护理帽，避免职业刻板印象。</p>
+        </article>
+        <article class="role-card">
+          <div class="role-head">
+            <img class="role-avatar" src="../../src/assets/slice/avatars/role-senior-256.webp" width="98" height="98" alt="高年资与专科：靛蓝灰纸底、双线外环角色徽章">
+            <div class="role-name"><span class="role-key">04 / SENIOR · SPECIALIST</span><h3>高年资 / 专科</h3></div>
+          </div>
+          <div class="role-tags"><span>可求助对象</span><span>不表示职级</span></div>
+          <p>靛蓝灰纸底、双线外环与琥珀签点，提示可求助的专科 / 带教角色，不表示权威或诊断裁决。</p>
+        </article>
+      </div>
+      <div class="roles-night" data-rd-theme="night">
+        <div class="roles-night__label"><strong>深底实测 · 64px 头像尺寸</strong><span>纸徽章在夜间保持纸色小面积；色调不随主题翻转，让角色始终像夹在病历里的索引签。</span></div>
+        <div class="roles-night__items" aria-label="64像素头像尺寸测试">
+          <span class="night-role"><img src="../../src/assets/slice/avatars/role-primary-patient-64.webp" width="64" height="64" alt="">主患者</span>
+          <span class="night-role"><img src="../../src/assets/slice/avatars/role-companion-64.webp" width="64" height="64" alt="">陪诊者</span>
+          <span class="night-role"><img src="../../src/assets/slice/avatars/role-nurse-64.webp" width="64" height="64" alt="">护理</span>
+          <span class="night-role"><img src="../../src/assets/slice/avatars/role-senior-64.webp" width="64" height="64" alt="">高年资 / 专科</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 -->
+    <section class="section shell" id="icons" aria-labelledby="icons-title">
+      <div class="section-head">
+        <span class="sec-no">06</span>
+        <h2 id="icons-title">28 枚，同一只手画的线</h2>
+        <p class="lead">24×24 栅格、1.8 描边、圆端圆角、空心结构，全部继承 currentColor。“护理”是心形与托举曲线，不采用护理帽；“交接”的双向箭头要求交出与接收都被看见。</p>
+      </div>
+      <div class="icon-layout">
+        <div class="icon-board">
+          <div class="icon-board__head"><h3>通用基础 · 20</h3><span>24 GRID · 1.8 STROKE · CURRENTCOLOR</span></div>
+          <div class="icon-grid base">
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="返回">
+  <title>返回</title>
+  <path d="M19 12H5"/>
+  <path d="m11 6-6 6 6 6"/>
+</svg></span><b>返回</b><small>back</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="前进">
+  <title>前进</title>
+  <path d="M5 12h14"/>
+  <path d="m13 6 6 6-6 6"/>
+</svg></span><b>前进</b><small>forward</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="关闭">
+  <title>关闭</title>
+  <path d="m6 6 12 12M18 6 6 18"/>
+</svg></span><b>关闭</b><small>close</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="菜单">
+  <title>菜单</title>
+  <path d="M4 7h16M4 12h16M4 17h16"/>
+</svg></span><b>菜单</b><small>menu</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="搜索">
+  <title>搜索</title>
+  <circle cx="10.8" cy="10.8" r="6.2"/>
+  <path d="m15.4 15.4 4.2 4.2"/>
+</svg></span><b>搜索</b><small>search</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="说明">
+  <title>说明</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 11.2v5.2"/>
+  <circle cx="12" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span><b>说明</b><small>info</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span><b>确认</b><small>check</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="注意">
+  <title>注意</title>
+  <path d="M12 4.1 20.9 19.3c.35.6-.08 1.3-.77 1.3H3.87c-.69 0-1.12-.7-.77-1.3L12 4.1Z"/>
+  <path d="M12 9.4v4.6"/>
+  <circle cx="12" cy="17.1" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span><b>注意</b><small>warning</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="错误">
+  <title>错误</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>
+</svg></span><b>错误</b><small>error</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="时间">
+  <title>时间</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 7.3V12l3.5 2.1"/>
+</svg></span><b>时间</b><small>clock</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="等待">
+  <title>等待</title>
+  <path d="M6.5 3.7h11M6.5 20.3h11M8 3.7c0 4.3 2.1 5.8 4 8.3-1.9 2.5-4 4-4 8.3M16 3.7c0 4.3-2.1 5.8-4 8.3 1.9 2.5 4 4 4 8.3"/>
+  <path d="M10.1 17.4h3.8"/>
+</svg></span><b>等待</b><small>wait</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="暂停">
+  <title>暂停</title>
+  <rect x="6.7" y="5.2" width="3.5" height="13.6" rx="1.5" fill="currentColor" stroke="none"/>
+  <rect x="13.8" y="5.2" width="3.5" height="13.6" rx="1.5" fill="currentColor" stroke="none"/>
+</svg></span><b>暂停</b><small>pause</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="声音开启">
+  <title>声音开启</title>
+  <path d="M3.8 9.6h4L12 6.1v11.8l-4.2-3.5h-4a.6.6 0 0 1-.6-.6v-3.6a.6.6 0 0 1 .6-.6Z"/>
+  <path d="M15.3 9.1c1.5 1.6 1.5 4.2 0 5.8M18.1 6.6c3 3 3 7.8 0 10.8"/>
+</svg></span><b>声音开启</b><small>sound-on</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="声音关闭">
+  <title>声音关闭</title>
+  <path d="M3.8 9.6h4L12 6.1v11.8l-4.2-3.5h-4a.6.6 0 0 1-.6-.6v-3.6a.6.6 0 0 1 .6-.6Z"/>
+  <path d="m15.5 9.5 4.5 4.5M20 9.5l-4.5 4.5"/>
+</svg></span><b>声音关闭</b><small>sound-off</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="字幕">
+  <title>字幕</title>
+  <rect x="3.2" y="5" width="17.6" height="14" rx="3"/>
+  <path d="M7.2 10h3.3M12.9 10h3.9M7.2 14h7.2"/>
+  <circle cx="17.2" cy="14" r=".95" fill="currentColor" stroke="none"/>
+</svg></span><b>字幕</b><small>captions</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="外部链接">
+  <title>外部链接</title>
+  <path d="M13 5h6v6M19 5l-8.2 8.2"/>
+  <path d="M10.5 6H6.8A1.8 1.8 0 0 0 5 7.8v9.4A1.8 1.8 0 0 0 6.8 19h9.4a1.8 1.8 0 0 0 1.8-1.8V13.5"/>
+</svg></span><b>外部链接</b><small>external-link</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="帮助">
+  <title>帮助</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M9.3 9.4c.1-1.5 1.1-2.6 2.7-2.6 1.6 0 2.8 1 2.8 2.5 0 2.1-2.8 2.3-2.8 4.5"/>
+  <circle cx="12" cy="16.9" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span><b>帮助</b><small>help</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="文书">
+  <title>文书</title>
+  <path d="M6.5 3.8h7.3l4.7 4.7v10.7c0 .55-.45 1-1 1h-11c-.55 0-1-.45-1-1V4.8c0-.55.45-1 1-1Z"/>
+  <path d="M13.8 3.8v4.7h4.7M8.5 12.5h7M8.5 16h5"/>
+</svg></span><b>文书</b><small>document</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="编辑">
+  <title>编辑</title>
+  <path d="m4.8 19.2 1.2-4.5L15.8 4.9c.9-.9 1.8-.9 2.7 0l.6.6c.9.9.9 1.8 0 2.7L9.3 18 4.8 19.2Z"/>
+  <path d="m14.2 6.5 3.3 3.3M5.5 20.8h13"/>
+</svg></span><b>编辑</b><small>edit</small></div>
+            <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="展开或收起">
+  <title>展开或收起</title>
+  <path d="m6 9 6 6 6-6"/>
+</svg></span><b>展开 / 收起</b><small>chevron</small></div>
+          </div>
+        </div>
+        <div>
+          <div class="icon-board">
+            <div class="icon-board__head"><h3>临床工作台 · 8</h3><span>DOMAIN SET</span></div>
+            <div class="icon-grid domain">
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="患者">
+  <title>患者</title>
+  <circle cx="12" cy="8" r="3.7"/>
+  <path d="M4.9 19.8c.5-3.9 3.3-6 7.1-6s6.6 2.1 7.1 6"/>
+</svg></span><b>患者</b><small>patient</small></div>
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="陪诊者">
+  <title>陪诊者</title>
+  <circle cx="9" cy="8.8" r="3.2"/>
+  <path d="M3.8 19c.4-3.2 2.4-4.9 5.2-4.9s4.8 1.7 5.2 4.9"/>
+  <path d="M14.8 5.9c1.8.1 3 1.4 3 3.2 0 1.4-.9 2.6-2.2 3"/>
+  <path d="M16.3 14.2c2.3.5 3.8 2.1 4 4.8"/>
+</svg></span><b>陪诊者</b><small>companion</small></div>
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="护理">
+  <title>护理</title>
+  <path d="M12 13.4C10.7 12.2 5.3 9.3 5.9 6.6 6.3 4.9 8.2 4.4 9.6 5.5L12 7.4l2.4-1.9c1.4-1.1 3.3-.6 3.7 1.1.6 2.7-4.8 5.6-6.1 6.8Z"/>
+  <path d="M3.4 16.3c2.9.1 5.2 1.1 8.6 2.8 2.5-.9 5.1-1.8 8.4-2.2"/>
+</svg></span><b>护理</b><small>nursing</small></div>
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="专科会诊">
+  <title>专科会诊</title>
+  <circle cx="8.6" cy="8.4" r="3.2"/>
+  <path d="M3.4 19c.4-3.5 2.3-5.3 5.2-5.3 1.5 0 2.8.4 3.8 1.2"/>
+  <path d="M14.4 5.6h5.2c.9 0 1.6.7 1.6 1.6v4.2c0 .9-.7 1.6-1.6 1.6h-1.2v2.4l-2.8-2.4h-1.2c-.9 0-1.6-.7-1.6-1.6V7.2c0-.9.7-1.6 1.6-1.6Z"/>
+  <circle cx="15.4" cy="9.5" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="17.1" cy="9.5" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="18.8" cy="9.5" r=".8" fill="currentColor" stroke="none"/>
+</svg></span><b>专科会诊</b><small>consult</small></div>
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="医患对话">
+  <title>医患对话</title>
+  <path d="M4.2 4.6h7.6c1.1 0 2 .9 2 2v4.4c0 1.1-.9 2-2 2H8.4l-3 2.5v-2.5H4.2c-1.1 0-2-.9-2-2V6.6c0-1.1.9-2 2-2Z"/>
+  <path d="M5.4 7.6h6.2M5.4 10.4h4.2"/>
+  <path d="M17.9 11.9h2.2c1.05 0 1.9.85 1.9 1.9v2.8c0 1.05-.85 1.9-1.9 1.9h-.2l-2.3 2.1V18.5c-1.05 0-1.9-.85-1.9-1.9v-2.8c0-1.05.85-1.9 1.9-1.9Z"/>
+  <circle cx="17.5" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+  <circle cx="18.9" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+  <circle cx="20.3" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+</svg></span><b>医患对话</b><small>dialogue</small></div>
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="检查与结果">
+  <title>检查与结果</title>
+  <path d="M9 4.2H7.5c-1.1 0-2 .9-2 2v12.4c0 1 .9 1.8 2 1.8h9c1.1 0 2-.8 2-1.8V6.2c0-1.1-.9-2-2-2H15"/>
+  <rect x="8.8" y="2.8" width="6.4" height="3.2" rx="1.5"/>
+  <path d="m8.7 13.8 2.3 2.2 4.4-4.8"/>
+</svg></span><b>检查与结果</b><small>result</small></div>
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="交接">
+  <title>交接</title>
+  <path d="M4.5 9.2h14.3M15.2 5.6l3.6 3.6-3.6 3.6"/>
+  <path d="M19.5 14.8H5.2M8.8 11.2 5.2 14.8l3.6 3.6"/>
+</svg></span><b>交接</b><small>handover</small></div>
+              <div class="icon-tile"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="隐私与授权">
+  <title>隐私与授权</title>
+  <path d="M12 3.3 19.2 6v5.7c0 4.1-2.8 7.5-7.2 9.1-4.4-1.6-7.2-5-7.2-9.1V6L12 3.3Z"/>
+  <path d="m8.7 12.2 2.3 2.4 4.4-4.8"/>
+</svg></span><b>隐私与授权</b><small>shield</small></div>
+            </div>
+          </div>
+          <div class="icon-night" data-rd-theme="night" aria-label="夜间主题下的 currentColor 测试">
+            <div class="icon-night__head"><strong>currentColor 换色测试</strong><span>#68D8C4 ON #172734</span></div>
+            <div class="icon-night__grid">
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="患者">
+  <title>患者</title>
+  <circle cx="12" cy="8" r="3.7"/>
+  <path d="M4.9 19.8c.5-3.9 3.3-6 7.1-6s6.6 2.1 7.1 6"/>
+</svg></span><span>患者</span></span>
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="陪诊者">
+  <title>陪诊者</title>
+  <circle cx="9" cy="8.8" r="3.2"/>
+  <path d="M3.8 19c.4-3.2 2.4-4.9 5.2-4.9s4.8 1.7 5.2 4.9"/>
+  <path d="M14.8 5.9c1.8.1 3 1.4 3 3.2 0 1.4-.9 2.6-2.2 3"/>
+  <path d="M16.3 14.2c2.3.5 3.8 2.1 4 4.8"/>
+</svg></span><span>陪诊</span></span>
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="护理">
+  <title>护理</title>
+  <path d="M12 13.4C10.7 12.2 5.3 9.3 5.9 6.6 6.3 4.9 8.2 4.4 9.6 5.5L12 7.4l2.4-1.9c1.4-1.1 3.3-.6 3.7 1.1.6 2.7-4.8 5.6-6.1 6.8Z"/>
+  <path d="M3.4 16.3c2.9.1 5.2 1.1 8.6 2.8 2.5-.9 5.1-1.8 8.4-2.2"/>
+</svg></span><span>护理</span></span>
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="专科会诊">
+  <title>专科会诊</title>
+  <circle cx="8.6" cy="8.4" r="3.2"/>
+  <path d="M3.4 19c.4-3.5 2.3-5.3 5.2-5.3 1.5 0 2.8.4 3.8 1.2"/>
+  <path d="M14.4 5.6h5.2c.9 0 1.6.7 1.6 1.6v4.2c0 .9-.7 1.6-1.6 1.6h-1.2v2.4l-2.8-2.4h-1.2c-.9 0-1.6-.7-1.6-1.6V7.2c0-.9.7-1.6 1.6-1.6Z"/>
+  <circle cx="15.4" cy="9.5" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="17.1" cy="9.5" r=".8" fill="currentColor" stroke="none"/>
+  <circle cx="18.8" cy="9.5" r=".8" fill="currentColor" stroke="none"/>
+</svg></span><span>会诊</span></span>
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="医患对话">
+  <title>医患对话</title>
+  <path d="M4.2 4.6h7.6c1.1 0 2 .9 2 2v4.4c0 1.1-.9 2-2 2H8.4l-3 2.5v-2.5H4.2c-1.1 0-2-.9-2-2V6.6c0-1.1.9-2 2-2Z"/>
+  <path d="M5.4 7.6h6.2M5.4 10.4h4.2"/>
+  <path d="M17.9 11.9h2.2c1.05 0 1.9.85 1.9 1.9v2.8c0 1.05-.85 1.9-1.9 1.9h-.2l-2.3 2.1V18.5c-1.05 0-1.9-.85-1.9-1.9v-2.8c0-1.05.85-1.9 1.9-1.9Z"/>
+  <circle cx="17.5" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+  <circle cx="18.9" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+  <circle cx="20.3" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+</svg></span><span>对话</span></span>
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="检查与结果">
+  <title>检查与结果</title>
+  <path d="M9 4.2H7.5c-1.1 0-2 .9-2 2v12.4c0 1 .9 1.8 2 1.8h9c1.1 0 2-.8 2-1.8V6.2c0-1.1-.9-2-2-2H15"/>
+  <rect x="8.8" y="2.8" width="6.4" height="3.2" rx="1.5"/>
+  <path d="m8.7 13.8 2.3 2.2 4.4-4.8"/>
+</svg></span><span>结果</span></span>
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="交接">
+  <title>交接</title>
+  <path d="M4.5 9.2h14.3M15.2 5.6l3.6 3.6-3.6 3.6"/>
+  <path d="M19.5 14.8H5.2M8.8 11.2 5.2 14.8l3.6 3.6"/>
+</svg></span><span>交接</span></span>
+              <span class="icon-night__item"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="隐私与授权">
+  <title>隐私与授权</title>
+  <path d="M12 3.3 19.2 6v5.7c0 4.1-2.8 7.5-7.2 9.1-4.4-1.6-7.2-5-7.2-9.1V6L12 3.3Z"/>
+  <path d="m8.7 12.2 2.3 2.4 4.4-4.8"/>
+</svg></span><span>授权</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="icon-foot"><span><b>内联：</b>Vite `?raw` 导入后内联，颜色随 `color` 与主题自动切换。</span><span><b>尺寸：</b>默认 24px；紧凑行内 20px；章节标题 32px。</span><span><b>无障碍：</b>纯图标按钮需 44×44 命中区 + `aria-label`；装饰图标 `aria-hidden`。</span></div>
+    </section>
+
+    <!-- 07 -->
+    <section class="section shell" id="components" aria-labelledby="components-title">
+      <div class="section-head">
+        <span class="sec-no">07</span>
+        <h2 id="components-title">同一种语气，三种灯色</h2>
+        <p class="lead">以下均为组件语气与视觉占位示例，不是正式医学文案。颜色永远配合图标与文字：说明、注意、升级、确认都保留可读标签，焦点环用 3px outline + 3px offset。</p>
+      </div>
+      <div class="sample-grid">
+        <article class="theme-sample" data-rd-theme="day">
+          <div class="sample-head"><div><h3>白班 · 交接之前</h3><p>暖纸、深青主按钮、克制的金棕标签</p></div><span class="tag">DAY</span></div>
+          <div class="demo-paper">
+            <div class="demo-paper__top"><span>HANDOVER · 占位示例</span><span class="pin"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="隐私与授权">
+  <title>隐私与授权</title>
+  <path d="M12 3.3 19.2 6v5.7c0 4.1-2.8 7.5-7.2 9.1-4.4-1.6-7.2-5-7.2-9.1V6L12 3.3Z"/>
+  <path d="m8.7 12.2 2.3 2.4 4.4-4.8"/>
+</svg></span>范围已核对</span></div>
+            <h4>把待办放回纸面，<br>再逐项核对。</h4>
+            <p>一张纸只承载一件事。标题用衬线立住重心，正文回到清晰的无衬线，让注意力落在内容而不是装饰上。</p>
+            <div class="sample-rule"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span>确认交接</button>
+              <button class="btn btn-secondary" type="button"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="文书">
+  <title>文书</title>
+  <path d="M6.5 3.8h7.3l4.7 4.7v10.7c0 .55-.45 1-1 1h-11c-.55 0-1-.45-1-1V4.8c0-.55.45-1 1-1Z"/>
+  <path d="M13.8 3.8v4.7h4.7M8.5 12.5h7M8.5 16h5"/>
+</svg></span>查看说明</button>
+            </div>
+          </div>
+          <div class="notice"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="说明">
+  <title>说明</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 11.2v5.2"/>
+  <circle cx="12" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span><div><strong>说明 · 仍有两项待核对</strong><p>提示正文占位：说明原因、范围与下一步操作。</p></div></div>
+          <div class="badges" aria-label="状态标签示例">
+            <span class="badge info"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="说明">
+  <title>说明</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 11.2v5.2"/>
+  <circle cx="12" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span>说明</span>
+            <span class="badge attention"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="注意">
+  <title>注意</title>
+  <path d="M12 4.1 20.9 19.3c.35.6-.08 1.3-.77 1.3H3.87c-.69 0-1.12-.7-.77-1.3L12 4.1Z"/>
+  <path d="M12 9.4v4.6"/>
+  <circle cx="12" cy="17.1" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span>注意</span>
+            <span class="badge escalate"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="错误">
+  <title>错误</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>
+</svg></span>需升级</span>
+            <span class="badge confirm"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span>已确认</span>
+          </div>
+        </article>
+
+        <article class="theme-sample" data-rd-theme="night">
+          <div class="sample-head"><div><h3>夜间 · 留一盏灯</h3><p>深墨蓝底、冷青操作、琥珀只点亮要注意的事</p></div><span class="tag">NIGHT</span></div>
+          <div class="demo-paper">
+            <div class="demo-paper__top"><span>HANDOVER · 占位示例</span><span class="pin"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="隐私与授权">
+  <title>隐私与授权</title>
+  <path d="M12 3.3 19.2 6v5.7c0 4.1-2.8 7.5-7.2 9.1-4.4-1.6-7.2-5-7.2-9.1V6L12 3.3Z"/>
+  <path d="m8.7 12.2 2.3 2.4 4.4-4.8"/>
+</svg></span>范围已核对</span></div>
+            <h4>把光线压低，<br>把重点留亮。</h4>
+            <p>纸张缩成夹在暗面上的小面积暖色。标题仍是象牙白，操作色改为更明亮的冷青，琥珀负责注意与焦点。</p>
+            <div class="sample-rule"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span>确认交接</button>
+              <button class="btn btn-secondary" type="button"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="文书">
+  <title>文书</title>
+  <path d="M6.5 3.8h7.3l4.7 4.7v10.7c0 .55-.45 1-1 1h-11c-.55 0-1-.45-1-1V4.8c0-.55.45-1 1-1Z"/>
+  <path d="M13.8 3.8v4.7h4.7M8.5 12.5h7M8.5 16h5"/>
+</svg></span>查看说明</button>
+            </div>
+          </div>
+          <div class="notice warn"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="注意">
+  <title>注意</title>
+  <path d="M12 4.1 20.9 19.3c.35.6-.08 1.3-.77 1.3H3.87c-.69 0-1.12-.7-.77-1.3L12 4.1Z"/>
+  <path d="M12 9.4v4.6"/>
+  <circle cx="12" cy="17.1" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span><div><strong>注意 · 还有一项未完成</strong><p>提示正文占位：夜间用琥珀标题与深色 tint，避免亮块刺眼。</p></div></div>
+          <div class="badges" aria-label="状态标签示例">
+            <span class="badge info"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="说明">
+  <title>说明</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 11.2v5.2"/>
+  <circle cx="12" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span>说明</span>
+            <span class="badge attention"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="注意">
+  <title>注意</title>
+  <path d="M12 4.1 20.9 19.3c.35.6-.08 1.3-.77 1.3H3.87c-.69 0-1.12-.7-.77-1.3L12 4.1Z"/>
+  <path d="M12 9.4v4.6"/>
+  <circle cx="12" cy="17.1" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span>注意</span>
+            <span class="badge escalate"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="错误">
+  <title>错误</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>
+</svg></span>需升级</span>
+            <span class="badge confirm"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span>已确认</span>
+          </div>
+        </article>
+
+        <article class="theme-sample" data-rd-theme="review">
+          <div class="sample-head"><div><h3>叙评 · 把呼吸放慢</h3><p>薄荷纸、青绿主色、暖金标题层次更低</p></div><span class="tag">REVIEW</span></div>
+          <div class="demo-paper">
+            <div class="demo-paper__top"><span>REFLECTION · 占位示例</span><span class="pin"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span>已标记已读</span></div>
+            <h4>慢一点看，<br>把经验留下来。</h4>
+            <p>布局与白班完全一致，只把纸面换成偏冷的薄荷色，减去高唤醒的强调，适合复盘与讨论。</p>
+            <div class="sample-rule"></div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span>继续整理</button>
+              <button class="btn btn-secondary" type="button"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="文书">
+  <title>文书</title>
+  <path d="M6.5 3.8h7.3l4.7 4.7v10.7c0 .55-.45 1-1 1h-11c-.55 0-1-.45-1-1V4.8c0-.55.45-1 1-1Z"/>
+  <path d="M13.8 3.8v4.7h4.7M8.5 12.5h7M8.5 16h5"/>
+</svg></span>查看依据</button>
+            </div>
+          </div>
+          <div class="notice"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="说明">
+  <title>说明</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 11.2v5.2"/>
+  <circle cx="12" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span><div><strong>说明 · 这一条已标记为已读</strong><p>提示正文占位：叙评页只做温和提示，不突然拉高唤醒。</p></div></div>
+          <div class="badges" aria-label="状态标签示例">
+            <span class="badge info"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="说明">
+  <title>说明</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="M12 11.2v5.2"/>
+  <circle cx="12" cy="7.8" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span>说明</span>
+            <span class="badge attention"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="注意">
+  <title>注意</title>
+  <path d="M12 4.1 20.9 19.3c.35.6-.08 1.3-.77 1.3H3.87c-.69 0-1.12-.7-.77-1.3L12 4.1Z"/>
+  <path d="M12 9.4v4.6"/>
+  <circle cx="12" cy="17.1" r="1.05" fill="currentColor" stroke="none"/>
+</svg></span>待回顾</span>
+            <span class="badge escalate"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="错误">
+  <title>错误</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/>
+</svg></span>需复核</span>
+            <span class="badge confirm"><span class="icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="确认">
+  <title>确认</title>
+  <circle cx="12" cy="12" r="8.5"/>
+  <path d="m8.1 12.3 2.8 2.9 5.2-5.8"/>
+</svg></span>已确认</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 08 -->
+    <section class="section shell" id="paper" aria-labelledby="paper-title">
+      <div class="section-head">
+        <span class="sec-no">08</span>
+        <h2 id="paper-title">纸感是层级，不是滤镜</h2>
+        <p class="lead">调研 A08 的四件纸 / 工作台零件，均以程序原创生成：512px 无缝透明纸纹、currentColor 分隔线、索引纸胶带与纸页折角。纸纹仅作装饰层，叠在文字与背景之间并支持关闭。</p>
+      </div>
+      <div class="decor-grid">
+        <article class="decor-card">
+          <div class="decor-stage grain-stage"><span>512px 无缝母版 · 示范叠纸 18%</span></div>
+          <div><h3>纸纹 · Paper Grain</h3><p>冷墨纤维 + 暖白纸屑，无缝平铺。母版见同目录 PNG；组件用伪元素叠加，默认不透明度 5.5%，不盖住正文。</p><code>decor/paper-grain-512.webp</code></div>
+        </article>
+        <article class="decor-card">
+          <div class="decor-stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 48" width="1200" height="48" fill="none" stroke="currentColor" role="img" aria-label="病历纸感分隔线">
+  <title>病历纸感分隔线</title>
+  <!-- A08 · original workbench primitive · 2026-12-26 · inherits currentColor -->
+  <path d="M0 24.75H1088" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".34"/>
+  <path d="M1100 24.75H1166" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="1182" cy="24.75" r="2.4" fill="currentColor" stroke="none"/>
+</svg></div>
+          <div><h3>分隔线 · Handover Rule</h3><p>细线收束，尾端以短粗线与圆点落款。继承 currentColor，可随章节或主题换色。</p><code>decor/divider-ruled.svg</code></div>
+        </article>
+        <article class="decor-card">
+          <div class="decor-stage tape-stage">
+            <span class="tape-sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 64" width="288" height="64" fill="none" stroke="currentColor" role="img" aria-label="索引纸胶带">
+  <title>索引纸胶带</title>
+  <!-- A08 · original workbench primitive · 2026-12-26 · inherits currentColor -->
+  <path d="M30 10H258L272 17L264 25L273 33L264 41L271 49L259 54H30L16 47L24 39L15 31L24 23L17 15Z" fill="currentColor" fill-opacity=".14" stroke-width="1.5" stroke-opacity=".32" stroke-linejoin="round"/>
+  <path d="M40 22H234M40 32H202M40 42H222" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".2"/>
+</svg><span>待核对</span></span>
+          </div>
+          <div><h3>索引纸胶带 · Tape</h3><p>撕边轮廓与淡横线像病历夹索引贴。可贴在纸卡上沿，不用于长段正文底色。</p><code>decor/tape-index.svg</code></div>
+        </article>
+        <article class="decor-card">
+          <div class="decor-stage fold-stage">
+            <div class="fold-paper"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke="currentColor" role="img" aria-label="纸页折角">
+  <title>纸页折角</title>
+  <!-- A08 · original workbench primitive · 2026-12-26 · inherits currentColor -->
+  <path d="M152 104H256V0Z" fill="currentColor" fill-opacity=".1" stroke="none"/>
+  <path d="M160 0L256 96L160 96Z" fill="currentColor" fill-opacity=".18" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M160 96H256" stroke-width="2" stroke-linecap="round" stroke-opacity=".7"/>
+  <path d="M172 96L256 108V96Z" fill="currentColor" fill-opacity=".08" stroke="none"/>
+</svg><strong>纸页</strong><small>corner-fold.svg</small></div>
+          </div>
+          <div><h3>纸页折角 · Corner Fold</h3><p>只给少量“正在翻阅 / 当前页”的纸卡使用；一屏不超过两处，避免伪旧与过度拟物。</p><code>decor/corner-fold.svg</code></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__row">
+      <div class="foot-brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="规培医生 · 单色符号">
+  <title>规培医生 · 单色符号</title>
+  <desc>折角交接纸、手写R与索引签的单色线稿，使用 currentColor，可置于任意足够对比的背景。</desc>
+  <g transform="translate(0 0) scale(1)">
+    <rect x="6" y="6" width="116" height="116" rx="27.5" fill="none" stroke="currentColor" stroke-width="5"/>
+    <path d="M40 22h38l20 20v57c0 6.1-4.9 11-11 11H40c-6.1 0-11-4.9-11-11V33c0-6.1 4.9-11 11-11Z" fill="none" stroke="currentColor" stroke-width="4"/>
+    <path d="M78 22l20 20H86c-4.4 0-8-3.6-8-8V22Z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M49 88V53h15.5C75.6 53 83 59.1 83 68.2 83 77.2 76.5 83.2 66.4 83.2L81.5 95" fill="none" stroke="currentColor" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="92.5" y="66" width="18" height="28" rx="6.5" fill="currentColor"/>
+  </g>
+</svg><div><strong>规培医生</strong><span>RESIDENT · FINAL WEEK</span></div></div>
+      <div class="foot-copy">A 档「极简临床工作台」· slice-01 视觉规范与最小美术包 · 2026-12-26<br>自绘矢量 / 描边字 / 程序纸纹 + Gemini 3 Pro Image 候选插画（人工审看、可追溯）</div>
+      <a class="foot-top" href="#top">↑ 回到顶部</a>
+    </div>
+  </footer>
+</body>
+</html>

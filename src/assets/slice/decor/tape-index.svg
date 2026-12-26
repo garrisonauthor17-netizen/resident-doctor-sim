@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 64" width="288" height="64" fill="none" stroke="currentColor" role="img" aria-label="索引纸胶带">
+  <title>索引纸胶带</title>
+  <!-- A08 · original workbench primitive · 2026-12-26 · inherits currentColor -->
+  <path d="M30 10H258L272 17L264 25L273 33L264 41L271 49L259 54H30L16 47L24 39L15 31L24 23L17 15Z" fill="currentColor" fill-opacity=".14" stroke-width="1.5" stroke-opacity=".32" stroke-linejoin="round"/>
+  <path d="M40 22H234M40 32H202M40 42H222" stroke-width="1.5" stroke-linecap="round" stroke-opacity=".2"/>
+</svg>

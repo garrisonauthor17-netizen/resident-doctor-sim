@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title-role-senior desc-role-senior">
+  <title id="title-role-senior">高年资与专科角色标识</title>
+  <desc id="desc-role-senior">原创抽象几何角色徽章，无五官、无真人肖像；右下角“专”为角色字标。对应 senior clinician / specialist。</desc>
+  <rect x="6" y="8" width="244" height="242" rx="52" fill="#3D4A78" opacity=".13"/>
+  <rect x="6" y="4" width="244" height="242" rx="52" fill="#E4E3EE" stroke="#3D4A78" stroke-width="2.5"/>
+  <g clip-path="url(#clip-role-senior)">
+    <rect x="6" y="4" width="244" height="242" fill="#E4E3EE"/>
+    <circle cx="128" cy="112" r="95" fill="#3D4A78" opacity=".055"/>
+    <circle cx="54" cy="54" r="27" fill="none" stroke="#C18C42" stroke-width="3" opacity=".34"/>
+    <circle cx="54" cy="54" r="18" fill="none" stroke="#C18C42" stroke-width="2" opacity=".34"/>
+    <circle cx="122" cy="104" r="32" fill="#3D4A78"/>
+    <path d="M68 196c2-39 23-60 54-60s52 21 54 60" fill="none" stroke="#3D4A78" stroke-width="24" stroke-linecap="round"/>
+    <circle cx="122" cy="104" r="43" fill="none" stroke="#3D4A78" stroke-width="3" opacity=".55"/>
+    <circle cx="174" cy="158" r="7" fill="#C18C42" stroke="#E4E3EE" stroke-width="3"/>
+  </g>
+  <clipPath id="clip-role-senior"><rect x="6" y="4" width="244" height="242" rx="52"/></clipPath>
+  <rect x="26" y="28" width="38" height="9" rx="4.5" fill="#C18C42"/>
+  <rect x="164" y="184" width="68" height="52" rx="16" fill="#3D4A78"/>
+  <rect x="164" y="184" width="68" height="52" rx="16" fill="none" stroke="#E4E3EE" stroke-width="3" opacity=".28"/>
+  <text x="198" y="222" text-anchor="middle" font-family="'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif" font-size="35" font-weight="800" fill="#E4E3EE">专</text>
+</svg>

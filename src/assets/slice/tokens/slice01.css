@@ -1,0 +1,264 @@
+/* ==========================================================================
+   《规培医生》A 档「极简临床工作台」· slice-01 design tokens
+   Owner: Art / Visual Worker. Opt-in stylesheet: no resets, no element
+   selectors, no layout rules. Import once, then opt in with a data attribute:
+
+       <html data-rd-theme="day">       clinical day shift (default)
+       <section data-rd-theme="night">  deep-night emergency
+       <section data-rd-theme="review"> calm review / debrief
+
+   All values are CSS custom properties prefixed `--rd-`. Theme-scoped tokens
+   inherit, so a night panel can live inside a day page. Contrast targets:
+   WCAG 2.2 AA (body >= 4.5:1, large text >= 3:1, focus/control >= 3:1).
+   See docs/art/style-guide.md for the approved pairings and measured ratios.
+   ========================================================================== */
+
+:root {
+  /* ---------- Typography: system / OFL-first, no paid or remote fonts ---------- */
+  --rd-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+  --rd-font-ui: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --rd-font-mono: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+
+  --rd-weight-regular: 400;
+  --rd-weight-medium: 500;
+  --rd-weight-semibold: 600;
+  --rd-weight-bold: 700;
+  --rd-weight-heavy: 800;
+
+  /* Fluid ramp assumes the browser default 16px root; never set html font-size. */
+  --rd-text-display: clamp(3.25rem, 2.05rem + 3.8vw, 5.25rem);
+  --rd-text-h1: clamp(2.125rem, 1.55rem + 1.9vw, 2.75rem);
+  --rd-text-h2: clamp(1.5rem, 1.32rem + 0.65vw, 2rem);
+  --rd-text-h3: 1.5rem;
+  --rd-text-lead: clamp(1.125rem, 1.07rem + 0.22vw, 1.25rem);
+  --rd-text-body: 1.0625rem;
+  --rd-text-sm: 0.9375rem;
+  --rd-text-label: 0.875rem;
+  --rd-text-micro: 0.75rem;
+
+  --rd-leading-display: 1.12;
+  --rd-leading-heading: 1.28;
+  --rd-leading-tight: 1.45;
+  --rd-leading-body: 1.75;
+  --rd-leading-label: 1.4;
+
+  --rd-tracking-display: 0.02em;
+  --rd-tracking-heading: 0.01em;
+  --rd-tracking-body: 0.01em;
+  --rd-tracking-label: 0.05em;
+  --rd-tracking-caps: 0.12em;
+
+  /* ---------- Spacing: 4px base, 8px rhythm for layout ---------- */
+  --rd-space-0: 0;
+  --rd-space-1: 0.25rem;
+  --rd-space-2: 0.5rem;
+  --rd-space-3: 0.75rem;
+  --rd-space-4: 1rem;
+  --rd-space-5: 1.25rem;
+  --rd-space-6: 1.5rem;
+  --rd-space-7: 2rem;
+  --rd-space-8: 2.5rem;
+  --rd-space-9: 3rem;
+  --rd-space-10: 4rem;
+  --rd-space-11: 5rem;
+  --rd-space-12: 6rem;
+  --rd-space-13: 8rem;
+
+  --rd-page-gutter: clamp(1.25rem, 3vw, 4rem);
+  --rd-content-max: 75rem;
+  --rd-workbench-max: 90rem;
+  --rd-reading-max: 36em;
+  --rd-touch-min: 2.75rem;
+  --rd-control-height: 2.75rem;
+
+  /* ---------- Shape, stroke, focus ---------- */
+  --rd-radius-xs: 0.125rem;
+  --rd-radius-sm: 0.25rem;
+  --rd-radius-md: 0.5rem;
+  --rd-radius-lg: 0.75rem;
+  --rd-radius-xl: 1.25rem;
+  --rd-radius-round: 999px;
+
+  --rd-border-width: 1px;
+  --rd-border-strong-width: 1.5px;
+  --rd-focus-width: 3px;
+  --rd-focus-offset: 3px;
+
+  /* ---------- Motion: calm, short, optional ---------- */
+  --rd-duration-instant: 0ms;
+  --rd-duration-quick: 120ms;
+  --rd-duration-calm: 180ms;
+  --rd-duration-settle: 240ms;
+  --rd-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --rd-ease-emphasis: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* ---------- Layers ---------- */
+  --rd-z-base: 0;
+  --rd-z-sticky: 20;
+  --rd-z-overlay: 40;
+  --rd-z-toast: 60;
+}
+
+/* ==========================================================================
+   Clinical day shift — warm paper, oak, sage and clinical teal.
+   Default when no data-rd-theme attribute is present.
+   ========================================================================== */
+:root,
+[data-rd-theme="day"] {
+  color-scheme: light;
+
+  --rd-color-canvas: #F7F3EA;
+  --rd-color-surface: #FFFCF4;
+  --rd-color-surface-muted: #EFE8DA;
+  --rd-color-surface-raised: #FFFEF9;
+
+  --rd-color-ink: #172A35;
+  --rd-color-ink-secondary: #3F5660;
+  --rd-color-ink-tertiary: #4E6470;
+
+  --rd-color-primary: #0B6664;
+  --rd-color-primary-hover: #084F4E;
+  --rd-color-primary-surface: #E1F0EA;
+  --rd-color-on-primary: #FFFCF4;
+
+  --rd-color-accent: #96601A;
+  --rd-color-accent-bright: #E8B25A;
+
+  --rd-color-info: #235A8C;
+  --rd-color-info-surface: #E7F0F8;
+  --rd-color-attention: #6B4300;
+  --rd-color-attention-surface: #FFF0CE;
+  --rd-color-escalate: #A73525;
+  --rd-color-escalate-surface: #FBE8E2;
+  --rd-color-confirm: #0B6664;
+  --rd-color-confirm-surface: #DDEFE9;
+
+  --rd-color-border: #D8D0C2;
+  --rd-color-control-border: #837767;
+  --rd-color-focus: #0B6664;
+
+  --rd-shadow-paper: 0 1px 0 rgba(23, 42, 53, 0.06), 0 0.75rem 2rem rgba(23, 42, 53, 0.08);
+  --rd-shadow-lift: 0 2px 0 rgba(23, 42, 53, 0.06), 0 1.125rem 2.75rem rgba(23, 42, 53, 0.13);
+
+  --rd-paper-grain-opacity: 0.055;
+  --rd-paper-grain-blend: multiply;
+  --rd-paper-rule-opacity: 0.32;
+
+  --rd-backdrop:
+    radial-gradient(105% 80% at 86% 4%, #FFFDF8 0%, rgba(255, 253, 248, 0) 60%),
+    linear-gradient(165deg, #F7F3EA 0%, #F1EBDE 55%, #E7EEE7 100%);
+}
+
+/* ==========================================================================
+   Deep-night emergency — ink-navy layers, cool teal action, amber attention.
+   Not a mechanical inversion: paper cards stay limited to small notes/stamps.
+   ========================================================================== */
+[data-rd-theme="night"] {
+  color-scheme: dark;
+
+  --rd-color-canvas: #111C26;
+  --rd-color-surface: #172734;
+  --rd-color-surface-muted: #1D303D;
+  --rd-color-surface-raised: #203442;
+
+  --rd-color-ink: #EAF2F0;
+  --rd-color-ink-secondary: #B6C5CC;
+  --rd-color-ink-tertiary: #8FA6B2;
+
+  --rd-color-primary: #68D8C4;
+  --rd-color-primary-hover: #8CE5D5;
+  --rd-color-primary-surface: #173F3E;
+  --rd-color-on-primary: #082622;
+
+  --rd-color-accent: #F4C56A;
+  --rd-color-accent-bright: #F4C56A;
+
+  --rd-color-info: #8FC7FF;
+  --rd-color-info-surface: #1B344A;
+  --rd-color-attention: #F4C56A;
+  --rd-color-attention-surface: #3B2E18;
+  --rd-color-escalate: #FF9A83;
+  --rd-color-escalate-surface: #3F2524;
+  --rd-color-confirm: #68D8C4;
+  --rd-color-confirm-surface: #173B39;
+
+  --rd-color-border: #314956;
+  --rd-color-control-border: #7893A2;
+  --rd-color-focus: #F4C56A;
+
+  --rd-shadow-paper: 0 1px 0 rgba(0, 0, 0, 0.3), 0 0.875rem 2.25rem rgba(0, 0, 0, 0.26);
+  --rd-shadow-lift: 0 2px 0 rgba(0, 0, 0, 0.34), 0 1.125rem 2.75rem rgba(0, 0, 0, 0.38);
+
+  --rd-paper-grain-opacity: 0.06;
+  --rd-paper-grain-blend: soft-light;
+  --rd-paper-rule-opacity: 0.42;
+
+  --rd-backdrop:
+    radial-gradient(85% 62% at 82% 0%, rgba(68, 116, 131, 0.3) 0%, rgba(17, 28, 38, 0) 62%),
+    linear-gradient(165deg, #0F1A24 0%, #111C26 55%, #0D1820 100%);
+}
+
+/* ==========================================================================
+   Calm review / debrief — mint-tinted paper, lower arousal, same geometry.
+   Reserve brick for true escalation; review screens lead with teal and ink.
+   ========================================================================== */
+[data-rd-theme="review"] {
+  color-scheme: light;
+
+  --rd-color-canvas: #EEF5F1;
+  --rd-color-surface: #F8FCF9;
+  --rd-color-surface-muted: #E2EEE9;
+  --rd-color-surface-raised: #FFFFFF;
+
+  --rd-color-ink: #173532;
+  --rd-color-ink-secondary: #3E5955;
+  --rd-color-ink-tertiary: #4B6762;
+
+  --rd-color-primary: #0B6664;
+  --rd-color-primary-hover: #084F4E;
+  --rd-color-primary-surface: #DFF0EA;
+  --rd-color-on-primary: #F8FCF9;
+
+  --rd-color-accent: #865616;
+  --rd-color-accent-bright: #D9A445;
+
+  --rd-color-info: #24486A;
+  --rd-color-info-surface: #E2ECF4;
+  --rd-color-attention: #6B4300;
+  --rd-color-attention-surface: #FFF3D8;
+  --rd-color-escalate: #A73525;
+  --rd-color-escalate-surface: #FBE9E4;
+  --rd-color-confirm: #0B6664;
+  --rd-color-confirm-surface: #D9EEE7;
+
+  --rd-color-border: #B9CEC5;
+  --rd-color-control-border: #617D75;
+  --rd-color-focus: #0B6664;
+
+  --rd-shadow-paper: 0 1px 0 rgba(23, 53, 50, 0.05), 0 0.75rem 2rem rgba(23, 53, 50, 0.07);
+  --rd-shadow-lift: 0 2px 0 rgba(23, 53, 50, 0.05), 0 1.125rem 2.75rem rgba(23, 53, 50, 0.1);
+
+  --rd-paper-grain-opacity: 0.045;
+  --rd-paper-grain-blend: multiply;
+  --rd-paper-rule-opacity: 0.3;
+
+  --rd-backdrop:
+    radial-gradient(100% 75% at 86% 2%, #FCFFFD 0%, rgba(252, 255, 253, 0) 60%),
+    linear-gradient(165deg, #EEF5F1 0%, #EAF2EE 58%, #DEEBE4 100%);
+}
+
+/* Honour the OS reduced-motion preference, and the explicit opt-out attribute.
+   Components must still remove translate/scale movement under these tokens. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rd-duration-quick: 1ms;
+    --rd-duration-calm: 1ms;
+    --rd-duration-settle: 1ms;
+  }
+}
+
+[data-rd-motion="reduced"] {
+  --rd-duration-quick: 1ms;
+  --rd-duration-calm: 1ms;
+  --rd-duration-settle: 1ms;
+}

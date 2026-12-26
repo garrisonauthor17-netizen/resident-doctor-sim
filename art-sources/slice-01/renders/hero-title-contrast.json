@@ -1,0 +1,66 @@
+{
+  "generated_on": "2026-12-26",
+  "canvas": "2560×1440",
+  "rows": [
+    {
+      "id": "eyebrow",
+      "role": "small text / 眉题",
+      "fg": "#F4C56A",
+      "region_px_at_2560": [
+        238,
+        120,
+        720,
+        168
+      ],
+      "contrast_min": 9.44,
+      "contrast_median": 9.77,
+      "contrast_max": 10.02,
+      "method": "WCAG 2.x relative luminance over the brightest/darkest AI-background pixels beneath opaque (alpha≥235) glyph pixels"
+    },
+    {
+      "id": "title",
+      "role": "large text / 主标题",
+      "fg": "#FFFCF4",
+      "region_px_at_2560": [
+        116,
+        340,
+        780,
+        950
+      ],
+      "contrast_min": 7.05,
+      "contrast_median": 15.2,
+      "contrast_max": 16.1,
+      "method": "WCAG 2.x relative luminance over the brightest/darkest AI-background pixels beneath opaque (alpha≥235) glyph pixels"
+    },
+    {
+      "id": "tagline",
+      "role": "large text / 副文案",
+      "fg": "#FFFCF4",
+      "region_px_at_2560": [
+        120,
+        1060,
+        660,
+        1260
+      ],
+      "contrast_min": 14.83,
+      "contrast_median": 15.32,
+      "contrast_max": 15.87,
+      "method": "WCAG 2.x relative luminance over the brightest/darkest AI-background pixels beneath opaque (alpha≥235) glyph pixels"
+    },
+    {
+      "id": "footer-subline",
+      "role": "small text / 英文副标",
+      "fg": "#9CDED0",
+      "region_px_at_2560": [
+        120,
+        1315,
+        700,
+        1356
+      ],
+      "contrast_min": 9.97,
+      "contrast_median": 10.3,
+      "contrast_max": 10.67,
+      "method": "WCAG 2.x relative luminance over the brightest/darkest AI-background pixels beneath opaque (alpha≥235) glyph pixels"
+    }
+  ]
+}

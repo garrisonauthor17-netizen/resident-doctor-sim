@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="医患对话">
+  <title>医患对话</title>
+  <path d="M4.2 4.6h7.6c1.1 0 2 .9 2 2v4.4c0 1.1-.9 2-2 2H8.4l-3 2.5v-2.5H4.2c-1.1 0-2-.9-2-2V6.6c0-1.1.9-2 2-2Z"/>
+  <path d="M5.4 7.6h6.2M5.4 10.4h4.2"/>
+  <path d="M17.9 11.9h2.2c1.05 0 1.9.85 1.9 1.9v2.8c0 1.05-.85 1.9-1.9 1.9h-.2l-2.3 2.1V18.5c-1.05 0-1.9-.85-1.9-1.9v-2.8c0-1.05.85-1.9 1.9-1.9Z"/>
+  <circle cx="17.5" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+  <circle cx="18.9" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+  <circle cx="20.3" cy="15.2" r=".85" fill="currentColor" stroke="none"/>
+</svg>

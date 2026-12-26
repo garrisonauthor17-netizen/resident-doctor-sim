@@ -1,0 +1,52 @@
+{
+  "slug": "hero-title",
+  "variation": 3,
+  "startedAt": "2026-12-26T09:20:15.929Z",
+  "completedAt": "2026-12-26T09:20:36.230Z",
+  "model": "gemini-3-pro-image",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent",
+  "promptFile": "art-sources/slice-01/ai/prompts/hero-title.txt",
+  "promptSha256": "17daedcd64f3c0216e519520889f276ffb31bdec9ff423fb7fc5f702a521a868",
+  "prompt": "Editorial still-life illustration for the title screen of a grounded medical drama about the final week of residency. Wide 16:9 book-jacket composition. The right 55% shows a close, slightly elevated view of a duty desk just before a day shift: a closed warm-paper handover folder with a folded corner, a blank off-white handover sheet with only fine ruled lines and no legible writing, an uncapped teal fountain pen resting diagonally across the blank signature line, a small stack of plain file cards, a loosely folded stethoscope, a plain unbranded ID lanyard, and a simple enamel mug. The pen resting on one empty signature line suggests the moment before signing independently. Subtle early-morning window light from the upper right, cool teal shadows, warm ivory paper, accents of deep teal and one muted amber highlight. The left 42% is a calm, uncluttered deep ink-teal shadow field with subtle paper grain reserved for title typography. A few abstract translucent rota-grid cells and a thin horizon line integrate into that field. Style: sophisticated contemporary editorial gouache and cut-paper collage with fine pencil edges, restrained textures, flat geometric simplification, subtle dry-brush layered shapes, no photorealism, no 3D render, no anime, no cartoon, no gore. Palette strictly warm ivory #F7F3EA, deep ink teal #172A35, calm teal #0B6664, deep navy #111C26, muted amber #E8B25A, small brick accent #A73525. No people, no faces, no hands, no readable text, no letters, no numbers, no symbols resembling real hospital logos, no red cross, no institutional trademarks, no watermark, no labels. Avoid ECG lines, monitors, anatomical diagrams, blood, syringes, or diagnosis-specific props. Crisp, calm, literary, humane, premium independent game art.",
+  "generationConfig": {
+    "responseModalities": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "imageConfig": {
+      "aspectRatio": "16:9",
+      "imageSize": "2K"
+    }
+  },
+  "response": {
+    "modelVersion": "gemini-3-pro-image",
+    "responseId": "zYYva5qHIKzN2OMP5623GA",
+    "finishReason": "STOP",
+    "usageMetadata": {
+      "promptTokenCount": 400,
+      "candidatesTokenCount": 1710,
+      "totalTokenCount": 2422,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 400
+        }
+      ],
+      "candidatesTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1120
+        }
+      ],
+      "thoughtsTokenCount": 312,
+      "serviceTier": "standard"
+    },
+    "text": "",
+    "image": {
+      "file": "art-sources/slice-01/ai/raw/hero-title/slot-03.jpg",
+      "mimeType": "image/jpeg",
+      "bytes": 2474021,
+      "sha256": "02f80d735791b54d1ad9cd2f19ee05f82c353a56969e55e41a0880a150e2c63b"
+    }
+  }
+}

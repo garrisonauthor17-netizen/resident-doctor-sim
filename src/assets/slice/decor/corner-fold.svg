@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none" stroke="currentColor" role="img" aria-label="纸页折角">
+  <title>纸页折角</title>
+  <!-- A08 · original workbench primitive · 2026-12-26 · inherits currentColor -->
+  <path d="M152 104H256V0Z" fill="currentColor" fill-opacity=".1" stroke="none"/>
+  <path d="M160 0L256 96L160 96Z" fill="currentColor" fill-opacity=".18" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M160 96H256" stroke-width="2" stroke-linecap="round" stroke-opacity=".7"/>
+  <path d="M172 96L256 108V96Z" fill="currentColor" fill-opacity=".08" stroke="none"/>
+</svg>
