@@ -1,6 +1,6 @@
 # 文件所有权与并行协作约定
 
-> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心与定位升级（v0.6.0，D-019），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
+> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019 / D-020](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
 
 ## 1. 总原则
 
@@ -103,7 +103,7 @@
 
 | 路径 | 说明 | 备注 |
 | --- | --- | --- |
-| `src/domain/career.ts`、`src/content/careerSchema.ts`、`tests/career.test.ts`、`tests/career/**`（后续） | 多科室/多班次/多阶段排班目录契约、静态校验、确定性时间线、逻辑时钟、班次推进与累计职业状态；仅合成夹具测试 | 本轮由 ARCH 落盘。后续可交 CAREER（或经主智能体同意由 ENG 兼管）唯一维护，**先验收 10 项测试再扩展**；夜班只是 `ShiftKind` 之一。不得在未过 ADR 时导入 React、存档、主叙事或临床/工作站状态；不得把演示夹具/时长写为真实规培制度或医学建议 |
+| `src/domain/career.ts`、`src/content/careerSchema.ts`、`tests/career.test.ts`、`tests/career/**`（后续） | 多科室/多班次排班目录与当前定位契约、授权 profiles、practice 静态校验、确定性时间线、逻辑时钟、班次推进与累计职业状态；仅合成夹具测试 | v0.6 由 ARCH 落盘，v0.7 按 D-020 更新。后续可交 CAREER（或经主智能体同意由 ENG 兼管）唯一维护，**先验收 13 项测试与现行口径再扩展**；夜班与白班均为正式班次。不得在未过 ADR 时导入 React、存档、主叙事或临床/工作站状态；不得把演示夹具/时长写为真实规培制度或医学建议 |
 | `docs/career/**`（后续） | 职业轨道内核机制备忘、状态图、未决问题 | 接手 CAREER 后由该所有者写入；不存放真实人员/患者/医院数据，不改架构/决策/所有权/任务板 |
 
 ### 3.3 UI — UI/HUD 与惊悚演出（唯一写入）
@@ -307,3 +307,26 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 3. 所有新增班次/科室/病例均为原创合成占位或经 MED 审校的原创虚构内容；禁止复制国内医院厂商软件界面、商标、字体、图标、真实医院制度原文或真实患者数据。医学数值与规则由 MED-401 审核，工程测试只证明机制，不证明医学正确性。
 4. 若需要修改 `src/domain/career.ts` 的公共类型、`src/index.ts` 出口或 `GameState`/存档形状：先向 ARCH 提契约变更与兼容/回归计划；`App.tsx` 与 `src/styles/base.css` 的正式多科室 UI 接入须由主智能体指定单一写入者或交 ARCH 集成，禁止与 CAREER-UI 子目录同时改同一文件。
 5. 提交前至少运行与改动范围匹配的测试；集成修改由 ARCH 运行 `npm run check` 与 `git diff --check`。报告列出实际命令与结果，不以“文档已写/消息已发”代替验收。
+
+## 8. v0.7 规培最后一周口径修订（D-020；优先于 §7 中冲突的旧定位）
+
+> 主人 2026-12-26 15:40 最终口径：主角处于规培最后一周、即将转为正式医师；白班夜班同等重要，多科室轮换且急诊科为主轴；只有初期规培受监督（前史/对照），当前末期可承担授权内一线工作。D-019 下的“新入职起步/第一年/白班为主/全程受监督”不再适用于现行 UI、示例、内容与派工。所有权继续按 §3 与 §7 的路径隔离执行；本节只调整 v0.7 的落盘与交接要求。
+
+| 路径 / 路径模式 | 唯一所有者 | D-020 说明与边界 |
+| --- | --- | --- |
+| `src/domain/career.ts`、`src/content/careerSchema.ts`、`tests/career.test.ts`、`tests/career/**`、`docs/career/**` | v0.7 由 ARCH 落盘；验收后可交 CAREER（或主智能体批准 ENG 兼管） | 已改授权 profiles、practice/policy 类型与校验、读模型，测试 10→13 项且保留旧通用夹具。后续只可基于公共契约扩展；转正后阶段/多阶段政策先交提案，不擅自改 `src/index.ts`、主存档、桥接或 UI |
+| `src/content/demoCareerCatalog.ts`、`src/content/demoPoolPack.ts`（首节点占位文案）、`src/content/clinicalSchema.ts`（角色注释）、`src/ui/App.tsx`、`src/styles/base.css`、`src/index.ts`、`package.json`、`package-lock.json`、`index.html`、`public/manifest.webmanifest`、`README.md`、`docs/architecture.md`、`docs/decisions.md`、`docs/task-board.md`、`docs/ownership.md` | ARCH（本波直接落盘；其他 Worker 不并发修改） | 现行品牌/版本 0.7.0/元数据/文档/公共出口、演示目录和标题页只读预览；`career.ts` 仍经 `src/index.ts` 通配导出（`export * from './domain/career'`）。`App.tsx`/全局 CSS 后续正式挂载仍须主智能体指定单一写入者或由 ARCH 集成 |
+| `src/ui/career/**`、`src/ui/schedule/**`、`tests/ui/career/**`、`docs/ui/career.md` | UI 职业/排班子线（每个目录同一时间只一个写入者） | 只基于公共读模型/fixture 做原创原型；必须体现末期/前史授权区分、白夜同权与急诊主轴；不得写旧口径，不改 `App.tsx`/全局 CSS/内核/存档，不宣称已接入主流程 |
+| `src/editor/career/**`、`content/drafts/career/**`、`tests/editor/career*`、`docs/editor/career.md` | EDITOR 职业编辑子线 | 编 practice/授权/白夜计数/主轴诊断时只调用公共 `validateCareerCatalog`；只产草稿；不改内核/公共契约/正式内容；可写草稿待 schema 冻结后再放开 |
+| `content/drafts/career/**`、`content/career/**`、`content/packs/**`、`content/cases/**`、`content/bible/career/**`、`docs/narrative/career/**`、`tests/narrative/career/**` | NAR 职业叙事主线（正式目录最终范围以主智能体配置为准；EDITOR 只可写草稿） | 原创虚构叙事：最后一周即将转正、急诊主轴多科室、白夜并重、初期受监督仅作前史/回溯；跨班次状态持续、可转正后继续与开放结局；医学/制度断言标来源与 `draft/in-review`，不自标 approved |
+| `content/reviews/career/**`、`docs/medical/career/**`、`scripts/medical/career/**`、`tests/medical/career/**` | MED 职业/科室审校子线 | 审校授权边界、最后一周/即将转正、一线范围、白夜负荷/疲劳、急诊主轴等现实主张；来源与适用边界留痕；不编造指南/制度，不把合成测试当医学证据，不修改源码/正式内容 |
+| `tests/qa/career/**`、`tests/e2e/career/**`、`docs/qa/career.md` | QA 职业/班次/发布验证 | 独立黑盒：授权/错误拒绝、白夜各 5 与急诊 6 实际推进、旧通用夹具/无夜班目录、跨班存档和转正后开放继续（接线后 E2E）；只写测试/报告，不放宽断言、不冒称医学审校 |
+| `src/engine/careerBridge.ts`、`src/engine/career/**`、`tests/career-bridge/**`（未来） | ENG（先交桥接 ADR，经 ARCH 与 CAREER/CLIN/TRAIN/WSCORE 评审） | 桥接末期的授权内一线/前史对照、白夜同权调度、急诊主轴、跨班次状态（关系/声誉/恐惧/疲劳/长期线索）、存档、转正后继续与确定性回放；共享 `state.ts`/schema/save/compile 由 ARCH 配对修改，ENG 不自改内核或 UI |
+
+**v0.7 开工守则**
+
+1. 先读 D-020、架构 §19、任务板 §10 与本节；D-019/§7 只保留历史与路径隔离原则，其中旧主角/白班为主/全程受监督口径不得带入新原型、文案或验收。接手 CAREER 前仍需 ARCH/主智能体验收并明确交接。
+2. 现行“一线授权”只指职业阶段权限，不等于不受约束或无限执业；具体动作继续按角色∩阶段∩岗位、临床/工作站规则与 MED 审校。UI/示例/文档不得把最后一周写成第一年，也不得把演示 16 班结束写成唯一终局。
+3. 主试玩入口在 v0.7 仍是早期合成夜班占位切片；职业轨道/标题预览与正式主线未接线。任何 UI、汇报或派工不得声称“最后一周主线已可玩/多科室已接入/转正后流程已实现”，直到 ENG-501/UI-501B/QA-501 验收。
+4. 所有名称、科室、班次、职位与数值仍为原创合成占位；不引入第三方素材/商标/真实医院制度原文/真实患者或员工数据。新增现实医学或制度主张交 MED-501，工程测试只证明机制。
+5. 公共契约（`career.ts` 类型、`src/index.ts`、主存档/ContentPack/GameState）变更先过 ARCH；`App.tsx`/全局 CSS 只能由主智能体指定的单一写入者修改。提交前跑范围相关测试，集成由 ARCH 跑 `npm run check`、`git diff --check`，报告以实际输出为准。

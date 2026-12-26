@@ -1,11 +1,12 @@
 /**
  * 规培医生职业模拟：多科室轮转、多班次排班与职业阶段的核心契约。
  *
- * 设计口径（v0.6，2026-12-26）：
- * - 这是一个职业模拟，不是夜班模拟。夜班只是 SHIFT_KINDS 中的一种可配置班次。
+ * 设计口径（v0.7，2026-12-26；D-020）：
+ * - 当前主角处于规培最后一周、即将转为正式医师；白班与夜班同等正式，急诊科为多科室轮换主轴。
+ * - 受监督仅属于初期规培（前史/对照）；当前末期在授权范围内承担一线工作，范围之外仍须请示与审核。
  * - 排班目录是纯数据；运行态只保存进度、时钟与累计值，时间线由目录确定性展开。
  * - 本模块不依赖 React/DOM/存档，也不读取系统时钟或 Math.random()。
- * - 旧叙事引擎的 NightDefinition/nightId 是第一章的兼容存储名；职业排班以本模块为准。
+ * - 旧叙事引擎的 NightDefinition/nightId 是早期合成夜班切片的兼容存储名，不代表当前主线只发生夜班。
  */
 
 export const CAREER_SCHEMA_VERSION = 1 as const;
@@ -54,13 +55,70 @@ export const DEPARTMENT_KINDS = [
 
 export type DepartmentKind = (typeof DEPARTMENT_KINDS)[number];
 
-/** 职业阶段（例如实习/规培初期/独立值班）；具体名称、年限与晋级标准全由内容定义。 */
+/**
+ * 角色授权口径。只描述职业层的监督与一线工作资格，不替代临床角色、培训、
+ * 会诊或工作站事务里的具体动作白名单与上级审核规则。
+ */
+export const CAREER_AUTHORIZATION_MODES = ['supervised-training', 'first-line-authorized'] as const;
+export type CareerAuthorizationMode = (typeof CAREER_AUTHORIZATION_MODES)[number];
+
+export interface CareerAuthorizationProfile {
+  mode: CareerAuthorizationMode;
+  label: string;
+  /** true 仅表示受监督的初期规培阶段（前史/对照），不代表当前主角状态。 */
+  supervised: boolean;
+  /** 是否可承担授权范围内的一线工作；不表示可越权或独立执业。 */
+  firstLineAuthorized: boolean;
+  description: string;
+}
+
+export const CAREER_AUTHORIZATION_PROFILES: Readonly<
+  Record<CareerAuthorizationMode, CareerAuthorizationProfile>
+> = {
+  'supervised-training': {
+    mode: 'supervised-training',
+    label: '初期规培 · 受监督（前史/对照）',
+    supervised: true,
+    firstLineAuthorized: false,
+    description: '早期规培作为前史与权限对照，须在监督下开展工作，不是规培最后一周的常态。',
+  },
+  'first-line-authorized': {
+    mode: 'first-line-authorized',
+    label: '规培末期 · 一线授权范围内（当前）',
+    supervised: false,
+    firstLineAuthorized: true,
+    description:
+      '规培最后一周、即将转为正式医师；没有普遍性的带教监督，可在授权范围内承担一线工作，超出范围仍须请示、会诊或上级审核。',
+  },
+};
+
+/** 白班与夜班在轨道中具有同等正式地位；具体班次数由目录排班决定，不靠隐藏优先级区分。 */
+export const CAREER_DAY_NIGHT_PARITIES = ['equal'] as const;
+export type CareerDayNightParity = (typeof CAREER_DAY_NIGHT_PARITIES)[number];
+
+export interface CareerShiftPolicyDefinition {
+  dayNightParity: CareerDayNightParity;
+  /** 多科室轮换的主轴科室；必须存在、类型为 emergency，并实际出现在轨道中。 */
+  anchorDepartmentId: string;
+}
+
+/** 当前职业定位与排班政策；旧通用排班夹具可以省略，声明后须完整自洽。 */
+export interface CareerPracticeDefinition {
+  /** 当前授权阶段（规培最后一周）对应的 stage；前史/对照阶段不参与当前轨道。 */
+  currentStageId: string;
+  phaseLabel: string;
+  nextRoleLabel: string;
+  shiftPolicy: CareerShiftPolicyDefinition;
+}
+
+/** 职业阶段（例如初期规培前史、规培最后一周）。声明 practice 的目录须为每个阶段标注授权口径。 */
 export interface CareerStageDefinition {
   id: string;
   label: string;
   /** 仅用于展示排序与校验，不代表现实规培制度。 */
   order: number;
   summary?: string;
+  authorizationMode?: CareerAuthorizationMode;
 }
 
 /** 可配置科室；心内、神内、普外、儿科、妇产、ICU、检验、影像等均通过目录实例化。 */
@@ -109,6 +167,7 @@ export interface CareerScheduleCatalog {
   shiftTemplates: CareerShiftTemplateDefinition[];
   rotations: CareerRotationDefinition[];
   track: CareerTrackBlockDefinition[];
+  practice?: CareerPracticeDefinition;
 }
 
 /** 由目录确定性展开的一个具体班次；不是独立存档数据。 */
@@ -559,6 +618,98 @@ export function completeCareerShift(
     completedByDepartment,
     completedByStage,
     completedRotationRepetitions,
+  };
+}
+
+/** 读取授权口径；未知 mode 属于坏目录/坏输入，不做静默降级。 */
+export function getCareerAuthorizationProfile(
+  mode: CareerAuthorizationMode,
+): CareerAuthorizationProfile {
+  const profile = (
+    CAREER_AUTHORIZATION_PROFILES as Record<string, CareerAuthorizationProfile | undefined>
+  )[mode as string];
+  if (!profile) {
+    throw new CareerModelError('CAREER_INVALID_CATALOG', `未知角色授权模式 "${String(mode)}"。`, 'practice');
+  }
+  return profile;
+}
+
+export interface CareerPracticeOverview {
+  phaseLabel: string;
+  nextRoleLabel: string;
+  currentStage: CareerStageDefinition;
+  authorization: CareerAuthorizationProfile;
+  shiftPolicy: CareerShiftPolicyDefinition;
+}
+
+/**
+ * 读取当前职业定位、角色授权与排班政策（D-020）。与「当前正在/下一班在哪个科室」
+ * 的 CareerOverview 分开：轨道走完后，职业阶段与授权口径仍然可读。
+ * 未声明 practice 的旧通用夹具返回 null；声明但坏引用/坏值则抛 CAREER_INVALID_CATALOG。
+ */
+export function getCareerPracticeOverview(
+  catalog: CareerScheduleCatalog,
+): CareerPracticeOverview | null {
+  const indexed = indexCareerCatalog(catalog);
+  const practice = catalog.practice as CareerPracticeDefinition | undefined;
+  if (practice === undefined) return null;
+  if (
+    typeof practice !== 'object' ||
+    practice === null ||
+    typeof practice.currentStageId !== 'string' ||
+    typeof practice.phaseLabel !== 'string' ||
+    practice.phaseLabel.trim().length === 0 ||
+    typeof practice.nextRoleLabel !== 'string' ||
+    practice.nextRoleLabel.trim().length === 0
+  ) {
+    throw new CareerModelError('CAREER_INVALID_CATALOG', '职业定位 practice 字段不完整。', 'practice');
+  }
+  const currentStage = indexed.stages.get(practice.currentStageId);
+  if (!currentStage) {
+    throw new CareerModelError(
+      'CAREER_INVALID_CATALOG',
+      `职业定位引用了未知阶段 "${practice.currentStageId}"。`,
+      'practice.currentStageId',
+    );
+  }
+  if (!currentStage.authorizationMode) {
+    throw new CareerModelError(
+      'CAREER_INVALID_CATALOG',
+      `当前阶段 "${currentStage.id}" 缺少授权模式。`,
+      'practice.currentStageId',
+    );
+  }
+  const authorization = getCareerAuthorizationProfile(currentStage.authorizationMode);
+  if (authorization.mode !== 'first-line-authorized') {
+    throw new CareerModelError(
+      'CAREER_INVALID_CATALOG',
+      `当前阶段 "${currentStage.id}" 必须是规培末期的一线授权阶段，不能把初期受监督阶段当作当前状态。`,
+      'practice.currentStageId',
+    );
+  }
+  const policy = practice.shiftPolicy as CareerShiftPolicyDefinition | undefined;
+  if (
+    !policy ||
+    typeof policy !== 'object' ||
+    policy.dayNightParity !== 'equal' ||
+    typeof policy.anchorDepartmentId !== 'string'
+  ) {
+    throw new CareerModelError('CAREER_INVALID_CATALOG', '班次政策必须声明白夜同等与急诊主轴。', 'practice.shiftPolicy');
+  }
+  const anchor = indexed.departments.get(policy.anchorDepartmentId);
+  if (!anchor || anchor.kind !== 'emergency') {
+    throw new CareerModelError(
+      'CAREER_INVALID_CATALOG',
+      '主轴科室必须存在且类型为 emergency。',
+      'practice.shiftPolicy.anchorDepartmentId',
+    );
+  }
+  return {
+    phaseLabel: practice.phaseLabel,
+    nextRoleLabel: practice.nextRoleLabel,
+    currentStage,
+    authorization,
+    shiftPolicy: { ...policy },
   };
 }
 

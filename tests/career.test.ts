@@ -6,7 +6,9 @@ import {
   buildCareerTimeline,
   completeCareerShift,
   createCareerState,
+  getCareerAuthorizationProfile,
   getCareerOverview,
+  getCareerPracticeOverview,
   startNextCareerShift,
   type CareerScheduleCatalog,
 } from '../src/domain/career';
@@ -14,8 +16,8 @@ import { validateCareerCatalog } from '../src/content/careerSchema';
 import { demoCareerCatalog } from '../src/content/demoCareerCatalog';
 
 /**
- * 完全合成的排班夹具：多阶段、七类科室、多班次模板；夜班仅出现在其中一段轮转。
- * 小时数/次数只用于验证引擎机制，不代表任何真实医院排班制度或医学建议。
+ * 不声明 practice 的通用排班夹具：只验证排班机制（含无夜班目录仍合法）。
+ * 阶段名与小时数/次数均为测试占位，不是当前主角设定，也不代表真实医院排班制度或医学建议。
  */
 function makeCatalog(): CareerScheduleCatalog {
   return {
@@ -23,8 +25,8 @@ function makeCatalog(): CareerScheduleCatalog {
     id: 'fixture-career',
     label: '规培医生职业轨道夹具',
     stages: [
-      { id: 'trainee', label: '轮转学员', order: 0 },
-      { id: 'junior', label: '初级住院医师', order: 1 },
+      { id: 'trainee', label: '前史对照阶段（夹具）', order: 0 },
+      { id: 'junior', label: '一线授权阶段（夹具）', order: 1 },
     ],
     departments: [
       { id: 'outpatient', label: '门诊部', kind: 'other' },
@@ -172,29 +174,54 @@ function expectCareerError(fn: () => unknown, code: string): void {
   }
 }
 
-describe('内置规培职业轨道占位夹具', () => {
-  it('通过目录校验，覆盖多阶段、多科室、多班次且夜班只是少数', () => {
+describe('内置规培最后一周演示目录（D-020）', () => {
+  it('通过目录校验：末期当前、初期受监督前史、白夜同权与急诊主轴', () => {
     expect(validateCareerCatalog(demoCareerCatalog)).toEqual([]);
     const timeline = buildCareerTimeline(demoCareerCatalog);
-    expect(demoCareerCatalog.stages.length).toBeGreaterThanOrEqual(3);
-    expect(demoCareerCatalog.departments.length).toBeGreaterThanOrEqual(6);
+    const practice = getCareerPracticeOverview(demoCareerCatalog);
+    expect(practice).not.toBeNull();
+    expect(practice).toMatchObject({
+      phaseLabel: '规培最后一周',
+      nextRoleLabel: '正式医师',
+      currentStage: { id: 'final-week', authorizationMode: 'first-line-authorized' },
+      authorization: {
+        mode: 'first-line-authorized',
+        supervised: false,
+        firstLineAuthorized: true,
+      },
+      shiftPolicy: { dayNightParity: 'equal', anchorDepartmentId: 'emergency' },
+    });
+    expect(demoCareerCatalog.stages).toHaveLength(2);
+    expect(demoCareerCatalog.stages.find((stage) => stage.id === 'early-residency-supervised'))
+      .toMatchObject({ authorizationMode: 'supervised-training' });
+    expect(demoCareerCatalog.departments).toHaveLength(6);
     expect(timeline).toHaveLength(16);
     expect(new Set(timeline.map((shift) => shift.departmentId)).size).toBe(6);
-    expect(new Set(timeline.map((shift) => shift.kind)).size).toBeGreaterThanOrEqual(8);
-    expect(timeline.filter((shift) => shift.kind === 'night')).toHaveLength(2);
-    expect(timeline.some((shift) => shift.kind === 'rest')).toBe(true);
+    expect(timeline.every((shift) => shift.stageId === 'final-week')).toBe(true);
+    expect(timeline.filter((shift) => shift.kind === 'day')).toHaveLength(5);
+    expect(timeline.filter((shift) => shift.kind === 'night')).toHaveLength(5);
+    const emergencyShifts = timeline.filter((shift) => shift.departmentId === 'emergency');
+    expect(emergencyShifts).toHaveLength(6);
+    const otherDepartmentMax = Math.max(
+      ...demoCareerCatalog.departments
+        .filter((department) => department.id !== 'emergency')
+        .map((department) => timeline.filter((shift) => shift.departmentId === department.id).length),
+    );
+    expect(emergencyShifts.length).toBeGreaterThan(otherDepartmentMax);
+    expect(timeline.some((shift) => shift.kind === 'handover')).toBe(true);
     expect(timeline.some((shift) => shift.kind === 'teaching')).toBe(true);
   });
 
-  it('可从首班启动并按班次推进到跨科轮转，无需永远停留在夜班', () => {
+  it('可从首班启动并走完整个多科室轨道，白夜班次都被真实推进和累计', () => {
     const catalog = demoCareerCatalog;
+    const timeline = buildCareerTimeline(catalog);
     let state = createCareerState(catalog);
     const seen: string[] = [];
-    while (state.completedShifts < 8) {
+    while (state.completedShifts < timeline.length) {
       if (!state.activeShift) state = startNextCareerShift(state, catalog);
       const active = state.activeShift;
       if (!active) throw new Error('fixture 应能开始下一班');
-      const entry = buildCareerTimeline(catalog)[active.shiftIndex];
+      const entry = timeline[active.shiftIndex];
       if (!entry) throw new Error('fixture 时间线缺少活动班次');
       seen.push(`${entry.departmentId}:${entry.kind}`);
       state = advanceCareerClock(state, catalog, active.scheduledEndMinute);
@@ -204,7 +231,114 @@ describe('内置规培职业轨道占位夹具', () => {
     expect(seen.some((item) => item.startsWith('emergency:'))).toBe(true);
     expect(seen.some((item) => item.endsWith(':night'))).toBe(true);
     expect(seen.some((item) => item.endsWith(':day'))).toBe(true);
-    expect(getCareerOverview(state, catalog).completedShifts).toBe(8);
+    expect(state.completedByKind.day).toBe(5);
+    expect(state.completedByKind.night).toBe(5);
+    expect(state.completedByDepartment.emergency).toBe(6);
+    expect(getCareerOverview(state, catalog)).toMatchObject({
+      completedShifts: 16,
+      totalShifts: 16,
+      trackComplete: true,
+    });
+    expect(getCareerPracticeOverview(catalog)?.currentStage.id).toBe('final-week');
+    expect(getCareerPracticeOverview(catalog)?.authorization.firstLineAuthorized).toBe(true);
+  });
+});
+
+describe('角色授权口径与实践定位校验（D-020）', () => {
+  it('区分初期规培受监督前史与末期授权内一线工作，并保留只读投影', () => {
+    expect(getCareerAuthorizationProfile('supervised-training')).toMatchObject({
+      supervised: true,
+      firstLineAuthorized: false,
+    });
+    expect(getCareerAuthorizationProfile('first-line-authorized')).toMatchObject({
+      supervised: false,
+      firstLineAuthorized: true,
+    });
+    expect(() => getCareerAuthorizationProfile('unrestricted' as never)).toThrow(CareerModelError);
+    expect(getCareerPracticeOverview(makeCatalog())).toBeNull();
+    expectCareerError(
+      () => getCareerAuthorizationProfile('unrestricted' as never),
+      'CAREER_INVALID_CATALOG',
+    );
+
+    const catalog = structuredClone(demoCareerCatalog);
+    catalog.practice!.shiftPolicy.anchorDepartmentId = 'cardiology';
+    expectCareerError(() => getCareerPracticeOverview(catalog), 'CAREER_INVALID_CATALOG');
+  });
+
+  it('目录校验拒绝把初期受监督阶段当作当前、缺前史、缺授权标注与非当前阶段排班', () => {
+    const currentSupervised = structuredClone(demoCareerCatalog);
+    currentSupervised.stages[1]!.authorizationMode = 'supervised-training';
+    expect(validateCareerCatalog(currentSupervised).map((issue) => issue.code)).toContain(
+      'CAREER_CURRENT_STAGE_NOT_FIRST_LINE',
+    );
+    expectCareerError(() => getCareerPracticeOverview(currentSupervised), 'CAREER_INVALID_CATALOG');
+
+    const noHistory = structuredClone(demoCareerCatalog);
+    noHistory.stages = noHistory.stages.filter((stage) => stage.id !== 'early-residency-supervised');
+    expect(validateCareerCatalog(noHistory).map((issue) => issue.code)).toContain('MISSING_SUPERVISED_STAGE');
+
+    const missingMode = structuredClone(demoCareerCatalog);
+    delete missingMode.stages[0]!.authorizationMode;
+    expect(validateCareerCatalog(missingMode).map((issue) => issue.code)).toContain(
+      'MISSING_CAREER_AUTHORIZATION_MODE',
+    );
+
+    const invalidMode = structuredClone(demoCareerCatalog);
+    invalidMode.stages[0]!.authorizationMode = 'fully-independent' as never;
+    expect(validateCareerCatalog(invalidMode).map((issue) => issue.code)).toContain(
+      'INVALID_CAREER_AUTHORIZATION_MODE',
+    );
+
+    const wrongStage = structuredClone(demoCareerCatalog);
+    wrongStage.rotations[0]!.stageId = 'early-residency-supervised';
+    expect(validateCareerCatalog(wrongStage).map((issue) => issue.code)).toContain(
+      'CAREER_TRACK_STAGE_NOT_CURRENT',
+    );
+  });
+
+  it('目录校验守住白班夜班同等地位、急诊主轴与政策完整性', () => {
+    const oneDepartment = structuredClone(demoCareerCatalog);
+    oneDepartment.track = [{ rotationId: 'rot-emergency', repetitions: 2 }];
+    expect(validateCareerCatalog(oneDepartment).map((issue) => issue.code)).toContain(
+      'CAREER_NOT_MULTIDEPARTMENT',
+    );
+
+    const anchorNotEmergency = structuredClone(demoCareerCatalog);
+    anchorNotEmergency.practice!.shiftPolicy.anchorDepartmentId = 'cardiology';
+    expect(validateCareerCatalog(anchorNotEmergency).map((issue) => issue.code)).toContain(
+      'CAREER_ANCHOR_NOT_EMERGENCY',
+    );
+
+    const missingAnchor = structuredClone(demoCareerCatalog);
+    missingAnchor.practice!.shiftPolicy.anchorDepartmentId = 'missing';
+    expect(validateCareerCatalog(missingAnchor).map((issue) => issue.code)).toContain(
+      'UNKNOWN_CAREER_ANCHOR_DEPARTMENT',
+    );
+
+    const notPrimary = structuredClone(demoCareerCatalog);
+    notPrimary.track = [
+      { rotationId: 'rot-emergency', repetitions: 1 },
+      { rotationId: 'rot-cardiology', repetitions: 2 },
+    ];
+    expect(validateCareerCatalog(notPrimary).map((issue) => issue.code)).toContain(
+      'CAREER_ANCHOR_NOT_PRIMARY',
+    );
+
+    const unequal = structuredClone(demoCareerCatalog);
+    unequal.shiftTemplates.find((template) => template.id === 'cardiology-night')!.kind = 'on-duty';
+    const unequalIssues = validateCareerCatalog(unequal);
+    expect(unequalIssues.map((issue) => issue.code)).toContain('CAREER_DAY_NIGHT_NOT_EQUAL');
+
+    const wrongParity = structuredClone(demoCareerCatalog);
+    wrongParity.practice!.shiftPolicy.dayNightParity = 'night-only' as never;
+    expect(validateCareerCatalog(wrongParity).map((issue) => issue.code)).toContain(
+      'INVALID_CAREER_DAY_NIGHT_PARITY',
+    );
+
+    const missingPractice = structuredClone(demoCareerCatalog);
+    delete missingPractice.practice;
+    expect(validateCareerCatalog(missingPractice)).toEqual([]);
   });
 });
 
@@ -266,7 +400,7 @@ describe('职业排班目录与时间线（多科室、多班次、轮转）', (
       departmentId: 'emergency',
       kind: 'emergency',
       stageId: 'junior',
-      stageLabel: '初级住院医师',
+      stageLabel: '一线授权阶段（夹具）',
       rotationRepetition: 1,
       withinRepetitionIndex: 0,
       startMinute: 1560,

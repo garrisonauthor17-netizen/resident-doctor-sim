@@ -1226,6 +1226,8 @@ summary:focus-visible {
   background: rgba(15, 39, 33, 0.55);
 }
 
+/* 白班与夜班使用同一边框强调，静态预览不把任一方画成附属场景。 */
+.track-preview li[data-kind='day'],
 .track-preview li[data-kind='night'] {
   border-left-color: var(--accent);
 }

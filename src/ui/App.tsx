@@ -12,6 +12,7 @@ import {
   demoCareerCatalog,
   getActiveBeat,
   getActiveCaseContext,
+  getCareerPracticeOverview,
   getChoiceAvailability,
   getCurrentNode,
   getDisplayNightNumber,
@@ -22,12 +23,34 @@ import {
   type EventNode,
   type GameState,
   type SaveStore,
+  type ShiftKind,
 } from '../index';
 
 const compiled = compileContentPack(casePoolDemoPack);
 const careerPreview = buildCareerTimeline(demoCareerCatalog);
+function requireCareerPractice() {
+  const practice = getCareerPracticeOverview(demoCareerCatalog);
+  if (!practice) throw new Error('内置职业目录缺少职业定位（practice）。');
+  return practice;
+}
+const careerPractice = requireCareerPractice();
+const dayShiftCount = careerPreview.filter((shift) => shift.kind === 'day').length;
 const nightShiftCount = careerPreview.filter((shift) => shift.kind === 'night').length;
+const emergencyShiftCount = careerPreview.filter((shift) => shift.departmentId === 'emergency').length;
 const AUTO_SLOT = 'autosave';
+
+const SHIFT_KIND_LABELS: Record<ShiftKind, string> = {
+  day: '白班',
+  outpatient: '门诊',
+  'ward-round': '查房',
+  emergency: '急诊',
+  'on-duty': '值班',
+  night: '夜班',
+  handover: '交接',
+  rest: '休息',
+  teaching: '教学',
+  other: '其他',
+};
 
 const KIND_LABELS: Record<EndingKind, string> = {
   final: '收束',
@@ -136,7 +159,7 @@ function TitleScreen(props: {
           </h1>
           <p className="title-en">RESIDENT DOCTOR SIMULATOR</p>
           <p className="title-lead">
-            一个虚构医院里的多科室、多班次、多阶段职业模拟。从新入职到独立值班，成长不止发生在夜里。
+            虚构医院里，你是规培最后一周的住院医师，马上转为正式医师。白班与夜班同样重要；以急诊科为主轴轮换多个科室，在授权范围内承担一线工作。
           </p>
         </div>
         <div className="title-art" aria-hidden="true">
@@ -144,7 +167,8 @@ function TitleScreen(props: {
           <div className="title-art__code">
             <span>ROTATION LOG // DEV BUILD</span>
             <strong>08:00</strong>
-            <span>STAGE: LEARNING</span>
+            <span>PHASE: FINAL WEEK</span>
+            <span>AUTH: SCOPED FIRST-LINE</span>
             <span>NEXT SHIFT: PENDING</span>
           </div>
           <div className="title-art__ring" />
@@ -154,7 +178,7 @@ function TitleScreen(props: {
       <div className="phase-note" role="note">
         <strong>工程占位 · 早期夜班切片</strong>
         <span>
-          下方试玩暂时只接入旧占位内容包：仍以夜班为场景验证抽取、队列、变体与跨夜存档。它不是完整规培流程；所有数值、病例与结局均为合成占位，不是正式剧情或医学结论。
+          下方试玩暂时只接入早期合成的夜班占位内容包，用来验证抽取、队列、变体与跨夜存档。它不是规培最后一周或多科室主线的正式内容；所有数值、病例与结局均为合成占位，不是正式剧情或医学结论。
         </span>
       </div>
 
@@ -208,25 +232,25 @@ function TitleScreen(props: {
       <div className="title-features">
         <article>
           <span className="feature-index">01</span>
-          <h2>多科室职业轨道</h2>
-          <p>{demoCareerCatalog.stages.length} 个成长阶段、{demoCareerCatalog.departments.length} 个科室、{careerPreview.length} 个班次；休息、教学、门诊与日班同属职业主线。</p>
+          <h2>规培最后一周，即将转正</h2>
+          <p>当前是{careerPractice.phaseLabel}，下一步为{careerPractice.nextRoleLabel}。初期规培的受监督只作前史与对照；现在可承担授权范围内的一线工作，超出范围仍须请示、会诊或上级审核。</p>
         </article>
         <article>
           <span className="feature-index">02</span>
-          <h2>多种班次，而非单一夜班</h2>
-          <p>占位轨道中仅有 {nightShiftCount} 个夜班。白班、门诊、查房、带教、交接与轮转休息都有独立班次记录和状态。</p>
+          <h2>白班与夜班，同等重要</h2>
+          <p>占位轨道 {careerPreview.length} 个班次中，显式白班 {dayShiftCount} 个、夜班 {nightShiftCount} 个；两者在排班、状态与记录中同等正式，不把任何一方当作附属场景。</p>
         </article>
         <article>
           <span className="feature-index">03</span>
-          <h2>状态、证据与长线成长</h2>
-          <p>跨班次保留职业状态；病例以行动事务推进，诊断假设随证据更新，结局是阶段节点而非唯一终点。</p>
+          <h2>急诊主轴，多科室轮换</h2>
+          <p>覆盖 {demoCareerCatalog.departments.length} 个科室；急诊科安排 {emergencyShiftCount} 个班次，为各科最多。门诊、查房、教学、交接与轮转休息也保留独立状态，职业状态跨班次延续。</p>
         </article>
       </div>
       <section className="title-track" aria-label="职业轨道预览">
         <div className="title-track__head">
           <div>
-            <span className="kicker">CAREER TRACK PREVIEW · SYNTHETIC FIXTURE</span>
-            <h2>从轮转开始的职业时间线</h2>
+            <span className="kicker">FINAL RESIDENCY WEEK · SYNTHETIC FIXTURE</span>
+            <h2>规培最后一周的急诊主轴轮换预览</h2>
           </div>
           <p>
             规培职业轨道内核已就绪；下面是开发夹具的静态预览，<strong>尚未接入可玩叙事</strong>。
@@ -237,12 +261,12 @@ function TitleScreen(props: {
             <li key={shift.index} data-kind={shift.kind}>
               <span>{String(index + 1).padStart(2, '0')}</span>
               <b>{shift.label}</b>
-              <small>{shift.departmentLabel} · {shift.kind === 'night' ? '夜班' : '非夜班'}</small>
+              <small>{shift.departmentLabel} · {SHIFT_KIND_LABELS[shift.kind]}</small>
             </li>
           ))}
         </ol>
         <p className="title-track__foot">
-          预览纯属合成占位排班，不代表真实医院制度；试玩入口仍指向早期夜班切片，职业轨道与临床事务 UI 由后续工作包接入。
+          预览为当前阶段的合成占位排班，不代表真实医院制度、规培方案或医学结论；初期受监督阶段仅作前史/对照，未排入当前轨道。试玩入口仍指向早期夜班占位切片，职业轨道与临床事务 UI 由后续工作包接入。
         </p>
       </section>
       <p className="title-foot">

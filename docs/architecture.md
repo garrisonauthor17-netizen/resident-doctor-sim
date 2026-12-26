@@ -1,8 +1,8 @@
-# 架构说明（第 0 波 → 第 0.6 波增量）
+# 架构说明（第 0 波 → 第 0.7 波增量）
 
-> 状态：v0.6.0（2026-12-26 第 0.5 波增量），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约，以及规培职业轨道（多科室、多班次、多阶段）内核**，不规定正式剧情、病例、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.7.0（2026-12-26 第 0.6 波增量，D-020 定位修订），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约，以及规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核**，不规定正式剧情、病例、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
-> **v0.6 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业模拟：多科室、多班次、多阶段**是 v0.6 新增。项目本位由“多夜班文字决策”升级为“多科室、多班次、多阶段职业模拟”，夜班降为班次类型之一；为保留历史与旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留，不代表新核心只支持夜班。临床、培训、工作站与职业轨道内核当前是**已测试的机制/契约基座**；主试玩 UI 仍是早期夜班占位切片，未接入职业轨道与完整临床/医嘱事务，也没有正式病例、规培方案或正式医嘱目录。
+> **v0.7 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**。D-019 的早期职业成长口径仅作历史记录，以 D-020 与本节为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站与职业轨道内核仍是**已测试的机制/契约基座**；主试玩 UI 仍是早期合成夜班占位切片，未接入职业轨道与完整临床/医嘱事务，也没有正式病例、规培方案或正式医嘱目录。
 
 ## 1. 目标与非目标
 
@@ -264,8 +264,8 @@ GameState
 ## 12. 质量门禁与已知缺口
 
 - 基线命令：`npm run check` = `typecheck`（`tsc --noEmit`）→ `vitest run` → `tsc --noEmit && vite build` → `verify:dist`（`scripts/check-dist.mjs`）。CI 模板待授权接入，远端实际结果不凭模板宣称。
-- 测试层次：`tests/smoke.test.ts`（3 例）、`tests/engine.test.ts`（旧式规则/状态/结局 11 例）、`tests/content-validation.test.ts`（包、条件、效果、结局校验 12 例）、`tests/persistence.test.ts`（严格存档/浏览器适配器 14 例）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）、`tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）；v0.5 的 `tests/workstation-kernel.test.ts`（独立工作站参考内核 11 例，见 §18.4）；v0.6 新增 `tests/career.test.ts`（职业轨道纯内核、演示目录与逻辑时钟 10 例，见 §19）。
-- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝；v0.5 的独立 `WorkstationCatalog` 静态校验与 `WorkstationState` 参考内核事务流转、权限/上级审核、安全告警确认、审计/修订/取消替代、按优先级时间盒推进与跨夜时钟、异步结果显式确认、危急值提醒和派生待办/逾期；v0.6 的职业目录静态校验、阶段/科室/班次模板/轮转校验、确定性排班展开、逻辑时钟与班次状态机、演示目录 16 班次/6 科室/2 夜班跨科推进。当前 `npm run check` 为 **9 个测试文件、102 个测试通过**，并产出静态构建与产物检查通过。
+- 测试层次：`tests/smoke.test.ts`（3 例）、`tests/engine.test.ts`（旧式规则/状态/结局 11 例）、`tests/content-validation.test.ts`（包、条件、效果、结局校验 12 例）、`tests/persistence.test.ts`（严格存档/浏览器适配器 14 例）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）、`tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）；v0.5 的 `tests/workstation-kernel.test.ts`（独立工作站参考内核 11 例，见 §18.4）；`tests/career.test.ts`（职业轨道纯内核、D-020 授权/定位校验、演示目录与逻辑时钟 13 例，见 §19）。
+- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝；v0.5 的独立 `WorkstationCatalog` 静态校验与 `WorkstationState` 参考内核事务流转、权限/上级审核、安全告警确认、审计/修订/取消替代、按优先级时间盒推进与跨夜时钟、异步结果显式确认、危急值提醒和派生待办/逾期；v0.6 的职业目录静态校验、阶段/科室/班次模板/轮转校验、确定性排班展开、逻辑时钟与班次状态机；v0.7（D-020）的当前末期一线授权、初期受监督前史、白班/夜班各 5 班的同权占位轨道、急诊科 6 班次严格主轴与跨科推进。当前 `npm run check` 为 **9 个测试文件、105 个测试通过**，并产出静态构建与产物检查通过。
 - 已知缺口：无正式病例/编辑器/审校发布门禁/真实浏览器 E2E/多个随机算法版本迁移/多槽与导入导出；仅 demo 包可玩且示例文本是占位；**临床、规培、工作站与职业轨道均尚未接入可玩主流程的 UI；工作站未接入 `GameState`/`ContentPack`/存档/病例调度或临床内核；职业轨道作为独立纯内核尚未嵌入 `GameState` 或存档，亦未驱动随机池、临床/培训结果、长期能力/多结局**；标题页仅只读预览演示时间线，试玩仍是早期夜班占位切片。临床内容正确性未评估；`npm` 依赖和锁文件只由 ARCH 维护。
 
 ## 13. 变更纪律
@@ -276,7 +276,7 @@ GameState
 
 ## 14. 科室、会诊与转诊系统（v0.3 新增）
 
-> 目标：新入职住院医师不是“只守一个科室的一张桌子”，而是在夜班里接触来自多个科室、由不同专科共同负责的患者。**患者在哪里、患者归谁负责、我们怀疑哪个科室、主角此刻在哪个科室**是四个独立维度。参考 iOS 游戏《生命》仅取“多科室协作 + 连续决策”的方向，不复制其内容、数值、界面或素材。
+> 目标：住院医师不是“只守一个科室的一张桌子”，而是在白班、夜班及其他班次接触来自多个科室、由不同专科共同负责的患者（初期规培的受监督阶段仅作前史/对照；当前规培最后一周在授权范围内承担一线工作）。**患者在哪里、患者归谁负责、我们怀疑哪个科室、主角此刻在哪个科室**是四个独立维度。参考 iOS 游戏《生命》仅取“多科室协作 + 连续决策”的方向，不复制其内容、数值、界面或素材。
 
 ### 14.1 可配置的科室与岗位
 
@@ -446,11 +446,11 @@ ClinicalRunState
 
 ### 17.1 目的与设计边界
 
-本层回答“新入职住院医师如何同时接触多科室病人，同时守住新人权限边界”。它不是 §14–§16 的替代，而是在其上加一层**可配置的岗位/培训上下文**：
+本层回答“不同授权阶段的住院医师如何同时接触多科室病人，同时守住权限边界”。初期规培的受监督口径作为前史/对照保留；当前规培最后一周可在授权范围内承担一线工作，但不是无限授权。它不是 §14–§16 的替代，而是在其上加一层**可配置的岗位/培训上下文**：
 
 1. **接触多科室的第一条通路仍是急诊首诊与跨科协作**：患者有归属/疑似科室、跨科标签和当前所在科室（§14.2）；主角位置由临床轮转决定，但不会把其他科室的病人从世界中移走。首诊、会诊、转诊/接收条件仍由既有临床内核处理。
 2. **第二条通路是明确声明的轮转**：`ClinicalScenePlan`（`kind: 'rotation'`）可绑定 `trainingPlanId`；`training.rotations[]` 给出岗位所在科室、培训阶段、可联络带教、岗位动作白名单、岗位级强制请示规则与解锁的培训病例池。初始只有一个明确入口岗位；`advanceClinicalRotation` 才进入下一站。
-3. **权限是收紧而不是奖励解锁**：有效直接动作 = 主角角色权限 ∩ 当前培训阶段上限 ∩ 当前轮转岗位白名单；会诊响应只能解除已适用的强制会诊规则，不能让会诊“授予”一个基础白名单之外的动作。这样新人不靠剧情特判越权，却可通过会诊、带教与请示参与复杂处置。
+3. **权限是收紧而不是奖励解锁**：有效直接动作 = 主角角色权限 ∩ 当前培训阶段上限 ∩ 当前轮转岗位白名单；会诊响应只能解除已适用的强制会诊规则，不能让会诊“授予”一个基础白名单之外的动作。这样任何阶段都不靠剧情特判越权；末期的一线授权在范围内执行，超出范围仍须请示、会诊或上级审核。
 4. **本条增量只提供数据契约、纯函数和运行时状态同步**；不规定真实规培政策、不写正式病例或阈值，不自动根据表现/夜班升阶，也不直接改叙事引擎调度。
 
 ### 17.2 内容契约（`src/content/trainingSchema.ts`）
@@ -514,7 +514,7 @@ interface ClinicalTrainingState {
 
 - 新增岗位/阶段/规则值：NAR 数据 + MED 审校；不改内核。新增动作种类或规则语义（如“仅某阶段可做”“带教回复超时”）：先补 ADR，再改 `domain/clinical.ts` / `trainingSchema.ts`、`clinicalValidate.ts`、`kernel.ts`、运行态校验与测试。
 - 轮转由夜班/节点驱动：未来 ENG 桥接在明确时点调用 `advanceClinicalRotation`，并将时间、患者处置与叙事结果作为同一步纯函数事务；不得在 React render 或 `setTimeout` 中改 `state.clinical.training`。
-- 专业内容：MED 至少审“岗位动作上限是否对新人合理、带教职责、请示触发、等待时长/响应延迟、是否将真实病种或制度误写为固定规则”；技术测试只能证明约束一致、可重放、可拒绝坏档。
+- 专业内容：MED 至少审“各授权阶段的岗位动作上限是否合理、初期受监督前史与末期一线授权的边界、带教职责、请示触发、等待时长/响应延迟、是否将真实病种或制度误写为固定规则”；技术测试只能证明约束一致、可重放、可拒绝坏档。
 
 ### 17.7 当前自动化覆盖（`tests/training.test.ts`，6 例）
 
@@ -533,9 +533,9 @@ interface ClinicalTrainingState {
 
 ### 18.1 设计目标与硬约束
 
-1. **先呈现任务，再呈现表单**：新人夜班时面对多个科室的患者、异步回传和有限信息；工作台把“当前该做什么、什么正在等、什么已经回来但未确认”做成可见的工作流，而不是一张巨大的无优先级录入表。
+1. **先呈现任务，再呈现表单**：住院医师在各班次面对多个科室的患者、异步回传和有限信息；工作台把“当前该做什么、什么正在等、什么已经回来但未确认”做成可见的工作流，而不是一张巨大的无优先级录入表。
 2. **同一患者、多个科室视角**：患者列表可由所属科室、当前所在科室、疑似科室、跨科标签、轮转岗位或接诊场景进入；首诊/跟班/专科轮转时同一个患者会出现不同可操作范围。患者归属、疑似科室、标签、当前位置与实际权限是独立维度，不把“选了心内科”当作获得心内科处方权（§14、§17）。
-3. **新人只能做权限内的事**：医嘱/检查/会诊/转诊/入院/处置一律受角色 ∩ 阶段 ∩ 岗位与内容审校规则约束。需要带教/上级审核的动作必须待审；无权限动作显示原因与可用的请示路径，不在组件中放行。强制会诊/接收条件由上游临床规则与桥接检查，不能靠工作台 UI 绕过。
+3. **所有角色只能做权限内的事**：医嘱/检查/会诊/转诊/入院/处置一律受角色 ∩ 阶段 ∩ 岗位与内容审校规则约束。当前规培末期的“一线授权”仅指授权范围内可承担一线工作，不等于无限授权；需要上级审核的动作必须待审；无权限动作显示原因与可用的请示路径，不在组件中放行。强制会诊/接收条件由上游临床规则与桥接检查，不能靠工作台 UI 绕过。
 4. **医嘱是承诺/申请，不是医学结果**：工作台负责记录、审核、排程、回传标记与留痕；检验数值、诊断假设、病程恶化、会诊意见内容与是否接收由 `ClinicalRunState`/未来服务适配器给出。任何 UI 不得自己编造结果或把“提交了检查”显示成“检查正常”。
 5. **所有时间是逻辑分钟**：没有 `Date.now()`、`setTimeout`、`setInterval` 驱动医学流程。界面上的时钟、等待倒计时文案、排序与新状态均从权威状态和共同分钟投影；刷新后不加速、不重掷、不自动生成回传。
 6. **数据只来自审校目录**：药品、剂量、单位、途径、频次、过敏/相互作用、检验/影像项目、会诊/转诊/处置类别、各级时间盒、结果/回传规则、提示文案、签名声明都是 `WorkstationCatalog` 数据；UI 只渲染 `messageKey` 对应文案并显示告警等级，不自行推导相互作用、危急值或“正常范围”。代码内只保留测试夹具，不内嵌真实用药方案。
@@ -578,7 +578,7 @@ interface ClinicalTrainingState {
 1. **进入工作站**：从急诊首诊、病房接班或轮转任务进入一位合成患者；桥接层分配 `encounterId` 并绑定 `clinicalCaseId`、当前患者/病例、当前岗位与可操作动作。患者可能归属其他科室或带跨科标签；玩家可浏览摘要与自己的待办，不能越权开立。
 2. **评估与决定**：采集主诉/病史/查体（`performAssessment`），按需开立检查/检验/会诊；新结果以证据更新鉴别假设（§15），未完成信息显示为未知。需要上级决定时可发起请示/会诊并等待，权限记录随培训轮转更新。
 3. **起草**：在医嘱/处方/检查/会诊等页填写结构化草稿；`createWorkstationDraft` / `updateWorkstationDraft` 仅验证并留痕，不占执行时间、不生效。任何 UI 选择都转换为白名单中的目录 `id` 和数值，备注只是展示文本。
-4. **提交与电子审核（模拟）**：`submitWorkstationTransaction` 校验操作者、时点、草稿/退回/修订状态与目录安全规则。创建签署记录并依目录要求或桥接权限层要求进入 `PENDING_REVIEW`；不需要审核的进入 `PENDING_EXECUTION`。新人开的部分项目需上级批准，提交者不能审核自己的事务；被退回的草稿可修订后重提，审核历史保留且重提不自动降级。
+4. **提交与电子审核（模拟）**：`submitWorkstationTransaction` 校验操作者、时点、草稿/退回/修订状态与目录安全规则。创建签署记录并依目录要求或桥接权限层要求进入 `PENDING_REVIEW`；不需要审核的进入 `PENDING_EXECUTION`。部分项目按角色∩阶段∩岗位规则及审校目录要求上级批准，提交者不能审核自己的事务；被退回的草稿可修订后重提，审核历史保留且重提不自动降级。
 5. **执行与等待**：上级 `reviewWorkstationTransaction` 批准时按逻辑分钟排执行（`executionDueAtMinute = 批准时刻 + 执行延迟`），退回则回草稿态。`advanceWorkstationTime(state, catalog, toMinute)` 只处理 `<= toMinute` 的到期事件：临时医嘱/无需回传项目在到期执行后完成；长期医嘱在到期执行后 `ACTIVE`（跨夜保留，可设计划停止时刻）；需回传项目在到期执行后 `PENDING_RESULT` 并排 `resultDueAtMinute`。这是流程排程，不代表真实药物的药代/起效时间。
 6. **回传、确认与临床处理**：到 `resultDueAtMinute` 后只是 `RESULTED` + 回传标记，必须由有权限的临床角色在匹配的逻辑分钟 `acknowledgeWorkstationResult` 才 `COMPLETED`。审校过的结果规则/桥接适配器可把检验数值、报告或会诊条件写回临床状态，以事务/回传引用定位；桥接应防止重复应用同一条结果。危急值/病情恶化由系统或服务角色经 `raiseWorkstationCriticalAlert` 触发（`critical-result` / `clinical-deterioration`），置顶待办直至有权限的人确认；确认是“已知悉”，不等于病情解决，也不自动改变临床状态或完成原事务。
 7. **变更、停用与交班**：未提交草稿可带原因修订，旧载荷进入 `revisions[]`；已提交事务不能被原地重写，只能按允许状态取消/停用并保留签名、审核、取消记录，再用新草稿/新事务 `replacesTransactionId` 建立**软引用**替代关系。完成或已有回传的事务不可取消。长期医嘱跨夜处于 `ACTIVE` 时仍是长线待办；下一班必须能继续看到并处理。交班/夜班结算时未确认回传、审核中/待执行/执行中/ACTIVE 或危急提醒的保留、暂停或升级策略属于桥接产品规则，**不得默认清空或静默算完成**。
@@ -610,7 +610,7 @@ DRAFT ──提交──► PENDING_REVIEW ──批准──► PENDING_EXECUTI
 - 草稿/提交/审核/取消：`createWorkstationState`、`createWorkstationDraft`、`updateWorkstationDraft`、`submitWorkstationTransaction`、`reviewWorkstationTransaction`、`cancelWorkstationTransaction`；审阅与权限细节以实际函数签名为准。`WorkstationActor` 的 `clinician`/`supervisor`/`service`/`system` 是粗粒度流程角色，**不是身份认证**；可信桥接必须从会话/规培权限层构造，不能让 UI 传 `role: 'supervisor'` 自批。提交人不能批准自己的事务；已要求审核的事务重提不自动取消审核要求；每次批准/退回/提交签章/执行/回传/确认/取消按序写 `audit[]`，草稿修订保留 `revisions[]`，替换只保存 `replacesTransactionId`。
 - 调度/结果/危急值：`advanceWorkstationTime` 按逻辑分钟推进并不可回拨；同分钟到期事件按固定顺序（先执行到期、再长期到期、再回传到期，同类型按事务序号）反复结算以支持零延迟级联，跨多夜保持。`acknowledgeWorkstationResult` 只在 `RESULTED` 且 `atMinute === clockMinute` 时完成并记确认人/备注；`raiseWorkstationCriticalAlert` 只允许 service/system 角色；`acknowledgeWorkstationCriticalAlert` 确认提醒；`getWorkstationTasks` / `getWorkstationReadModel` 纯派生待办、排序与逾期，不往状态写第二份派生表。
 - 结果内容边界：`WorkstationResult` 仅证明回传时点已到，可带 `resultRef`，不携带检验数值、诊断或会诊意见正文；这些属于临床状态或桥接适配器。参考内核不实现假阴性/不确定结果/复检/恶化时间窗——对应机制在 §15 的临床内核，由桥接关联，见 §18.5。
-- 错误与不可变性：所有命令先校验后克隆，失败抛带 `code` 的独立 `WorkstationRuleError`（`WORKSTATION_*`，不复用叙事引擎的 `GameRuleError`），不部分提交；`tests/workstation-kernel.test.ts` 的 11 例使用完全合成的原创测试目录，覆盖上述流转、审核/权限、告警、取消/替代、同分钟级联、回传确认、待办派生。加入 v0.6 职业轨道基座后，`npm run check` 当前为 9 个测试文件、102 个测试通过（v0.5 时为 8/92，新增职业轨道 10 例）。
+- 错误与不可变性：所有命令先校验后克隆，失败抛带 `code` 的独立 `WorkstationRuleError`（`WORKSTATION_*`，不复用叙事引擎的 `GameRuleError`），不部分提交；`tests/workstation-kernel.test.ts` 的 11 例使用完全合成的原创测试目录，覆盖上述流转、审核/权限、告警、取消/替代、同分钟级联、回传确认、待办派生。截至 v0.7（D-020），`npm run check` 当前为 9 个测试文件、105 个测试通过（v0.5 时为 8/92；职业轨道由 v0.6 的 10 例扩展为 v0.7 的 13 例）。
 
 ### 18.5 与病例池、诊断状态机、跨夜存档/回放和事件调度的桥接契约（待实现）
 
@@ -643,7 +643,7 @@ type WorkstationCommand =
 
 ### 18.6 权限、审校与界面防呆/无障碍验收
 
-- **业务权限边界**：参考内核的 `WorkstationActorRole` 只区分 clinician/supervisor/service/system 与“提交者≠审核者”。新人住院医师能安全地查看自己轮转/接诊范围内患者、起草与提交允许的项目、确认自己有权确认的回传；哪些药/检查/会诊/转诊/入院/处置需上级审核或禁止，由 `training` 权限层与审校目录共同约束，并映射到内核审核要求（权限层可以追加审核，不能绕过目录强制审核，见内核测试）。超范围操作必须由可信桥接拒绝；UI 禁用/隐藏只是提示，不是安全边界。
+- **业务权限边界**：参考内核的 `WorkstationActorRole` 只区分 clinician/supervisor/service/system 与“提交者≠审核者”。住院医师按当前阶段授权能安全地查看自己轮转/接诊范围内患者、起草与提交允许的项目、确认自己有权确认的回传；当前规培末期可在授权范围内承担一线工作，初期受监督阶段仅作前史/对照。哪些药/检查/会诊/转诊/入院/处置需上级审核或禁止，由 `training` 权限层、D-020 职业授权口径与审校目录共同约束，并映射到内核审核要求（权限层可以追加审核，不能绕过目录强制审核，见内核测试）。超范围操作必须由可信桥接拒绝；UI 禁用/隐藏只是提示，不是安全边界。
 - **真实感是流程可验证，不是堆表单**：验收需演示并记录：常规/紧急执行或回传时间不同；同一分钟多个到期事件确定性结算；报告到点先待确认，显式确认才完成；被退回的草稿修订重提保留历史且重新审核；已提交内容的修改走取消/停用 + 新单替代；长期医嘱跨夜仍 ACTIVE；错误/无权限/超时操作被拒绝且不半提交；回传丢失/逾期可由读模型发现（真正的迟到/失联事件由后续调度器实现）。
 - **界面状态与错误防呆**：任何提交/签署/取消/停用前显示确认摘要（患者、操作、剂量/单位/途径/频次等目录字段、优先级、是否需审核、预计时间）；关键操作可键盘完成；需要 override 的警告必须逐条展开原因说明并填写非空理由，blocking 不提供继续按钮且服务端仍拒绝；多字段错误定位到字段并汇总，保留用户草稿不丢；提交后禁用重复触发直到返回并显示处理中/结果；提交成功返回的显示状态以引擎返回的权威读模型为准，不乐观改成已执行；加载/空/错误/权限不足/过期草稿/目录不可用各有可读状态。保存失败/离线时的草稿恢复与单提交结果不确定性提示属 UI/桥接验收，不可悄悄吞掉。
 - **可读性与无障碍（目标验收基准）**：全流程可仅键盘操作（合理 Tab 顺序、可见 focus、Escape 关闭非破坏性浮层但不丢草稿、不使用 Tab 键作为唯一快捷键）；页签/列表/弹窗/提示使用语义角色与可访问名称，动态回传与危急提醒用适当的 live region；颜色不单独表达告警/状态，危急/紧急/常规均有文字/图标/形状与可读对比度；正文与表单支持浏览器 200% 缩放；reduced-motion 禁动画；避免快速闪烁；焦点管理在切患者或新提醒插入时不丢失。真实浏览器自动化/读屏手测留给 UI-301/QA-301。
@@ -655,13 +655,13 @@ type WorkstationCommand =
 - **未实现**：医生工作站任何 React UI/路由/快捷键；正式 `workstation` 内容目录与医学审校结果；与 `GameState`/`ClinicalRunState`/`ContentPack`/`SaveEnvelope` 的自动接线；结果/医嘱/会诊回传的实际临床效果映射、逾时/失联调度事件；命令日志/回放、迁移器；真实浏览器 E2E/无障碍/离线验收。
 - **派工与验收**：见 [task-board.md](./task-board.md) §8（第 0.4 波增量：UI/医生工作站、WSCORE、EDITOR、NAR、MED、QA 与 ENG 桥接包），文件范围见 [ownership.md](./ownership.md) §3、§5 与 §6。[decisions.md](./decisions.md) D-018 记录本波决策与影响。
 
-## 19. 规培医生职业模拟：多科室、多班次、多阶段（v0.6 新增，D-019）
+## 19. 规培医生职业轨道：规培最后一周、白夜同权与急诊主轴（v0.6 初版，v0.7 按 D-020 更新）
 
 ### 19.1 定位升级与兼容边界
 
-- **产品本位**：从“新入职住院医师在一个个夜班里遭遇病例”升级为“规培医生在多个科室、多种班次、多个成长阶段之间轮转”。夜班只是 `ShiftKind` 的十种取值之一，不再是默认舞台、唯一推进单位或章节边界；休息、门诊、查房、急诊、日班、带教、交接班等同样进入职业时间线。
+- **当前设定（D-020，主人 2026-12-26 15:40 最终口径）**：主角是虚构医院的住院医师，正处于**规培最后一周、即将转为正式医师**。白班与夜班同等重要，都是正式班次；职业轨道在**多个科室轮换**，并以**急诊科为主轴**。**只有初期规培受监督**，该阶段在本目录中仅作前史/授权对照；当前阶段可承担**授权范围内的一线工作**，超出范围仍须请示、会诊或上级审核。D-019 曾用的“从新入职起步/第一年/白班为主/全程受监督”等口径不再是现行设定，仅在决策记录中保留历史。
 - **内部命名兼容**：旧 `NightDefinition`、`GameState.night`、`nightId`、`ContentPack.nights` 仍服务早期随机病例池切片，不强行改名破坏旧包与旧档；`package.json`、manifest、标题页和本文档采用新名称。浏览器存储键 `night-shift-unfinished`、存档格式名保留为兼容常量，不能因品牌变化清掉旧存档。
-- **已实现 vs 目标态**：本波交付独立职业轨道领域模块、目录校验、合成演示目录、测试和标题页静态预览；**没有**将职业轨道接入 `GameState`、随机池或临床/工作站调度。旧可玩切片仍以夜班占位包运行，标题页明确标注“职业预览未接入可玩叙事”。
+- **已实现 vs 目标态**：已交付独立职业轨道领域模块、授权口径与目录校验、符合 D-020 的合成演示目录、测试和标题页静态预览；**没有**将职业轨道接入 `GameState`、随机池、旧存档或临床/工作站调度。旧可玩切片仍以早期夜班合成占位包运行，标题页明确标注“职业预览未接入可玩叙事”，不得把演示预览宣称为已可玩的完整职业主线。
 
 ### 19.2 排班目录契约（`src/domain/career.ts`，`schemaVersion: 1`）
 
@@ -672,23 +672,43 @@ type ShiftActivity = 'patient-care' | 'rounds' | 'clinic' | 'consultation'
   | 'procedures' | 'documentation' | 'handover' | 'rest' | 'teaching' | 'self-study';
 type DepartmentKind = 'emergency' | 'internal-medicine' | 'neurology' | 'surgery'
   | 'pediatrics' | 'obstetrics-gynecology' | 'icu' | 'diagnostics' | 'other';
+type CareerAuthorizationMode = 'supervised-training' | 'first-line-authorized';
+type CareerDayNightParity = 'equal';
+
+interface CareerStageDefinition {
+  id: string; label: string; order: number; summary?: string;
+  authorizationMode?: CareerAuthorizationMode;
+}
+
+interface CareerPracticeDefinition {
+  currentStageId: string;       // 当前规培最后一周阶段
+  phaseLabel: string;           // 如“规培最后一周”
+  nextRoleLabel: string;        // 如“正式医师”
+  shiftPolicy: {
+    dayNightParity: CareerDayNightParity;
+    anchorDepartmentId: string; // 存在、kind=emergency、实际排班且严格主轴
+  };
+}
 
 interface CareerScheduleCatalog {
   schemaVersion: 1;
   id: string;
   label: string;
-  stages: CareerStageDefinition[];               // id, label, order, summary?
+  stages: CareerStageDefinition[];               // 含 authorizationMode（声明 practice 时必填）
   departments: CareerDepartmentDefinition[];      // id, label, kind, summary?
   shiftTemplates: CareerShiftTemplateDefinition[]; // id, label, kind, departmentId, durationMinutes, activities, summary?
   rotations: CareerRotationDefinition[];          // id, label, stageId, departmentId, shiftTemplateIds[]
   track: CareerTrackBlockDefinition[];            // { rotationId, repetitions }[]
+  practice?: CareerPracticeDefinition;            // 当前职业定位；旧通用排班夹具可省略
 }
 ```
 
 - **科室是可配置实例**：`DepartmentKind` 提供急诊、内科、神经内科、外科、儿科、妇产科、ICU、检验/影像平台、其他；具体医院可定义多个同 kind 的科室（如心内科与消化内科都是 `internal-medicine`）或神经/妇产/重症等，不要求每个 kind 都出现。班次模板的 `departmentId` 必须属于该 kind 对应科室；轮转的 `departmentId` 必须与所引用每个班次模板的科室一致。
-- **阶段与轨道**：阶段按 `order` 升序显示/校验，轨道块按 `track` 顺序展开，每块执行 `repetitions` 次该轮转的班次模板序列。职业阶段晋级目前由**轨道位置**驱动（进入新 stage 的轮转即处于该阶段），不绑死现实规培年限或考试；阶段转换时的叙事场景、能力门槛与多结局条件由内容层后续声明。
-- **班次是完整单位**：`durationMinutes` 为正整数逻辑分钟；`activities` 是非空合法活动列表，`night` 只是 kind，`rest` 卡也可以只是带休息/自学活动的短班次。
-- **静态校验**：`validateCareerCatalog(input, path='career')` 纯函数返回 `CareerCatalogIssue[]`；未知/重复 id、非法 kind、无效时长、重复或非法活动、跨科模板错配、未知轮转、非安全整数重复次数、空轮转模板列表、跨阶段等错误由错误码定位。`buildCareerTimeline` 保留运行时拒绝坏目录的防御，不信任类型断言。
+- **授权分层（D-020）**：`CAREER_AUTHORIZATION_PROFILES` 是只读授权说明表。`supervised-training` = 初期规培、受监督、不得独立承担一线工作，仅作前史/对照；`first-line-authorized` = 规培最后一周、不受普遍性带教监督、可在授权范围内承担一线工作。`authorizationMode` 是阶段级标签，不是对具体医嘱/检查/处方的放行；具体动作仍由 §17 培训权限、§18 工作站、临床规则与审校目录取交集决定。当前阶段的授权模式必须是 `first-line-authorized`；目录还须保留至少一个 `supervised-training` 前史阶段。旧通用排班夹具不声明 `practice`，不需要为测试强行加主角设定。
+- **当前定位与排班政策**：声明 `practice` 的目录必须同时满足：① `currentStageId` 存在且为 `first-line-authorized`；② 所有阶段均标注合法 `authorizationMode`，且至少一个 `supervised-training` 阶段；③ 当前 `track` 中每个轮转块都引用 `stageId === currentStageId` 的轮转，初期受监督阶段不排入当前轨道；④ 当前轨道至少覆盖两个科室；⑤ `shiftPolicy.dayNightParity === 'equal'`，且当前轨道显式 `kind: 'day'` 与 `kind: 'night'` 的班次数都大于 0 且彼此相等（本版用“展开班次数相等”作为白夜同权的最小结构校验；`emergency`/`on-duty`/`outpatient`/`teaching` 等不混入这两个计数）；⑥ `anchorDepartmentId` 指向存在且 `kind: 'emergency'` 的科室，实际排入当前轨道，且展开班次数严格多于其他任一科室（按 `模板数 × repetitions` 计）。这些是对当前模拟目录的契约，不是对现实医院排班的普遍断言。
+- **阶段与轨道**：阶段按 `order` 升序显示/校验，轨道块按 `track` 顺序展开，每块执行 `repetitions` 次该轮转的班次模板序列。阶段晋级由轨道位置驱动，不绑死现实规培年限或考试；D-020 当前目录仅将 `final-week` 排入轨道，早期受监督阶段作为前史；后续能力门槛、晋级事件与多结局由内容层声明并另行评审，不把“规培结束”写死为单一固定结局。
+- **班次是完整单位**：`durationMinutes` 为正整数逻辑分钟；`activities` 是非空合法活动列表，`night` 只是 kind，`rest` 卡也可以只是带休息/自学活动的短班次。无 `practice` 的通用目录仍可不含夜班，证明职业引擎机制本身没有把夜班写死。
+- **静态校验**：`validateCareerCatalog(input, path='career')` 纯函数返回 `CareerCatalogIssue[]`；未知/重复 id、非法 kind、无效时长、重复或非法活动、跨科模板错配、未知轮转、非安全整数重复次数、空轮转模板列表、当前轨道误排非当前阶段、缺授权标注、把受监督阶段当作当前、缺前史受监督阶段、白夜未同时出现/班次数不等、主轴非急诊/不存在/非严格最多等错误均有稳定错误码。`buildCareerTimeline` 保留运行时拒绝坏目录的防御，不信任类型断言。
 
 ### 19.3 确定性时间线与运行态
 
@@ -717,24 +737,26 @@ interface CareerState {
 - `completeCareerShift(state, catalog)` 仅在 `logicalMinute >= scheduledEndMinute` 时显式完成，推进 `nextShiftIndex` 并累计 kind、department、stage 与该轮转重复完成次数；未到点报 `CAREER_SHIFT_NOT_DUE`。不读取系统时钟，不安排真实 `setTimeout`。
 - `assertCareerState(state, catalog)` 严格核对 schema、目录 id、索引/活动班次、时钟、所有计数与已完成轮转重复次数的推导一致性；非法存档直接抛 `CareerModelError`，不静默修复。
 - `getCareerOverview(state, catalog)` 返回给 HUD/读模型的只读投影：当前/下一班、当前阶段与科室、总班次、已完成数、`trackComplete`、`remainingMinute`；不写回状态。当前“职业状态”以班次/科室/阶段累计计数为主；知识、临床能力、沟通、抗压、荣誉/信誉、疲劳等数值成长与晋级门槛属于后续桥接/角色属性工作包，不冒充已实现。
+- `getCareerAuthorizationProfile(mode)` 返回授权口径（`mode, label, supervised, firstLineAuthorized, description`）：`supervised-training` 仅表示初期受监督前史，`first-line-authorized` 才表示当前末期可承担授权内一线工作；未知 mode 抛 `CAREER_INVALID_CATALOG`。
+- `getCareerPracticeOverview(catalog)` 是当前定位的只读投影（`phaseLabel, nextRoleLabel, currentStage, authorization, shiftPolicy`），与班次进度无关，轨道走完后仍可读取；对未声明 `practice` 的旧通用夹具返回 `null`，对坏引用、非急诊主轴、或把受监督阶段当作当前阶段抛 `CAREER_INVALID_CATALOG`。它不写回状态，也不替代具体临床/工作站权限判断。
 - **错误码**：`CAREER_INVALID_CATALOG`、`CAREER_INVALID_STATE`、`CAREER_CLOCK_REWIND`、`CAREER_SHIFT_ACTIVE`、`CAREER_NO_ACTIVE_SHIFT`、`CAREER_SHIFT_NOT_DUE`、`CAREER_TRACK_FINISHED`。
 
 ### 19.4 演示目录与标题页投影
 
-- `src/content/demoCareerCatalog.ts` 导出 `demoCareerCatalog`：3 个阶段、6 个科室（综合内科、急诊、心内科、儿科、检验/影像平台、普外科）、14 种班次模板、7 个轮转块、确定性展开 **16 个班次**，其中只有 2 个夜班；包含门诊、查房、急诊首诊/值班/交接、教学、检验平台、手术日与轮休。全部名称/时长/活动为原创占位夹具，不是真实医院制度。
-- `src/ui/App.tsx` 标题页采用《规培医生 / RESIDENT DOCTOR SIMULATOR》品牌，调用 `buildCareerTimeline(demoCareerCatalog)` 做只读静态时间线预览，并明确提示“尚未接入可玩叙事”。试玩入口仍是 `casePoolDemoPack` 的早期夜班占位切片，HUD 只把外层称呼改为更中性的“医生体征/班次进行中”，没有伪造多科室已接入。
+- `src/content/demoCareerCatalog.ts` 导出 `demoCareerCatalog`（D-020 合成夹具，`id: demo-resident-final-week`）：2 个阶段——`early-residency-supervised` 初期规培受监督（前史/对照）与 `final-week` 规培最后一周（当前，`first-line-authorized`）；6 个科室（急诊、心血管内科、神经内科、儿科、检验影像平台、普通外科）；12 种班次模板、6 个轮转、7 个轨道块，确定性展开 **16 个班次**，全部属于 `final-week`。显式 `kind: day` 5 班、`kind: night` 5 班，白夜同数且都实际被推进；急诊科 6 班（2 个白班+2 个夜班+2 个交接）严格多于其他各科的 2 班；另有儿科门诊/教学、普外门诊、检验影像日/夜窗口等合成占位。全部名称/时长/活动为原创夹具，不代表真实医院制度、规培方案或医学结论。
+- `src/ui/App.tsx` 标题页采用《规培医生 / RESIDENT DOCTOR SIMULATOR》品牌，调用 `buildCareerTimeline(demoCareerCatalog)` 与 `getCareerPracticeOverview(demoCareerCatalog)` 做只读静态预览：标题/主视觉说明“规培最后一周、马上转为正式医师、白班夜班同样重要、急诊主轴多科室、授权内一线工作”；三张说明卡与时间线班次标签均来自目录/读模型而非手写数值，白班和夜班在预览中使用同等强调。页面明确标注仍处于工程占位阶段：**可玩入口仍是 `casePoolDemoPack` 的早期合成夜班切片**，不代表完整最后一周主线或正式内容；没有伪造多科室/职业轨道已接入主流程。
 - `src/content/demoCareerCatalog.ts` 归 ARCH 维护；`src/domain/career.ts`、`tests/career.test.ts` 的内核实现可由后续 CLIN/CAREER Worker 在所有权约定下接手，公共契约变更经 ARCH。
 
 ### 19.5 与现有核心的衔接契约（目标态，当前未接线）
 
 1. **排班 → 班次上下文 → 随机池**：桥接层读取 `getCareerOverview`，把 `stageId, departmentId, kind, shiftTemplateId, rotationId, activities` 作为只读 `ShiftContext` 传给事件/病例选择器。随机病例池可按班次类型/科室/阶段过滤或加权；夜班、日班、门诊、教学、休息各有不同事件包。`persistence.rng` 仍是唯一随机源，抽取结果与班次索引入档；纯休息班不强制抽危重病例，但可以有成长/关系/长线事件。转换后 `rest` 仍可推进时钟与成长结算。
-2. **完成班次 → 多轴结算 → 职业发展**：在 `completeCareerShift` 之前（或同一事务）由内容包结算选择/事件效果，写入 `persistent.variables`（如知识、临床、沟通、抗压、荣誉、疲劳）、关系、事实与长期线索；`CareerState` 继续记录客观累计。目标扩展 `CareerStageDefinition` 增加可选准入条件/晋级事件引用，并复用现有 `Condition` 评估器；条件未满足时停留在当前阶段或进入开放停顿，不自动固定结局。当前只实现轨道位置阶段，未实现数值门槛、晋级演出或多结局分支。
-3. **与临床/培训/工作站的衔接**：当班科室和阶段决定可接诊范围、可执行动作与带教/审核要求（复用 `src/domain/training.ts` 的权限交集）；跨科室患者通过急诊首诊、会诊、转诊和检查回传进入当前班次；`src/clinical` 的异步事件和 `src/workstation` 的事务待办按同一班次逻辑时钟推进。不得在 UI 内另算时钟或重复规则。临床/工作站的参考内核当前也尚未接入排班时钟。
+2. **完成班次 → 多轴结算 → 职业发展**：在 `completeCareerShift` 之前（或同一事务）由内容包结算选择/事件效果，写入 `persistent.variables`（如知识、临床、沟通、抗压、荣誉、疲劳）、关系、事实与长期线索；`CareerState` 继续记录客观累计。当前设定是规培最后一周、即将转正，因此后续阶段设计从这一时点向前推进（转正后的白夜班、多科室轮转与长线责任），不重回“从第一年/全程受监督起步”的旧口径。目标扩展可选后续阶段、转正/准入条件与事件引用，并复用现有 `Condition` 评估器；条件未满足时可为开放停顿或继续分支，不自动固定唯一结局。当前只实现轨道位置阶段与静态 `practice` 定位，未实现数值门槛、转正演出、能力成长或多结局分支。
+3. **与临床/培训/工作站的衔接**：当班科室、班次类型与阶段授权决定可接诊范围、可执行动作与审核要求（复用 `src/domain/training.ts` 的权限交集与 D-020 `authorizationMode` 职业口径；旧培训基座中偏“受监督新人”的样例只作初期前史或一般权限机制，不作为当前主角的普遍状态）。跨科室患者通过急诊首诊、会诊、转诊和检查回传进入当前班次；`src/clinical` 的异步事件和 `src/workstation` 的事务待办按同一班次逻辑时钟推进。不得在 UI 内另算时钟或重复规则。临床/工作站的参考内核当前也尚未接入排班时钟。
 4. **长线与存档**：目标快照为 `GameState` 增加可选 `career?: CareerState` 与 `ContentPack` 增加可选 `career?: CareerScheduleCatalog`（或装配侧车），保存 `catalogId + schemaVersion + pack id/version`；读档必须交叉验证目录与状态。旧包/无 `career` 存档保持原行为。跨班次保留的状态、长期线索、未完事件以及关系/成长均不得在 `finishNight` 或单班结束时清空；没有明确最终结局时，职业轨道结束或阶段过渡可进入 `open` 停顿或继续循环/无终点模式，不能写死为单一固定结局。当前 `createRun`/`finishNight`/存档均不读写 `CareerState`，`CareerState` 只通过独立纯函数校验与 JSON 往返测试。
 5. **确定性与回放**：时间线只由目录展开，时钟由调用方显式推进；无 `Date.now()`/`Math.random()`/DOM 依赖。后续录制班次索引、显式命令序列（含时钟增量与 RNG 状态）即可重放；当前没有持久化桥接或回放器，不宣称完成。
 
 ### 19.6 可测验收与当前测试
 
-- 目录：合成排班合法；夜班不是必需项（无夜班目录也合法）；坏引用/重复/错配/空列表被定位；内置演示目录为 3 阶段/6 科室/16 班次/14 模板且仅 2 个夜班。
-- 运行态：开始/未到点拒绝完成/到点显式完成/重复开始拒绝/末尾拒绝/累计计数与轮转重复推导/时钟不可回拨/坏存档严格拒绝/JSON 往返。`tests/career.test.ts` 覆盖以上场景（当前共 10 项，含本波新增 2 项演示目录/跨科推进测试）。
-- 真实感/长线扩展验收归后续工作包：跨班次随机池、能力门槛晋级、职业多结局、跨夜存档接线、真实浏览器预览与可访问性见 [task-board.md](./task-board.md) §9。
+- 目录：通用无 `practice` 夹具合法（含无夜班目录）；坏引用/重复/错配/空列表被定位；D-020 演示目录为 2 阶段/6 科室/12 模板/16 班次，显式白班 5、夜班 5，急诊 6 班次最多，当前轨道全部属于 `final-week`，初期受监督阶段仅保留为前史。声明 `practice` 后校验并拒绝：当前阶段不是一线授权、缺前史受监督阶段、缺授权标注或非法 mode、把前史阶段排入当前轨道、少于两个科室、白夜一类缺席或数量不等、主轴不存在/非急诊/非严格最多、政策不完整。
+- 运行态：开始/未到点拒绝完成/到点显式完成/重复开始拒绝/末尾拒绝/累计计数与轮转重复推导/时钟不可回拨/坏存档严格拒绝/JSON 往返；D-020 演示轨道可完整走过 16 班，累计白班 5、夜班 5、急诊 6，完工后当前阶段仍是 `final-week` 且授权仍为 `first-line-authorized`。`tests/career.test.ts` 共 13 项（原 10 项机制/夹具测试 + 3 项 D-020 授权、定位、白夜/主轴验收）；全仓 9 个测试文件、105 项通过，仍以实际 `npm run check` 输出为准。
+- 真实感/长线扩展验收归后续工作包：跨班次随机池、转正后的阶段推进、能力门槛、职业多结局、跨夜存档接线、真实浏览器预览与可访问性见 [task-board.md](./task-board.md) §10（D-020 增补）；历史 v0.6 计划见 §9。

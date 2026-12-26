@@ -1,8 +1,8 @@
 {
   "name": "resident-doctor-sim",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "《规培医生》：原创非商业 PC 浏览器职业模拟——多科室、多班次、多阶段的长线文字决策游戏工程底座。",
+  "description": "《规培医生》：原创非商业 PC 浏览器文字决策游戏——主角在规培最后一周、即将转正；白班与夜班同等重要，多科室轮换且急诊为主轴。",
   "type": "module",
   "license": "MIT",
   "engines": {

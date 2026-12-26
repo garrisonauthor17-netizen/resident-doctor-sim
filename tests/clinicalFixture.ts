@@ -80,7 +80,7 @@ export function clinicalCatalogFixture(): ClinicalCatalog {
         title: '占位临床机制样本',
         summary: '仅验证时间、证据与规则机制。',
         reviewStatus: 'placeholder',
-        source: { kind: 'original', attribution: '夜班未结束·工程夹具', license: 'CC BY-NC-SA 4.0' },
+        source: { kind: 'original', attribution: '规培医生·工程夹具', license: 'CC BY-NC-SA 4.0' },
         chiefComplaint: '占位主诉文本（非医学内容）',
         ownerDepartmentId: 'dept-ward-a',
         suspectedDepartmentIds: ['dept-ward-a', 'dept-specialist'],
@@ -245,7 +245,7 @@ export function packWithClinicalFixture(): ContentPack {
         weight: 1,
         cooldownNights: 0,
         reviewStatus: 'placeholder',
-        source: { kind: 'original', attribution: '夜班未结束·工程夹具', license: 'CC BY-NC-SA 4.0' },
+        source: { kind: 'original', attribution: '规培医生·工程夹具', license: 'CC BY-NC-SA 4.0' },
         clinicalCaseId: 'clinical-placeholder',
         variants: [
           {

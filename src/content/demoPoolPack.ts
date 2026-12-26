@@ -8,7 +8,7 @@ export const CASE_POOL_PACK_ID = 'dev-case-pool-pack' as const;
 
 const originalPlaceholderSource = {
   kind: 'original',
-  attribution: '《夜班未结束》项目工程组（开发占位）',
+  attribution: '《规培医生》项目工程组（开发占位）',
   license: 'CC BY-NC-SA 4.0',
   notes: '本项目原创占位文本，未复制任何既有作品；不是真实病例。',
 } as const;
@@ -30,7 +30,7 @@ export const casePoolDemoPack = {
   schemaVersion: 1,
   id: CASE_POOL_PACK_ID,
   version: '0.1.0',
-  title: '夜班未结束｜病例池调度开发占位包（非正式剧情）',
+  title: '规培医生｜病例池调度开发占位包（非正式剧情）',
   description:
     '工程联调占位包：第 1 夜为“固定接诊简报 → 单个病例池（2–3 例）→ 固定交班”；第 2 夜为“固定简报 → 两个各 2 例的病例池（共 4 例）→ 固定收尾”，含循环与开放停顿占位结局。所有文本、数值、诊断措辞与规则均为占位。',
   entryNightId: 'pool-night-01',
@@ -444,7 +444,7 @@ export const casePoolDemoPack = {
         {
           id: 'p1-brief',
           title: '[占位节点] 接班简报',
-          body: '占位文本：新入职住院医师的第一个夜班。这里只检查固定简报拍点，然后进入当晚病例池。',
+          body: '占位文本：规培最后一周的合成夜班切片。这里只检查固定简报拍点，然后进入当晚病例池；它不代表完整多科室流程或正式剧情。',
           choices: [
             {
               id: 'p1-begin',

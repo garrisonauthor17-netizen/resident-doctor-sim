@@ -1,8 +1,12 @@
 import {
+  CAREER_AUTHORIZATION_MODES,
+  CAREER_DAY_NIGHT_PARITIES,
   CAREER_SCHEMA_VERSION,
   DEPARTMENT_KINDS,
   SHIFT_ACTIVITIES,
   SHIFT_KINDS,
+  type CareerAuthorizationMode,
+  type CareerDayNightParity,
   type DepartmentKind,
   type ShiftActivity,
   type ShiftKind,
@@ -28,7 +32,8 @@ function isPositiveInteger(value: unknown, maximum = Number.MAX_SAFE_INTEGER): v
 }
 
 /**
- * 校验规培医生排班目录（v1）。与旧 ContentPack 解耦，可独立用于内容草稿/编辑器；
+ * 校验规培医生排班目录（schemaVersion 1，含 v0.7 可选 practice 增量）。
+ * 与旧 ContentPack 解耦，可独立用于内容草稿/编辑器；
  * 接入 ContentPack.career 前由 ARCH 另走 schema 变更与回归。
  */
 export function validateCareerCatalog(
@@ -77,6 +82,12 @@ export function validateCareerCatalog(
       }
       if (stage.summary !== undefined && typeof stage.summary !== 'string') {
         add('INVALID_CAREER_STAGE', `${at}.summary`, '阶段 summary 必须是字符串。');
+      }
+      if (
+        stage.authorizationMode !== undefined &&
+        !CAREER_AUTHORIZATION_MODES.includes(stage.authorizationMode as CareerAuthorizationMode)
+      ) {
+        add('INVALID_CAREER_AUTHORIZATION_MODE', `${at}.authorizationMode`, '授权模式必须是初期受监督或末期一线授权。');
       }
     });
   }
@@ -213,6 +224,151 @@ export function validateCareerCatalog(
     });
     if (totalShifts > 20_000) {
       add('CAREER_TRACK_TOO_LONG', `${path}.track`, '展开后的班次总数不得超过 20000。');
+    }
+  }
+
+  // v0.7（D-020）：声明职业定位的目录必须完整表达“末期当前 / 初期受监督前史 / 白夜同等 / 急诊主轴”。
+  // 未声明 practice 的旧通用排班夹具继续按原规则校验，不被强制写成某一种角色设定。
+  if (input.practice !== undefined) {
+    const practice = isRecord(input.practice) ? input.practice : null;
+    if (!practice) {
+      add('INVALID_CAREER_PRACTICE', `${path}.practice`, 'practice 必须是对象。');
+    } else {
+      const stages = Array.isArray(input.stages) ? input.stages.filter(isRecord) : [];
+      const currentStageId = isNonEmptyString(practice.currentStageId) ? practice.currentStageId : null;
+      const currentStage = currentStageId
+        ? stages.find((stage) => stage.id === currentStageId) ?? null
+        : null;
+      if (!currentStageId) {
+        add('INVALID_CAREER_PRACTICE', `${path}.practice.currentStageId`, '必须声明当前阶段 id。');
+      } else if (!currentStage) {
+        add('UNKNOWN_PRACTICE_STAGE', `${path}.practice.currentStageId`, '当前阶段必须引用已声明阶段。');
+      }
+      if (!isNonEmptyString(practice.phaseLabel)) {
+        add('INVALID_CAREER_PRACTICE', `${path}.practice.phaseLabel`, 'phaseLabel 必须是非空字符串。');
+      }
+      if (!isNonEmptyString(practice.nextRoleLabel)) {
+        add('INVALID_CAREER_PRACTICE', `${path}.practice.nextRoleLabel`, 'nextRoleLabel 必须是非空字符串。');
+      }
+      stages.forEach((stage, index) => {
+        if (stage.authorizationMode === undefined) {
+          add(
+            'MISSING_CAREER_AUTHORIZATION_MODE',
+            `${path}.stages[${index}].authorizationMode`,
+            '声明 practice 后，每个阶段都必须标注授权模式。',
+          );
+        }
+      });
+      if (currentStage) {
+        if (currentStage.authorizationMode !== 'first-line-authorized') {
+          add(
+            'CAREER_CURRENT_STAGE_NOT_FIRST_LINE',
+            `${path}.practice.currentStageId`,
+            '当前职业阶段必须是规培末期、可承担授权内一线工作的阶段。',
+          );
+        }
+      }
+      if (!stages.some((stage) => stage.authorizationMode === 'supervised-training')) {
+        add(
+          'MISSING_SUPERVISED_STAGE',
+          `${path}.stages`,
+          '须保留至少一个初期规培受监督阶段作为前史/对照。',
+        );
+      }
+
+      const rotations = Array.isArray(input.rotations) ? input.rotations.filter(isRecord) : [];
+      const templates = Array.isArray(input.shiftTemplates) ? input.shiftTemplates.filter(isRecord) : [];
+      const rotationById = new Map<string, Record<string, unknown>>();
+      rotations.forEach((rotation) => {
+        if (isNonEmptyString(rotation.id)) rotationById.set(rotation.id, rotation);
+      });
+      const templateById = new Map<string, Record<string, unknown>>();
+      templates.forEach((template) => {
+        if (isNonEmptyString(template.id)) templateById.set(template.id, template);
+      });
+      const departmentById = new Map<string, Record<string, unknown>>();
+      if (Array.isArray(input.departments)) {
+        input.departments.filter(isRecord).forEach((department) => {
+          if (isNonEmptyString(department.id)) departmentById.set(department.id, department);
+        });
+      }
+
+      const scheduledByDepartment = new Map<string, number>();
+      let dayShifts = 0;
+      let nightShifts = 0;
+      if (Array.isArray(input.track)) {
+        input.track.filter(isRecord).forEach((block, blockIndex) => {
+          const rotation = isNonEmptyString(block.rotationId)
+            ? rotationById.get(block.rotationId)
+            : undefined;
+          const repetitions = block.repetitions;
+          if (!rotation || !isPositiveInteger(repetitions)) return;
+          if (currentStageId && isNonEmptyString(rotation.stageId) && rotation.stageId !== currentStageId) {
+            add(
+              'CAREER_TRACK_STAGE_NOT_CURRENT',
+              `${path}.track[${blockIndex}].rotationId`,
+              '当前轨道只能安排当前阶段（规培末期）；初期受监督阶段仅作前史/对照。',
+            );
+          }
+          if (isNonEmptyString(rotation.departmentId)) {
+            const templateCount = Array.isArray(rotation.shiftTemplateIds)
+              ? rotation.shiftTemplateIds.length
+              : 0;
+            scheduledByDepartment.set(
+              rotation.departmentId,
+              (scheduledByDepartment.get(rotation.departmentId) ?? 0) + repetitions * templateCount,
+            );
+          }
+          if (Array.isArray(rotation.shiftTemplateIds)) {
+            rotation.shiftTemplateIds.forEach((templateId) => {
+              if (!isNonEmptyString(templateId)) return;
+              const kind = templateById.get(templateId)?.kind;
+              if (kind === 'day') dayShifts += repetitions;
+              if (kind === 'night') nightShifts += repetitions;
+            });
+          }
+        });
+      }
+      if (new Set(scheduledByDepartment.keys()).size < 2) {
+        add('CAREER_NOT_MULTIDEPARTMENT', `${path}.track`, '当前职业定位要求至少在两个科室之间轮换。');
+      }
+
+      const policy = isRecord(practice.shiftPolicy) ? practice.shiftPolicy : null;
+      if (!policy) {
+        add('INVALID_CAREER_SHIFT_POLICY', `${path}.practice.shiftPolicy`, 'shiftPolicy 必须是对象。');
+      } else {
+        if (!CAREER_DAY_NIGHT_PARITIES.includes(policy.dayNightParity as CareerDayNightParity)) {
+          add('INVALID_CAREER_DAY_NIGHT_PARITY', `${path}.practice.shiftPolicy.dayNightParity`, '白班与夜班必须声明为同等地位。');
+        } else if (dayShifts === 0 || nightShifts === 0 || dayShifts !== nightShifts) {
+          add(
+            'CAREER_DAY_NIGHT_NOT_EQUAL',
+            `${path}.practice.shiftPolicy.dayNightParity`,
+            `声明白夜同等后，轨道中显式 kind 为 day/night 的班次数须同时存在且相等（当前 ${dayShifts}/${nightShifts}）。`,
+          );
+        }
+        const anchorId = isNonEmptyString(policy.anchorDepartmentId) ? policy.anchorDepartmentId : null;
+        const anchor = anchorId ? departmentById.get(anchorId) : undefined;
+        if (!anchorId || !anchor) {
+          add('UNKNOWN_CAREER_ANCHOR_DEPARTMENT', `${path}.practice.shiftPolicy.anchorDepartmentId`, '主轴科室必须是已声明科室。');
+        } else if (anchor.kind !== 'emergency') {
+          add('CAREER_ANCHOR_NOT_EMERGENCY', `${path}.practice.shiftPolicy.anchorDepartmentId`, '主轴科室的 kind 必须是 emergency。');
+        } else if (scheduledByDepartment.size > 0) {
+          const anchorShifts = scheduledByDepartment.get(anchorId) ?? 0;
+          const otherMax = Math.max(
+            0,
+            ...[...scheduledByDepartment.entries()]
+              .filter(([departmentId]) => departmentId !== anchorId)
+              .map(([, count]) => count),
+          );
+          if (anchorShifts === 0 || anchorShifts <= otherMax) {
+            add(
+              'CAREER_ANCHOR_NOT_PRIMARY',
+              `${path}.practice.shiftPolicy.anchorDepartmentId`,
+              '主轴科室必须实际出现在轨道中，且安排班次数严格多于其他任一科室。',
+            );
+          }
+        }
+      }
     }
   }
 

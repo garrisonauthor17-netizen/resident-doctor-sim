@@ -198,7 +198,7 @@ export interface ClinicalEscalationRuleDefinition {
 }
 
 export interface ClinicalPermissionPolicyDefinition {
-  /** 主角（新入职住院医师）对应的角色 id。 */
+  /** 主角（规培最后一周、即将转为正式医师）对应的角色 id。 */
   playerRoleId: string;
   mandatoryEscalations: ClinicalEscalationRuleDefinition[];
 }

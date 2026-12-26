@@ -10,7 +10,7 @@ export const placeholderPack = {
   schemaVersion: 1,
   id: PLACEHOLDER_PACK_ID,
   version: '0.1.0',
-  title: '夜班未结束｜开发占位包（非正式剧情）',
+  title: '规培医生｜早期夜班切片开发占位包（非正式剧情）',
   description:
     '仅用于工程联调：两段占位夜班、一条占位线索、三个占位结局。所有文本、数值与规则均为占位，须由内容与医学审校工作包替换。',
   entryNightId: 'night-01',
