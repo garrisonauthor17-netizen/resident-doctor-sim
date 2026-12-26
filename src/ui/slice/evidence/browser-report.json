@@ -1,0 +1,933 @@
+{
+  "title": "《规培医生》首波垂直切片 UI · 真实浏览器验证报告",
+  "startedAt": "2026-12-26T09:17:20.889Z",
+  "finishedAt": "2026-12-26T09:17:34.894Z",
+  "status": "passed",
+  "browser": "Edg/159.0.4402.78",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "viewport": {
+    "width": 1440,
+    "height": 960,
+    "deviceScaleFactor": 1
+  },
+  "checks": [
+    {
+      "name": "真实浏览器：Microsoft Edge headless（非 SSR / 非 jsdom）",
+      "pass": true,
+      "detail": "Edg/159.0.4402.78 / Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+    },
+    {
+      "name": "初始页面加载完成且无脚本异常",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "HUD：规培最后一周 + 急诊科 + 夜班 + 急诊主轴",
+      "pass": true,
+      "detail": "身份轨迹 SLICE · 01 规培最后一周 → 即将转正 · 正式医师 一线住院医师 · 工号占位 R-07 VERTICAL SLICE 01 · FIXTURE ONLY 当前班次 夜班 急诊科 急诊一线夜班（占位） 急诊主轴 班次 06 / 16 20:00 — 08:00（占位） 白班与夜班同为正式班次，权重与叙事机会同等。 授权状态 授权内一线 "
+    },
+    {
+      "name": "HUD：双授权状态与当前高亮（授权内一线）",
+      "pass": true,
+      "detail": "in-scope"
+    },
+    {
+      "name": "HUD：逻辑时钟 T+02:40、进度条与待办摘要 3 / 4",
+      "pass": true,
+      "detail": "待办摘要 3 项未完成 未完成 3 / 4 等待回传 1 已完成 1"
+    },
+    {
+      "name": "初始遭遇：5 个选项、仅复评项被禁用、无预选、反馈区为占位",
+      "pass": true,
+      "detail": {
+        "enabledOptionIds": [
+          "first-line",
+          "escalation",
+          "consult",
+          "todo"
+        ],
+        "disabledOptionCount": 1
+      }
+    },
+    {
+      "name": "初始遭遇：患者概要、主诉、关键信息、信息更新与复测提示可见",
+      "pass": true,
+      "detail": "夹具字段齐全"
+    },
+    {
+      "name": "桌面初始遭遇：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "键盘：第一次 Tab 聚焦第一个可用选项（跳过被禁用项不可达）",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-option",
+        "action": null,
+        "optionId": "first-line",
+        "field": null,
+        "text": "01 授权内一线 在授权范围内完成一线占位处置 演示“授权内一线”：按夹具预设记录一次一线操作，"
+      }
+    },
+    {
+      "name": "键盘：选项 focus-visible 焦点环可见（实线轮廓）",
+      "pass": true,
+      "detail": {
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(255, 217, 143)",
+        "outlineOffset": "3px",
+        "boxShadow": "none"
+      }
+    },
+    {
+      "name": "键盘：第二次 Tab 到请示审签选项",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-option",
+        "action": null,
+        "optionId": "escalation",
+        "field": null,
+        "text": "02 请示审签 超出当前判断范围：请示上级并联签 演示“需请示审签”：暂停超范围步骤，等待上级回"
+      }
+    },
+    {
+      "name": "键盘：第三次 Tab 到会诊选项（被禁用项不在 Tab 序列）",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-option",
+        "action": null,
+        "optionId": "consult",
+        "field": null,
+        "text": "03 会诊 请会诊：提交占位会诊请求 演示会诊与回传状态：保留已有一线授权，同时加入一条等待回传"
+      }
+    },
+    {
+      "name": "键盘：方向键 ↑ 回到请示审签",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-option",
+        "action": null,
+        "optionId": "escalation",
+        "field": null,
+        "text": "02 请示审签 超出当前判断范围：请示上级并联签 演示“需请示审签”：暂停超范围步骤，等待上级回"
+      }
+    },
+    {
+      "name": "键盘：方向键 ↓ 到会诊",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-option",
+        "action": null,
+        "optionId": "consult",
+        "field": null,
+        "text": "03 会诊 请会诊：提交占位会诊请求 演示会诊与回传状态：保留已有一线授权，同时加入一条等待回传"
+      }
+    },
+    {
+      "name": "键盘：方向键 ↑ 再次回到请示审签",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-option",
+        "action": null,
+        "optionId": "escalation",
+        "field": null,
+        "text": "02 请示审签 超出当前判断范围：请示上级并联签 演示“需请示审签”：暂停超范围步骤，等待上级回"
+      }
+    },
+    {
+      "name": "选择后：键盘 Enter 记录选择并锁定其余选项",
+      "pass": true,
+      "detail": {
+        "selected": [
+          "escalation"
+        ],
+        "disabled": 5
+      }
+    },
+    {
+      "name": "选择后：反馈区域（role=status / aria-live=polite）展示占位反馈",
+      "pass": true,
+      "detail": "已记录的选择 · FEEDBACK 需请示审签 · 等待回传 ▸ 超出当前判断范围：请示上级并联签 已发起：请示与审签（占位） 占位反馈：该步骤被标记为“需请示审签”，HUD 授权状态切换为待审签回传；回传前不视为已执行。 占位反馈 请示审签 等待回传 ◷ 待办已加入“等待上级审签回传（占位）”。"
+    },
+    {
+      "name": "选择后：HUD 授权切换到“需请示审签”并加入待审签回传待办",
+      "pass": true,
+      "detail": "当前：需请示审签"
+    },
+    {
+      "name": "选择后：出现“结束本例，查看科普复盘”入口",
+      "pass": true,
+      "detail": "NEXT · 病例结束后的默认去向 本轮选择已记录。结束本例后将默认展示病例科普复盘：可阅读、可逐项折叠，也可以一键跳过。 结束本例，查看科普复盘 →"
+    },
+    {
+      "name": "桌面选择后的遭遇：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "选择后 Tab：焦点直接到“结束本例”按钮（禁用选项被跳过）",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--primary slice-btn--lg",
+        "action": "finish-case",
+        "optionId": null,
+        "field": null,
+        "text": "结束本例，查看科普复盘 →"
+      }
+    },
+    {
+      "name": "键盘：结束按钮 focus-visible 焦点环可见",
+      "pass": true,
+      "detail": {
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(255, 217, 143)",
+        "outlineOffset": "3px",
+        "boxShadow": "rgba(244, 195, 106, 0.14) 0px 10px 26px 0px"
+      }
+    },
+    {
+      "name": "进入复盘：焦点自动交给复盘区域（article，非模态）",
+      "pass": true,
+      "detail": {
+        "tag": "ARTICLE",
+        "className": "slice-debrief",
+        "action": null,
+        "optionId": null,
+        "field": null,
+        "text": "CASE DEBRIEF · 病例结束后默认展示 · 可跳过 占位科普复盘 · 合成病例（未审校"
+      }
+    },
+    {
+      "name": "复盘默认展示八个字段并全部展开",
+      "pass": true,
+      "detail": {
+        "fields": 8,
+        "expanded": 8
+      }
+    },
+    {
+      "name": "复盘审校标识：开发占位（未标审校通过）",
+      "pass": true,
+      "detail": "开发占位"
+    },
+    {
+      "name": "首次提示显示且不是阻断层：顶部跳过与底部继续同时存在",
+      "pass": true,
+      "detail": {
+        "introVisible": "true",
+        "topSkip": "跳过科普，继续 →",
+        "footerSkip": "继续（不强制阅读） →"
+      }
+    },
+    {
+      "name": "复盘内容：八个字段标题与夹具占位正文均已渲染",
+      "pass": true,
+      "detail": "8 字段 + 来源占位"
+    },
+    {
+      "name": "复盘上下文与 HUD：夜班复盘标题保留、授权状态保持需请示审签",
+      "pass": true,
+      "detail": "夜班复盘 · 占位病例 01 · 对应病例：夜间合成遭遇 01 · 占位病例"
+    },
+    {
+      "name": "桌面首次复盘：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "复盘键盘：Tab 首先到显眼的顶部“跳过科普，继续”按钮",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--primary slice-btn--skip",
+        "action": "skip",
+        "optionId": null,
+        "field": null,
+        "text": "跳过科普，继续 →"
+      }
+    },
+    {
+      "name": "复盘键盘：跳过按钮 focus-visible 焦点环可见",
+      "pass": true,
+      "detail": {
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "rgb(255, 217, 143)",
+        "outlineOffset": "3px",
+        "boxShadow": "rgba(244, 195, 106, 0.14) 0px 10px 26px 0px"
+      }
+    },
+    {
+      "name": "复盘键盘：第二个 Tab 到“收起复盘”",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--ghost",
+        "action": "collapse",
+        "optionId": null,
+        "field": null,
+        "text": "收起复盘"
+      }
+    },
+    {
+      "name": "复盘键盘：第三个 Tab 到首次提示的“知道了”",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--ghost slice-btn--sm",
+        "action": "dismiss-intro",
+        "optionId": null,
+        "field": null,
+        "text": "知道了"
+      }
+    },
+    {
+      "name": "首次提示“知道了”：提示条消失，焦点移至第一个字段开关而非掉回 body",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-edu-section__toggle",
+        "action": null,
+        "optionId": null,
+        "field": "diagnosis_plain",
+        "text": "01 通俗解读 PLAIN LANGUAGE − ，已展开，按下可收起"
+      }
+    },
+    {
+      "name": "字段键盘：Enter 折叠“通俗解读”，aria-expanded=false 且正文不可见",
+      "pass": true,
+      "detail": {
+        "expanded": "false",
+        "ariaExpanded": "false",
+        "bodyHidden": true,
+        "bodyDisplay": "none"
+      }
+    },
+    {
+      "name": "字段键盘：空格再次展开“通俗解读”，aria-expanded=true 且正文恢复可见",
+      "pass": true,
+      "detail": {
+        "expanded": "true",
+        "ariaExpanded": "true",
+        "bodyHidden": false,
+        "bodyDisplay": "block"
+      }
+    },
+    {
+      "name": "复盘键盘：依次 Tab 经过其余 7 个字段开关，到达最后一个字段",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-edu-section__toggle",
+        "action": null,
+        "optionId": null,
+        "field": "scope_disclaimer",
+        "text": "08 适用范围与边界 SCOPE & LIMITS − ，已展开，按下可收起"
+      }
+    },
+    {
+      "name": "复盘键盘：再 Tab 到底部“继续（不强制阅读）”按钮",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--primary",
+        "action": "skip-footer",
+        "optionId": null,
+        "field": null,
+        "text": "继续（不强制阅读） →"
+      }
+    },
+    {
+      "name": "底部继续：进入病例小结，复盘结果 skipped，焦点跟到小结标题",
+      "pass": true,
+      "detail": {
+        "outcome": "skipped",
+        "active": {
+          "tag": "H1",
+          "className": "slice-summary__title",
+          "action": null,
+          "optionId": null,
+          "field": null,
+          "text": "本例处置已结算（占位）"
+        }
+      }
+    },
+    {
+      "name": "小结：首次提示文案不再出现，HUD 出现“再次查看病例科普与复盘”入口",
+      "pass": true,
+      "detail": {
+        "reopen": true,
+        "reopenCount": 1
+      }
+    },
+    {
+      "name": "小结键盘：Tab 到“再次查看科普复盘”（inline）",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--primary",
+        "action": "reopen-inline",
+        "optionId": null,
+        "field": null,
+        "text": "再次查看科普复盘"
+      }
+    },
+    {
+      "name": "小结键盘：再 Tab 到“重新开始演示”",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--ghost",
+        "action": "restart-demo",
+        "optionId": null,
+        "field": null,
+        "text": "重新开始演示"
+      }
+    },
+    {
+      "name": "小结键盘：第三次 Tab 到 HUD 的再次查看入口（reopen slot）",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-reopen",
+        "action": "reopen",
+        "optionId": null,
+        "field": null,
+        "text": "↺ 再次查看病例科普与复盘 HUD reopen slot · 演示入口"
+      }
+    },
+    {
+      "name": "再次查看：复盘重新展示八字段，但首次提示不再出现",
+      "pass": true,
+      "detail": {
+        "introVisible": "false",
+        "introText": ""
+      }
+    },
+    {
+      "name": "Esc：从再次查看的复盘直接跳过，结果为 skipped，焦点回到小结标题",
+      "pass": true,
+      "detail": {
+        "tag": "H1",
+        "className": "slice-summary__title",
+        "action": null,
+        "optionId": null,
+        "field": null,
+        "text": "本例处置已结算（占位）"
+      }
+    },
+    {
+      "name": "Esc 后小结：Tab×3 再次到 HUD reopen 入口",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-reopen",
+        "action": "reopen",
+        "optionId": null,
+        "field": null,
+        "text": "↺ 再次查看病例科普与复盘 HUD reopen slot · 演示入口"
+      }
+    },
+    {
+      "name": "第二次再次查看：首次提示依旧隐藏",
+      "pass": true,
+      "detail": "false"
+    },
+    {
+      "name": "复盘键盘：Tab×2 到“收起复盘”",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--ghost",
+        "action": "collapse",
+        "optionId": null,
+        "field": null,
+        "text": "收起复盘"
+      }
+    },
+    {
+      "name": "收起复盘：进入小结，结果 collapsed，文案正确，首次提示不再出现",
+      "pass": true,
+      "detail": {
+        "outcome": "collapsed",
+        "active": {
+          "tag": "H1",
+          "className": "slice-summary__title",
+          "action": null,
+          "optionId": null,
+          "field": null,
+          "text": "本例处置已结算（占位）"
+        }
+      }
+    },
+    {
+      "name": "新会话直接进入日间复盘：首次提示显示、八字段默认展开",
+      "pass": true,
+      "detail": {
+        "shift": "day",
+        "intro": "true"
+      }
+    },
+    {
+      "name": "直接进入复盘：初始焦点在复盘区域",
+      "pass": true,
+      "detail": {
+        "tag": "ARTICLE",
+        "className": "slice-debrief",
+        "action": null,
+        "optionId": null,
+        "field": null,
+        "text": "CASE DEBRIEF · 病例结束后默认展示 · 可跳过 占位科普复盘 · 合成病例（未审校"
+      }
+    },
+    {
+      "name": "直接进入复盘：Tab 到顶部跳过按钮",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-btn slice-btn--primary slice-btn--skip",
+        "action": "skip",
+        "optionId": null,
+        "field": null,
+        "text": "跳过科普，继续 →"
+      }
+    },
+    {
+      "name": "首次提示可见时直接跳过：结果 skipped，无阻断",
+      "pass": true,
+      "detail": "skipped"
+    },
+    {
+      "name": "跳过并再次查看：Tab×3 到 HUD reopen",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-reopen",
+        "action": "reopen",
+        "optionId": null,
+        "field": null,
+        "text": "↺ 再次查看病例科普与复盘 HUD reopen slot · 演示入口"
+      }
+    },
+    {
+      "name": "跳过时自动记录“已提示”：再次查看不重复显示首次提示，审校标识仍为占位",
+      "pass": true,
+      "detail": {
+        "introVisible": "false",
+        "review": "placeholder"
+      }
+    },
+    {
+      "name": "白班轮转：同一外壳展示白班、心血管内科、轮转科室（占位）与 T+03:25",
+      "pass": true,
+      "detail": "身份轨迹 SLICE · 01 规培最后一周 → 即将转正 · 正式医师 一线住院医师 · 工号占位 R-07 VERTICAL SLICE 01 · FIXTURE ONLY 当前班次 白班 心血管内科 心内科一线白班（占位） 轮转科室（占位） 班次 03 / 16 08:00 — 16:00（占位） 白班与夜班同为正式班次，权重与叙事机会同等。 授权状态 授权内一线 当前 需请示审签 当前：授"
+    },
+    {
+      "name": "白班 HUD：不显示急诊主轴标签，授权内一线初始高亮",
+      "pass": true,
+      "detail": "in-scope"
+    },
+    {
+      "name": "桌面白班遭遇：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "窄屏遭遇：核心内容与全部选项仍渲染",
+      "pass": true,
+      "detail": {
+        "optionCount": 5
+      }
+    },
+    {
+      "name": "窄屏 390px 遭遇：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "docScrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "窄屏遭遇：HUD 单列堆叠在工作区之后且不超出屏幕",
+      "pass": true,
+      "detail": {
+        "stageWidth": 370,
+        "hudColumns": 1,
+        "hudTop": 2887,
+        "hudWidth": 370
+      }
+    },
+    {
+      "name": "窄屏复盘：八字段默认展开、首次提示与跳过按钮可见",
+      "pass": true,
+      "detail": {
+        "fields": 8
+      }
+    },
+    {
+      "name": "窄屏 390px 复盘：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "docScrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "窄屏复盘：顶部跳过按钮完整位于首屏 390px 内且尺寸充足",
+      "pass": true,
+      "detail": {
+        "top": 620,
+        "bottom": 668,
+        "left": 23,
+        "right": 367,
+        "height": 48,
+        "width": 344,
+        "display": "flex",
+        "visibility": "visible"
+      }
+    },
+    {
+      "name": "窄屏复盘：真实指针点击顶部跳过成功，进入 skipped 小结且保留 HUD 再次查看入口",
+      "pass": true,
+      "detail": "skipped"
+    },
+    {
+      "name": "窄屏 390px 小结：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "docScrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "offenders": []
+      }
+    },
+    {
+      "name": "字号放大 200%：根字号为 32px（默认 16px 的两倍）",
+      "pass": true,
+      "detail": {
+        "rootFont": "32px",
+        "bodyWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "字号放大 200%：遭遇选项完整、无横向溢出",
+      "pass": true,
+      "detail": {
+        "optionCount": 5
+      }
+    },
+    {
+      "name": "字号 200% 遭遇：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "字号放大 200% 复盘：八字段、提示、跳过按钮完整，无横向溢出",
+      "pass": true,
+      "detail": {
+        "left": 524,
+        "right": 833,
+        "top": 379,
+        "bottom": 452,
+        "width": 309,
+        "height": 73
+      }
+    },
+    {
+      "name": "字号 200% 复盘：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "浏览器 200% 缩放等效（720 CSS px / DPR 2）遭遇：全部选项渲染且 HUD 重排",
+      "pass": true,
+      "detail": {
+        "optionCount": 5
+      }
+    },
+    {
+      "name": "浏览器 200% 缩放等效遭遇：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 720,
+        "clientWidth": 720,
+        "docScrollWidth": 720,
+        "bodyScrollWidth": 720,
+        "offenders": []
+      }
+    },
+    {
+      "name": "prefers-reduced-motion=reduce：过渡/动画时长降至 ≤0.001s，非必要动效关闭",
+      "pass": true,
+      "detail": {
+        "media": true,
+        "samples": [
+          {
+            "selector": ".slice-shell",
+            "animationDuration": "0s",
+            "animationIterationCount": "1",
+            "transitionDuration": "0s",
+            "transitionDelay": "0s",
+            "scrollBehavior": "auto",
+            "transform": "none"
+          },
+          {
+            "selector": ".slice-option",
+            "animationDuration": "1e-05s",
+            "animationIterationCount": "1",
+            "transitionDuration": "1e-05s",
+            "transitionDelay": "0s",
+            "scrollBehavior": "auto",
+            "transform": "none"
+          },
+          {
+            "selector": ".slice-option__state",
+            "animationDuration": "1e-05s",
+            "animationIterationCount": "1",
+            "transitionDuration": "1e-05s",
+            "transitionDelay": "0s",
+            "scrollBehavior": "auto",
+            "transform": "none"
+          },
+          {
+            "selector": ".slice-hud__card",
+            "animationDuration": "1e-05s",
+            "animationIterationCount": "1",
+            "transitionDuration": "1e-05s",
+            "transitionDelay": "0s",
+            "scrollBehavior": "auto",
+            "transform": "none"
+          }
+        ]
+      }
+    },
+    {
+      "name": "减少动效模式下键盘操作仍然可用（Tab 到首个选项）",
+      "pass": true,
+      "detail": {
+        "tag": "BUTTON",
+        "className": "slice-option",
+        "action": null,
+        "optionId": "first-line",
+        "field": null,
+        "text": "01 授权内一线 在授权范围内完成一线占位处置 演示“授权内一线”：按夹具预设记录一次一线操作，"
+      }
+    },
+    {
+      "name": "预览控制台：可见、可访问命名、包含夹具/阶段/缩放/阅读开关",
+      "pass": true,
+      "detail": {
+        "exists": true,
+        "label": "原型预览控制台（仅开发使用）",
+        "buttons": 11,
+        "selects": 1
+      }
+    },
+    {
+      "name": "预览控制台：点击“白班 · 心内科”后夹具切换到白班轮转科室",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "name": "预览控制台：点击“科普复盘”后直接展示复盘与首次提示",
+      "pass": true,
+      "detail": {
+        "shift": "day",
+        "intro": "true"
+      }
+    },
+    {
+      "name": "全过程无未捕获异常 / console.error / 资源加载错误",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-encounter-night-desktop",
+      "file": "01-encounter-night-desktop.jpg",
+      "width": 1440,
+      "height": 1954,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 284553
+    },
+    {
+      "name": "02-encounter-escalation-desktop",
+      "file": "02-encounter-escalation-desktop.jpg",
+      "width": 1440,
+      "height": 2350,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 335410
+    },
+    {
+      "name": "03-debrief-first-visit-desktop",
+      "file": "03-debrief-first-visit-desktop.jpg",
+      "width": 1440,
+      "height": 1622,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 263088
+    },
+    {
+      "name": "04-debrief-skip-focus-desktop",
+      "file": "04-debrief-skip-focus-desktop.jpg",
+      "width": 1440,
+      "height": 960,
+      "fullPage": false,
+      "bytes": 167496
+    },
+    {
+      "name": "05-summary-skipped-desktop",
+      "file": "05-summary-skipped-desktop.jpg",
+      "width": 1440,
+      "height": 1198,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 140980
+    },
+    {
+      "name": "06-summary-collapsed-desktop",
+      "file": "06-summary-collapsed-desktop.jpg",
+      "width": 1440,
+      "height": 1198,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 146240
+    },
+    {
+      "name": "07-encounter-day-desktop",
+      "file": "07-encounter-day-desktop.jpg",
+      "width": 1440,
+      "height": 1954,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 286190
+    },
+    {
+      "name": "08-encounter-night-390",
+      "file": "08-encounter-night-390.jpg",
+      "width": 390,
+      "height": 3921,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 253676
+    },
+    {
+      "name": "09-debrief-first-visit-390",
+      "file": "09-debrief-first-visit-390.jpg",
+      "width": 390,
+      "height": 3664,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 245296
+    },
+    {
+      "name": "10-summary-390",
+      "file": "10-summary-390.jpg",
+      "width": 390,
+      "height": 844,
+      "fullPage": false,
+      "bytes": 54019
+    },
+    {
+      "name": "11-encounter-zoom200",
+      "file": "11-encounter-zoom200.jpg",
+      "width": 1440,
+      "height": 3691,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 531847
+    },
+    {
+      "name": "12-debrief-zoom200",
+      "file": "12-debrief-zoom200.jpg",
+      "width": 1440,
+      "height": 3331,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 513830
+    },
+    {
+      "name": "13-encounter-browserzoom200",
+      "file": "13-encounter-browserzoom200.jpg",
+      "width": 720,
+      "height": 2961,
+      "truncated": false,
+      "fullPage": true,
+      "bytes": 657938
+    },
+    {
+      "name": "14-preview-console-desktop",
+      "file": "14-preview-console-desktop.jpg",
+      "width": 1440,
+      "height": 960,
+      "fullPage": false,
+      "bytes": 173381
+    }
+  ],
+  "consoleErrors": [],
+  "notes": [],
+  "error": null,
+  "summary": {
+    "passed": 79,
+    "failed": 0,
+    "total": 79,
+    "screenshots": 14
+  }
+}
