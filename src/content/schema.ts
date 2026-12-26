@@ -7,6 +7,9 @@ import type {
   VariableDefinition,
   VariableValue,
 } from '../domain/types';
+import type { ClinicalCatalog } from './clinicalSchema';
+
+export type * from './clinicalSchema';
 
 export const CONTENT_SCHEMA_VERSION = 1 as const;
 
@@ -224,6 +227,11 @@ export interface CaseDefinition {
   reviewStatus: ReviewStatus;
   /** 来源与许可声明；`reviewStatus` 只是技术门槛，不代替真实审校。 */
   source: CaseSourceDefinition;
+  /**
+   * 可选：绑定到同一内容包 clinical.clinicalCases 里的临床模拟病例。
+   * 病例池仍按既有规则抽取；绑定只建立数据引用，不自动推进临床时钟。
+   */
+  clinicalCaseId?: string;
   variants: CaseVariantDefinition[];
 }
 
@@ -301,6 +309,8 @@ export interface ContentPack {
   facts?: FactDefinition[];
   /** 随机病例库；可被任意 night 的 case-pool 拍点引用。 */
   cases?: CaseDefinition[];
+  /** 可选：科室、会诊、转诊与诊断模拟内容；不提供时保持纯事件节点游戏。 */
+  clinical?: ClinicalCatalog;
   scheduler?: SchedulerDefinition;
   initialState?: InitialStateDefinition;
   nights: NightDefinition[];

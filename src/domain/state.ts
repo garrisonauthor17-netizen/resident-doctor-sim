@@ -4,6 +4,7 @@ import type {
   RunPhase,
   VariableValue,
 } from './types';
+import type { ClinicalRunState } from './clinical';
 
 export const SAVE_SCHEMA_VERSION = 1 as const;
 export const RNG_ALGORITHM = 'mulberry32-v1' as const;
@@ -123,6 +124,11 @@ export interface GameState {
   endingHistory: EndingRecord[];
   lastCompletion: NightCompletion | null;
   pendingNextNightId: string | null;
+  /**
+   * 可选：由内容包 clinical 目录初始化的跨夜临床运行态。夜班切换不清空；
+   * 旧内容包/旧存档不含此字段。
+   */
+  clinical?: ClinicalRunState;
 }
 
 export function cloneState<T extends GameState>(state: T): T {

@@ -16,6 +16,7 @@ import {
   MIN_CASES_PER_POOLED_NIGHT,
   REVIEW_STATUSES,
 } from './schema';
+import { validateClinicalCatalog } from './clinicalValidate';
 
 export type IssueSeverity = 'error' | 'warning';
 
@@ -1556,6 +1557,26 @@ export function validateContentPack(input: unknown): ValidationResult {
         }
       }
     }
+  }
+
+  for (const [caseIndex, raw] of rawCases.entries()) {
+    if (!isRecord(raw) || raw.clinicalCaseId === undefined) continue;
+    const path = `cases[${caseIndex}].clinicalCaseId`;
+    if (!isNonEmptyString(raw.clinicalCaseId)) {
+      add('INVALID_CLINICAL_LINK', path, 'clinicalCaseId 必须是非空字符串。');
+      continue;
+    }
+    if (!isRecord(input.clinical)) {
+      add('MISSING_CLINICAL_CATALOG', path, '声明 clinicalCaseId 时必须同时提供 clinical。');
+      continue;
+    }
+    const clinicalCases = Array.isArray(input.clinical.clinicalCases) ? input.clinical.clinicalCases : [];
+    if (!clinicalCases.some((item) => isRecord(item) && item.id === raw.clinicalCaseId)) {
+      add('UNKNOWN_CLINICAL_CASE', path, `临床病例 "${raw.clinicalCaseId}" 未在 clinical 中声明。`);
+    }
+  }
+  if (input.clinical !== undefined) {
+    issues.push(...validateClinicalCatalog(input.clinical));
   }
 
   return {

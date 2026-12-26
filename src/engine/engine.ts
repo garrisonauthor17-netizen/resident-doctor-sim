@@ -25,6 +25,7 @@ import {
   type ScheduledCaseEncounter,
 } from '../domain/state';
 import type { VariableValue } from '../domain/types';
+import { createClinicalRunState } from '../clinical/kernel';
 import { evaluateCondition } from './conditions';
 import { applyEffects } from './effects';
 import { GameRuleError } from './errors';
@@ -153,6 +154,9 @@ export function createRun(
     endingHistory: [],
     lastCompletion: null,
     pendingNextNightId: null,
+    ...(compiled.clinical !== undefined
+      ? { clinical: createClinicalRunState(compiled.clinical) }
+      : {}),
   };
   return beginNight(base, compiled, compiled.pack.entryNightId);
 }

@@ -12,6 +12,7 @@ import type {
   EventNode,
   NightDefinition,
 } from './schema';
+import type { ClinicalCatalog } from './clinicalSchema';
 import {
   validateContentPack,
   type ValidationIssue,
@@ -52,6 +53,8 @@ export interface CompiledContentPack {
   readonly facts: ReadonlyMap<string, FactDefinition>;
   /** caseId -> 病例模板（含全部随机变体）。 */
   readonly cases: ReadonlyMap<string, CaseDefinition>;
+  /** 可选：经过结构校验的临床目录；旧内容包保持 undefined。 */
+  readonly clinical?: ClinicalCatalog;
 }
 
 /**
@@ -123,5 +126,6 @@ export function compileContentPack(pack: ContentPack): CompiledContentPack {
     clues,
     facts,
     cases,
+    ...(pack.clinical !== undefined ? { clinical: pack.clinical } : {}),
   };
 }

@@ -11,6 +11,7 @@ import {
   ENDING_KINDS,
   RUN_PHASES,
 } from '../domain/types';
+import { validateClinicalRunState } from '../clinical/validateState';
 
 export const SAVE_FORMAT = 'night-shift-unfinished-save' as const;
 
@@ -687,6 +688,17 @@ export function validateStoredState(
   }
   if (input.phase === 'concluded' && pending !== null) {
     add('INVALID_STATE', 'state.pendingNextNightId', 'concluded 阶段不能有待续夜班。');
+  }
+  if (compiled.clinical !== undefined) {
+    if (input.clinical === undefined) {
+      add('MISSING_CLINICAL_STATE', 'state.clinical', '含 clinical 目录的内容包必须保存临床运行态。');
+    } else {
+      for (const issue of validateClinicalRunState(input.clinical, compiled.clinical)) {
+        errors.push({ code: issue.code, path: `state.${issue.path}`, message: issue.message });
+      }
+    }
+  } else if (input.clinical !== undefined) {
+    add('UNKNOWN_CLINICAL_STATE', 'state.clinical', '当前内容包未声明 clinical 目录，不能载入临床运行态。');
   }
 
   return errors;
