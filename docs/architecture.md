@@ -1,8 +1,8 @@
-# 架构说明（第 0 波 → 第 0.3 波增量）
+# 架构说明（第 0 波 → 第 0.4 波增量）
 
-> 状态：v0.4.0（2026-12-26 第 0.3 波增量），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核，以及规培轮转/岗位权限/夜班病例解锁接口基座**，不规定正式剧情、病例、规培制度或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.5.0（2026-12-26 第 0.4 波增量），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限/夜班病例解锁接口基座，以及医院医生工作站的 UI 信息架构与事务契约**，不规定正式剧情、病例、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
-> **v0.4 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**是 v0.4 新增。临床与轮转当前只是**已编译/已测试的占位机制基座**，未接入玩家 UI，也没有正式病例或正式规培方案。
+> **v0.5 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**是 v0.5 新增。临床、轮转与工作站当前只是**已测试的机制/契约基座**，未接入玩家 UI，也没有正式病例、正式规培方案或正式医嘱目录。
 
 ## 1. 目标与非目标
 
@@ -13,6 +13,7 @@
 - 所有随机性只来自存档里的显式种子状态：相同内容包、初始种子与选择序列得到相同结果；读档不重掷，刷新不改变已抽到的病例。
 - 静态构建、相对路径部署、不依赖后端或运行时远程接口，为 PC 浏览器与离线运行打底。
 - 让后续引擎、UI、编辑器、叙事、医学审校、QA 工作包按文件范围并行，交集尽量小。
+- 用 PC 浏览器端的「医院医生工作站」承载国内医院常见的**接诊—评估—开立医嘱/检查/会诊—等待回传—确认结果—处置/收治**闭环；借鉴公开可见的工作流程与信息层级，而不是仿制任何厂商系统。
 
 **非目标（当前阶段）**
 
@@ -20,6 +21,7 @@
 - 不把“参考 iOS 游戏《生命》”理解为复制其病例、文本、数值、界面、素材或专有系统；只借鉴“多科室协作 + 证据驱动的诊疗决策流程”这一通用设计方向，具体契约与实现均为本项目原创的工程占位，临床合理性留待 MED 审校。§14–§17 的临床内核与轮转基座是机制底座，**不是**可直接照搬到正式内容的医学流程或真实规培制度。
 - 不实现账号、服务器、云存档、联赛、内购、遥测、运行时 LLM/外部 API，也不在运行时下载远程病例库。
 - 不声称完成编辑器 UI、正式病例库装配、人工/自动医学审校门禁、真实浏览器离线验收或部署上线；这些是后续工作包。
+- 不复制任何医院信息系统厂商的专有界面、图标、商标、布局素材、源代码、医嘱套餐或真实患者数据；不接入真实 HIS/LIS/PACS/RIS、医保、处方流转或电子签名系统。工作站中的药品、剂量、途径、频次、相互作用、危急值阈值与时限均为内容数据，须经 MED 审校，不由工程侧规定。
 
 ## 2. 技术选型与理由
 
@@ -65,18 +67,19 @@
                                src/main.tsx → index.html
 ```
 
-依赖单向：`ui → 公共出口/规则模块`；规则与持久化**不得**导入 React、DOM 或 UI；`content` 不得导入 `engine`、`persistence` 或 UI（`content/validate.ts` 的依赖仅限领域类型/常量和 `schema.ts`；`content/clinicalValidate.ts` 只读 `domain/clinical` 与 `content/clinicalSchema`）；`domain` 不依赖上层。`src/clinical/kernel.ts` 是纯函数参考内核，只依赖领域类型与常量，不导入 engine、persistence、React 或 DOM；`engine.ts` 导入它初始化和保留临床运行态，`save.ts` 校验它。`src/index.ts` 是给 UI、内容工具与测试的稳定出口，新工作包优先经公共出口引用，不深导内部文件。
+依赖单向：`ui → 公共出口/规则模块`；规则与持久化**不得**导入 React、DOM 或 UI；`content` 不得导入 `engine`、`persistence` 或 UI（`content/validate.ts` 的依赖仅限领域类型/常量和 `schema.ts`；`content/clinicalValidate.ts` 只读 `domain/clinical` 与 `content/clinicalSchema`）；`domain` 不依赖上层。`src/clinical/kernel.ts` 是纯函数参考内核，只依赖领域类型与常量，不导入 engine、persistence、React 或 DOM；`engine.ts` 导入它初始化和保留临床运行态，`save.ts` 校验它。工作站另行分层：`domain/workstation.ts` 是独立纯数据契约，`content/workstationSchema.ts` 只做工作站目录静态校验，`workstation/kernel.ts` 只做事务/时钟/待办投影，均不导入 UI、React、DOM、持久化或 `clinical/kernel.ts`；当前它们**未被** `engine.ts`、`save.ts`、`domain/state.ts` 或 UI 引用。`src/index.ts` 是给 UI、内容工具与测试的稳定出口，新工作包优先经公共出口引用，不深导内部文件。
 
 | 模块 | 当前文件 | 职责 | 明确不做 |
 | --- | --- | --- | --- |
 | 领域基础 | `src/domain/types.ts`、`src/domain/state.ts` | `VariableValue`、`FactDefinition`、`RngState`、`GameState`、`NightScheduleState`、冷却历史与纯克隆函数 | 不放剧情/病例文本、不执行规则、不访问浏览器 |
-| 临床领域契约 | `src/domain/clinical.ts`、`src/domain/training.ts` | `ClinicalCatalog`、科室/角色/场景计划、临床病例、检查/假设/处置/会诊/转诊/演变/结局定义，可序列化的 `ClinicalRunState`、`ClinicalTrainingState` 与错误码 | 不含任何正式病例、剂量、阈值、诊断标准或医学建议；不写规则实现 |
-| 内容契约与校验 | `src/content/schema.ts`、`validate.ts`、`compile.ts`、`clinicalSchema.ts`、`trainingSchema.ts`、`clinicalValidate.ts` | 纯 JSON 可序列化的 `ContentPack`、`CaseDefinition`、拍点、条件/效果/结局；临床目录/培训与轮转目录、静态校验；只读索引 | 不执行内容、不读写文件或网络、不判断临床正确性、不自动批准审校；不规定真实规培制度 |
+| 临床与工作站领域契约 | `src/domain/clinical.ts`、`src/domain/training.ts`、`src/domain/workstation.ts` | `ClinicalCatalog`、科室/角色/场景计划、临床病例、检查/假设/处置/会诊/转诊/演变/结局定义，可序列化的 `ClinicalRunState`、`ClinicalTrainingState` 与错误码；独立的 `WorkstationCatalog`、医嘱/申请载荷、事务/审校/签名/结果/审计/危急值、`WorkstationState` 与待办读模型契约 | 不含任何正式病例、剂量、阈值、诊断标准、医嘱套餐、相互作用规则或医学建议；不写规则实现；工作站契约不冒充 `ClinicalRunState` 或 `GameState` 的一部分 |
+| 内容契约与校验 | `src/content/schema.ts`、`validate.ts`、`compile.ts`、`clinicalSchema.ts`、`trainingSchema.ts`、`clinicalValidate.ts`、`workstationSchema.ts` | 纯 JSON 可序列化的 `ContentPack`、`CaseDefinition`、拍点、条件/效果/结局；临床目录/培训与轮转目录、静态校验；独立工作站目录与静态校验（引用、安全告警/override、结果定义等）；只读索引 | 不执行内容、不读写文件或网络、不判断临床正确性、不自动批准审校；不规定真实规培制度、药品说明书、相互作用或医嘱套餐；不自动把工作站目录并入内容包 |
 | 演示内容（非正式） | `src/content/demoPack.ts`、`demoPoolPack.ts` | 旧式两夜链占位包；带 6 个原创占位病例、事实、变体、互斥、固定主线/交接与池拍点、循环/开放/收束的占位包 | **都不是正式剧情或医学内容**；不得把 demo 复制后标成正式病例 |
 | 规则引擎 | `src/engine/conditions.ts`、`effects.ts`、`rng.ts`、`engine.ts`、`errors.ts` | 条件求值、效果结算、创建/续夜、选项可用性、选择转换、夜班结算、结局选择、拍点推进、抽病例与变体、冷却/互斥/权重、带种子重放 | 不读系统时钟、不调用 `Math.random()`、不读写存档/环境；不直接写 UI；失败抛带 `code` 的 `GameRuleError` 而非半提交状态 |
 | 临床参考内核 | `src/clinical/kernel.ts`、`src/clinical/training.ts` | 纯函数占位状态机：开立/释放检查、证据加权、假设状态、会诊等待/响应、转诊接收决定、病程演变、权限/强制会诊、临时处置、复评、科室轮转与全局临床时钟；培训上下文解析和按岗位的只读解锁查询 | 不读真实时间、不访问存储/UI/网络、不自动运行病程、不生成正式医学结论或真实规培结论；仅作机制参考与后续 CLIN 工作包的起点 |
+| 医生工作站参考内核 | `src/workstation/kernel.ts` | 纯函数、不可变的事务状态机：草稿/修订、权限与上级审核、提交/退回/重提、停用/取消与软引用替代、按优先级/分钟推进执行与异步回传、显式确认结果、危急值提醒、审计链，以及派生的待办/逾期读模型 | 不读系统时钟、不调用 `Math.random()`、不访问网络/存储/UI；不计算医学结果、不判断临床正确性、不签发真实电子签名；当前未接入 GameState/存档/桥接/UI |
 | 存档 | `src/persistence/save.ts`、`validateState.ts`、`browserSaveStore.ts` | 封套、全量快照校验（含拍点进度、病例队列、RNG、历史、事实、来源边界、临床运行态与培训岗位同步校验）、序列化/反序列化、存储适配器 | 不自动迁移、不修复坏档、不重掷随机数、不承载剧情或临床规则 |
-| UI/样式 | `src/ui/App.tsx`、`src/styles/base.css`、`src/main.tsx` | 当前固定使用随机病例池占位包、种子输入、事件/选项、常规 HUD、当前拍点/病例队列/累计抽取 HUD、结局与开放继续、错误提示、自动存档接线 | 不重算抽取/权重/结局、不直接改引擎状态、不写死夜班数；不提供内容包切换 |
+| UI/样式 | `src/ui/App.tsx`、`src/styles/base.css`、`src/main.tsx` | 当前固定使用随机病例池占位包、种子输入、事件/选项、常规 HUD、当前拍点/病例队列/累计抽取 HUD、结局与开放继续、错误提示、自动存档接线 | 不重算抽取/权重/结局、不直接改引擎状态、不写死夜班数；不提供内容包切换；**当前没有医生工作站 UI**，其目标信息架构见 §18，由 UI/医生工作站 Worker 后续实现 |
 | 静态壳 | `index.html`、`public/manifest.webmanifest`、`public/icon*`、`vite.config.ts`、`scripts/*` | 页面入口、PWA 清单/本地图标、构建期 SW、产物检查 | 不引入外部脚本/字体/样式或远程 API |
 
 ## 4. 内容包 schema（`schemaVersion: 1`，向后兼容的字段扩展）
@@ -102,6 +105,8 @@
 | `endings` | 结局数组；允许为空并产生 `NO_ENDINGS_DECLARED` 警告，不强迫声明 `final`。 |
 
 变量（判别联合 `kind`）：数值 `number` 有有限初值与可选 `min/max`（写入越界 clamp，`min > max` 非法）；`boolean` 只支持 `eq/ne`、不接受 `variable.add`；`string` 支持 `eq/ne` 与字符串序比较、可用 `variable.set`，不接受 `variable.add`。核心保留数值变量 `reputation`（默认 50）、`fear`（0）、`fatigue`（0）默认边界 `[0, 100]`，可被 `initialState.variables` 覆盖但不能重新声明。
+
+> **v0.5 边界**：`WorkstationCatalog` 目前是独立目录，经 `validateWorkstationCatalog` 校验、由工作站内核直接接收，**不是** `ContentPack` 的新顶层字段，也未并入 `CompiledContentPack`。未来正式装配时由 ARCH 新增可选 `workstation?` 字段并保持旧包兼容（见 §18.5、D-018）；不能把当前“已可独立校验的目录”说成“已随正式内容包发布”。
 
 ### 4.2 夜班、节点、选项（旧式与共用）
 
@@ -194,6 +199,8 @@ GameState
 
 不变式：`in-night` 必有 `night`、无待续；`open-ended` 无 `night`，`pendingNextNightId` 非空时可主动继续，为空时停留在该开放态；`concluded` 两者皆无。`nightsCompleted` 只在一夜完整结算后增加；循环结局加 `loops` 并按类型自动续夜或进入可继续的开放态。`schedule` 仅对 `beats` 夜班存在；`caseDrawTarget` 为 `null`（尚未首进病例池）或 2–4；`casesDrawn` 为本夜已抽数且不超过 4；`pendingCases` 不含 `activeCase` 且不与历史本夜重复；`activeCase.nodeId` 必在对应变体中。旧式包的状态不会平白多出 `schedule`/`rng` 等字段。含 `clinical` 的包必须有结构完整的 `clinical` 运行态；不含 `clinical` 的包出现该字段会被拒绝。
 
+> **工作站状态不在上图中（v0.5 现状）**：独立 `WorkstationState` 含 `schemaVersion`、`clockMinute`、`nextSequence`、`nextAuditSequence`、`transactions[]`、`criticalAlerts[]`，支持 JSON 往返；它目前既不是 `GameState` 的字段，也不是 `SaveEnvelope` 的一部分。未来桥接层须把 `GameState + WorkstationState + ClinicalRunState` 作为同一快照保存、同一步校验版本/时钟/来源。不得在 UI 本地另存一份“工作站存档”绕过严格校验。
+
 ## 6. 端到端数据流
 
 1. **编写**：NAR 在 `content/cases/<case-id>/case.json` 写单病例（模板、变体、来源、审校标记），在 `content/packs/**` 写夜班/拍点/长线和池编排；EDITOR 在草稿区提供编辑/校验；MED 在 `content/reviews/**` 写侧车审校意见。
@@ -204,6 +211,7 @@ GameState
 6. **夜班结算/结局**：按规则选结局、应用效果、记 `endingHistory`，按 `final/open/cycle` 收束、自动进入下一夜、进入可继续开放或停留；无命中沿后继/默认后继，无后继进入开放停顿。`continueFromOpenEnding` 可继续；新开一局用 `createRun` 重建（不重置旧档以外的任何内容）。
 7. **存档**：每次成功转换后 `createSaveEnvelope(state, compiled)` → `serializeSave` → `createBrowserSaveStore(localStorage).save('autosave', ...)`，即 `localStorage['night-shift-unfinished:save:autosave']`（单槽 `autosave`）。读档 `parseSave(serialized, compiled)` 校验格式、版本、包绑定、全量状态与调度不变式；失败显示问题列表，不自动修复、不重掷。
 8. **临床流程（并行参考内核，尚未接入 UI）**：NAR/EDITOR 填写 `clinical` 目录与病例 → `compileContentPack` 调用临床静态校验并冻结 → `createRun` 初始化 `state.clinical` → 未来 UI/编排层在玩家操作时调用 `startClinicalEncounter`、`performAssessment`、`orderInvestigation`、`performReassessment`、`requestConsultation`、`requestDisposition`、`completeTemporaryIntervention`、`advanceClinicalTime`、`advanceClinicalRotation`。这些函数只返回新的 `ClinicalRunState`，由调用者写回 `game.clinical` 后再走第 7 步保存。内核不会从 `applyChoice` 自动触发；桥接方式见 §16.3。若入口场景绑定培训计划，`createRun` 同步建立 `clinical.training`，`advanceClinicalRotation` 同一步推进岗位；权限读取接口与解锁只读查询见 §17。
+9. **医生工作站事务（v0.5 参考内核，尚未接入 UI/存档）**：UI/桥接层从当前患者遭遇与审校后的 `WorkstationCatalog` 构造草稿 → `createWorkstationDraft`/`updateWorkstationDraft` 只留痕不执行 → `submitWorkstationTransaction` 根据权限/审核要求送入待审核或待执行 → `reviewWorkstationTransaction` 由有权的上级批准或退回 → `advanceWorkstationTime` 在显式推进的分钟上依次结算到期执行、长期医嘱停止、结果生成/回传与（桥接提供的）临床后续 → `acknowledgeWorkstationResult` 显式确认并完成 → `getWorkstationTasks`/`getWorkstationReadModel` 仅按状态派生待办、排序与逾期标志。阶段 3 的桥接由事务 ID/来源引用把工作站回传与 `ClinicalRunState` 的证据/假设/病程相接，具体契约见 §18.5；目前各自为独立状态机，不存在隐含的自动接线。
 
 ## 7. 存档与跨夜持久化
 
@@ -211,6 +219,7 @@ GameState
 - `validateStoredState` 检查：变量/关系/事实的类型、有限性、边界、完整性与已声明引用；线索内容、日期与状态；endingHistory/lastCompletion/phase/pendingNextNightId 一致性；夜班与节点引用；**新调度字段**：RNG 算法、种子/状态为 uint32、`draws` 非负整数；`caseHistory` 的病例、计数夜序号、变体与当前夜上限一致性；`facts` 与声明事实一致；`schedule` 的拍点下标、`caseDrawTarget`、`casesDrawn`、待遇/激活遭遇的病例/变体/阶段/节点/访问记录/决策数、本夜不重复、当前拍点与节点状态匹配、配额边界。声明 `cases`/`scheduler`/`beats` 的包，其存档必须带 `rng`、`caseHistory`、`facts`，含 `beats` 的夜班运行时必须带 `schedule`；仅声明 `facts` 的包必须带完整 `facts`；没有这些特性的旧包仍接受旧的精简形状（存档测试包含两者）。
 - **临床字段**：包声明 `clinical` 时 `state.clinical` 必存在，`validateClinicalRunState` 在 `validateStoredState` 内检查运行态（科室/角色/场景/会诊服务/病例引用、角色权限、场景位置、整点和非负时间、唯一 id、证据/假设/处置/转诊/演变/结局枚举、遭遇顺序、转诊等待与已关闭状态等）。`clinical` 运行态内的数据问题统一归到 `state.clinical.*`，`validateState.ts` 仍负责叙事与临床状态的交叉存在性规则。详见 §16.1。
 - **培训字段**：`clinical.training` 与场景轮转、入口计划强同步；坏档（缺字段、多字段、版本不符、岗位/下标/履历前缀不一致）一律由 `validateClinicalRunState` 拒绝，不补默认值，见 §17.5。
+- **工作站字段（v0.5）**：`WorkstationState` 已设计为可序列化并有独立接口与内核测试，但尚未并入 `SaveEnvelope`/`validateStoredState`。未来接入时必须新增独立版本校验与坏档拒绝测试，保留新引用；在接入前，工作站事务不能随现有 `autosave` 恢复，UI 工作包不得宣称已持久化。
 - 存档只保存 `packId + packVersion`，不内嵌整包；换包/换版本会拒绝（除未来显式迁移，当前无迁移器）。损坏或篡改的 RNG/队列不会被“修好”。`localStorage` 不可用的降级与手动导出/多槽/迁移仍是后续工作。
 
 ## 8. 静态构建与离线应用壳
@@ -238,6 +247,9 @@ GameState
 | 临床时间/病情恶化/检查释放 | 由 §16.2 的纯时钟与到期事件分发扩展；未来桥接层显式调用 | 用 `setTimeout`/系统时钟驱动病程，或在 render 中改患者数据 |
 | 新培训阶段/岗位/带教/轮转计划 | `trainingSchema.ts` + `domain/training.ts` 数据；规则解释在 `clinical/training.ts`、`kernel.ts` 与静态/运行态校验；语义变化先补 ADR | 在 UI 写死“第几夜升主班”、用会诊响应绕过岗位白名单、把真实规培制度当默认数据 |
 | 培训岗位解锁病例 / 夜班安排 | 仅在 `training.casePools` / `rotations.unlockedCasePoolIds` / `nightAssignments` 声明，经只读接口读取；自动抽取/换岗桥接另行立项 | 在内容包中暗改全局角色权限；把尚未接入调度器的 `nightAssignments` 宣称为已自动生效 |
+| 工作站目录条目（药品、给药途径、频次、检验/影像、会诊/转诊/入院/处置、安全规则与结果模板） | NAR/EDITOR 在 MED 审校的独立 `WorkstationCatalog` 填数据；字段/语义扩展先改 ADR 与 `workstationSchema.ts`/`domain/workstation.ts`，涉及执行回传时同步桥接契约 | 在 React 组件里写死药品、剂量、频次、相互作用、危急值阈值或等待时长；复制真实厂商目录/医嘱套餐/患者数据；由 UI 自定告警级别 |
+| 工作站事务与界面工作流 | `domain/workstation.ts` 契约 + `workstation/kernel.ts` 参考实现；后续 WSCORE 维护内核，UI/医生工作站 Worker 只做状态投影与动作调用 | 组件自行改事务状态、按 `setTimeout` 伪造回传/恶化、跳过审核或确认、把自由文本备注当成规则输入 |
+| 工作站测试目录与接入 | 独立目录校验后由内核显式接收；未来 `ContentPack.workstation`、`GameState.workstation`、存档封套、调度桥接须一次 ADR + 校验/兼容测试落地 | 未经 ADR 把独立目录混入现有 `clinical`、暗改旧包/旧档形状、声称尚未实现的 UI/持久化已完成 |
 
 ## 11. 内容生产与医学审校的集成边界
 
@@ -247,13 +259,14 @@ GameState
 - **审校对象粒度**：病例级元数据、每个变体（权重、条件、节点/选项/效果）、每条事实/线索以及其在池编排里的出现条件，都需能由源文件稳定 id 定位；不要让审校意见只能指向“整包”。
 - **临床内容（v0.3 新增）**：`clinical` 目录内的科室与角色权限、每个临床病例的主诉/病史/查体项目、检查耗时与报告延迟、结果及证据权重、假设阈值、临时处置、演变时间窗、会诊意见/接收条件、转诊去向均由 NAR 出草稿、MED 审核，随正式包走 `approved` 门禁。占位夹具仅验证机制，**不得**把其中的数值、单位、时间窗或标签当作真实医学参数。静态校验只能判定结构/引用/可满足性，不能判定临床正确性；§15.5 列出待 MED 审的清单。
 - **培训与轮转内容（v0.4 新增）**：培训阶段、岗位称谓与动作白名单、带教督导范围、岗位级强制请示规则、轮转顺序、解锁病例池、夜班-培训安排均须由 NAR 提供原创占位/正式草案，MED 审核其临床与教学表述，且只能作为本项目的虚构规则，不代表真实住培制度。`training` 目录存在时，全部引用、动作交集、规则可满足性和入口计划一致性会在编译期静态拒绝；运行时权限仍由内核重新判定。当前没有培训 UI，也没有自动升阶段/按表现解锁的规则。
+- **工作站目录与模拟数据（v0.5 新增）**：`WorkstationCatalog` 中的药品、单位、途径、频次、过敏/相互作用规则、检验/影像项目、会诊/转诊/入院/处置定义、优先级与回传时间盒均为**合成占位目录或经审校的原创内容**，不是临床用药、检验或电子病历模板；正式条目须由 NAR/EDITOR 出草案、MED 审校并升版。参考内核只保证流程留痕、权限/审核、安全告警不可绕过和时序一致，不判断某剂量/相互作用/危急值是否医学正确。界面不得展示或导入真实患者信息、真实院内系统截图/模板或厂商专有素材；`source.kind` 与技术校验不能替代人工审校或真实医疗器械/信息系统合规评估。详见 §18。
 
 ## 12. 质量门禁与已知缺口
 
 - 基线命令：`npm run check` = `typecheck`（`tsc --noEmit`）→ `vitest run` → `tsc --noEmit && vite build` → `verify:dist`（`scripts/check-dist.mjs`）。CI 模板待授权接入，远端实际结果不凭模板宣称。
-- 测试层次：`tests/smoke.test.ts`、`tests/engine.test.ts`（旧式规则/状态/结局）、`tests/content-validation.test.ts`（包、条件、效果、结局校验）、`tests/persistence.test.ts`（严格存档/浏览器适配器）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）；v0.4 新增 `tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）。
-- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝。当前 `npm run check` 为 **7 个测试文件、81 个测试通过**，并产出静态构建与产物检查通过。
-- 已知缺口：无正式病例/编辑器/审校发布门禁/真实浏览器 E2E/多个随机算法版本迁移/多槽与导入导出；仅 demo 包可玩且示例文本是占位；**临床与规培均尚未接入 UI，也没有把临床结局/时长写回长线状态、自动换岗或驱动夜班调度**；临床内容正确性未评估。`npm` 依赖和锁文件只由 ARCH 维护。
+- 测试层次：`tests/smoke.test.ts`、`tests/engine.test.ts`（旧式规则/状态/结局）、`tests/content-validation.test.ts`（包、条件、效果、结局校验）、`tests/persistence.test.ts`（严格存档/浏览器适配器）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）、`tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）；v0.5 新增 `tests/workstation-kernel.test.ts`（独立工作站参考内核 11 例，见 §18.4）。
+- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝；v0.5 的独立 `WorkstationCatalog` 静态校验与 `WorkstationState` 参考内核事务流转、权限/上级审核、安全告警确认、审计/修订/取消替代、按优先级时间盒推进与跨夜时钟、异步结果显式确认、危急值提醒和派生待办/逾期。当前 `npm run check` 为 **8 个测试文件、92 个测试通过**，并产出静态构建与产物检查通过。
+- 已知缺口：无正式病例/编辑器/审校发布门禁/真实浏览器 E2E/多个随机算法版本迁移/多槽与导入导出；仅 demo 包可玩且示例文本是占位；**临床、规培与工作站均尚未接入 UI；工作站也未接入 `GameState`/`ContentPack`/存档/病例调度或临床内核；没有把临床结局/时长写回长线状态、自动换岗或驱动夜班调度**；临床内容正确性未评估。`npm` 依赖和锁文件只由 ARCH 维护。
 
 ## 13. 变更纪律
 
@@ -513,3 +526,131 @@ interface ClinicalTrainingState {
 6. 静态校验拒绝越权动作、未知池/病例、不可排班或超出岗位动作的规则、规则带教不在岗位名单、入口不匹配及未知夜班。
 
 完整运行 `npm run check` 另含前述 6 个原有测试文件和静态构建检查；具体数量以实际运行输出为准。
+
+## 18. 医院医生工作站：信息架构、事务与接入契约（v0.5 新增）
+
+> **来源与边界**：主人于 2026-12-26 追加“PC 浏览器端医院医生工作站，参照国内医院医生电脑上的真实工作程序（如开药、安排检查）”。这里取的是医院信息系统常见且可独立设计的**信息层级与闭环**：患者列表 → 病历/体征 → 草稿医嘱与处方 → 提交/审核 → 执行/回传 → 待办/危急值 → 处置与交班。不是对某厂商产品的像素级、字段级或交互级复刻；不使用其截图、logo、商标、图标、配色模板、文案、私有代码、真实医嘱套餐、医保目录或任何真实患者数据。所有可见名称、流程时间与规则由本项目原创的合成/审校数据定义，**不代表任何真实医院的制度、药品目录或医疗建议**。本节定义设计契约；除 §18.4 明列的独立参考内核外，工作台 UI、正式目录、桥接与持久化均为后续工作包。
+
+### 18.1 设计目标与硬约束
+
+1. **先呈现任务，再呈现表单**：新人夜班时面对多个科室的患者、异步回传和有限信息；工作台把“当前该做什么、什么正在等、什么已经回来但未确认”做成可见的工作流，而不是一张巨大的无优先级录入表。
+2. **同一患者、多个科室视角**：患者列表可由所属科室、当前所在科室、疑似科室、跨科标签、轮转岗位或接诊场景进入；首诊/跟班/专科轮转时同一个患者会出现不同可操作范围。患者归属、疑似科室、标签、当前位置与实际权限是独立维度，不把“选了心内科”当作获得心内科处方权（§14、§17）。
+3. **新人只能做权限内的事**：医嘱/检查/会诊/转诊/入院/处置一律受角色 ∩ 阶段 ∩ 岗位与内容审校规则约束。需要带教/上级审核的动作必须待审；无权限动作显示原因与可用的请示路径，不在组件中放行。强制会诊/接收条件由上游临床规则与桥接检查，不能靠工作台 UI 绕过。
+4. **医嘱是承诺/申请，不是医学结果**：工作台负责记录、审核、排程、回传标记与留痕；检验数值、诊断假设、病程恶化、会诊意见内容与是否接收由 `ClinicalRunState`/未来服务适配器给出。任何 UI 不得自己编造结果或把“提交了检查”显示成“检查正常”。
+5. **所有时间是逻辑分钟**：没有 `Date.now()`、`setTimeout`、`setInterval` 驱动医学流程。界面上的时钟、等待倒计时文案、排序与新状态均从权威状态和共同分钟投影；刷新后不加速、不重掷、不自动生成回传。
+6. **数据只来自审校目录**：药品、剂量、单位、途径、频次、过敏/相互作用、检验/影像项目、会诊/转诊/处置类别、各级时间盒、结果/回传规则、提示文案、签名声明都是 `WorkstationCatalog` 数据；UI 只渲染 `messageKey` 对应文案并显示告警等级，不自行推导相互作用、危急值或“正常范围”。代码内只保留测试夹具，不内嵌真实用药方案。
+
+### 18.2 PC 浏览器「医生工作站」信息架构（目标态，尚未实现 UI）
+
+桌面优先，最低按 1280×720 设计并验证 1366×768 常见笔记本；窄屏可降为单列但保持全部功能可达，不依赖悬停。信息分五区，导航与页面标题使用语义地标：
+
+```text
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 顶栏：虚构医院/夜班与逻辑时间/当前科室或轮转/岗位/权限[开发模拟数据] 待办(危急 n) │
+├────────────────┬─────────────────────────────────────┬───────────────────────┤
+│ 患者工作列表    │ 患者工作区（选中患者的上下文）        │ 右侧患者摘要/上下文   │
+│ 范围与筛选      │ 页签：病历概览｜医嘱与处方｜检验(LIS)  │ 合成姓名/床号/来源     │
+│ 待处理/危急置顶 │       影像(PACS/RIS)｜会诊转诊｜病程  │ 归属/疑似/跨科标签     │
+│ [患者卡：床号+  │                                     │ 当前可执行权限与原因   │
+│  合成名+问题+   │ [当前页签的结构化内容或可编辑草稿]    │ 过敏/用药等只读摘要    │
+│  优先级+待办数] │                                     │ 长期线索/关系（授权后）│
+├────────────────┴─────────────────────────────────────┴───────────────────────┤
+│ 事务托盘 / 待办抽屉：草稿、被退回、待审核、待执行、待回传、已回传待确认、提醒   │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+| 区域 | 必须包含的信息/动作 | 不允许的做法 |
+| --- | --- | --- |
+| 顶栏与场景条 | 虚构医院标识（本项目原创）、当前夜班、**逻辑时间**、当前轮转科室/岗位、可用权限摘要、待办计数、危急值置顶入口；持续显示“开发占位/模拟数据”标识 | 冒充真实医院生产系统；显示真实机构品牌、真实医师执业身份或可用的医保/支付入口 |
+| 患者工作列表 | 只列当前夜班已接诊/轮转可见患者；按归属/所在/疑似科室、标签、优先级、床号或轮转权限筛选；行内含合成姓名、床号/位置、主要问题摘要、紧急程度、待确认提醒/待办数量；键盘可切换；列表空/过滤空有区别 | 从真实患者库导入；按颜色唯一表达紧急度；把所有随机池未来患者预先展示；允许 UI 用“我怀疑的科室”修改真实归属或权限 |
+| 患者概览 | 合成身份/年龄等仅作为病例数据；主诉、现病史/既往史/过敏史等已采集内容；生命体征（最新+趋势时间）、意识/疼痛等审校字段；当前科室归属/疑似/交叉标签、主管团队、轮转可做范围；尚未采集项写“未采集/未知”，不是正常 | 自动补全未采集病史；在无趋势数据时绘制伪造曲线；将占位正常值显示为医学结论；把临床假设当作确诊 |
+| 诊断假设/证据 | 从 `ClinicalRunState` 投影的假设状态、支持/反对证据条目、尚未确定的检查；区分“新证据出现”“不确定性”“需要复检”。直接显示内核给出的状态，不杜撰概率 | 让玩家点选一个病名即完成诊断；前端计算贝叶斯概率/权重；隐藏不确定结果与假阴性可能性 |
+| 检验 (LIS)/影像 (PACS/RIS) | 可开立项目按类别与优先级；显示已提交、待执行、检查/执行中、待回传、已回传待确认、已确认/完成、被退回、已取消及原因；到点回传后进入显著待办，显式确认；结果引用与报告状态来自临床/适配器 | 用本地定时器“到点自动弹出正常报告”；回传即完成；在参考内核中生成数值；无审校阈值却自动标红；把已确认等同于治愈 |
+| 医嘱与处方 | 长期/临时区分；药品、剂量、单位、途径、频次、可选备注；非药物医嘱/处置；草稿实时字段校验；提交前预览；紧急/常规；安全提示：`blocking` 不可提交，`warning` 必须逐条确认+理由才可继续（若目录允许）；长期医嘱可见执行中/计划停止/停用原因 | 硬编码药名、剂量、频次、相互作用或途径；默认可绕过 blocking；把自由文本备注送入规则求值；不审核即自动激活；处方界面替代真实处方/药师审核 |
+| 会诊/转诊/入院/处置 | 选审校目录中服务/去向并填写非空理由；显示可用时段、等待中的会诊/待决转诊、已返回意见或接收决定、未满足条件、下一步可做的再评估/请示；提交、退回、取消按内核规则 | 承诺“发出即到”；在等待中点击出会诊意见；把转诊申请当成已收治；让 UI 代替专科决定接收条件 |
+| 草稿与待办托盘 | 跨页保留当前草稿；状态徽章+文字：“草稿/已退回/待上级审核/待执行/执行中/待回传/已回传待确认/已完成/已取消”；每条显示优先级、到期/计划时间、逾期标记（仅派生）；快捷跳转到对应患者/页签 | 把 RESULTED 显示为已完成；在渲染时重新派发或局部写状态；把已保存草稿说成已提交；批量提交时谎称全成全败 |
+| 审计/病程时间线 | 只读显示创建、修订、提交、签章声明、审核意见、退回、批准、执行、回传、确认、停用/取消及操作者角色与逻辑时间；与修订/取消记录可定位 | 允许修改或删除历史审计；展示真实员工账号；将模拟签名写成具有法律效力的电子签名 |
+
+**视觉与内容纪律**：采用本项目既定深色医院夜班视觉语言，只借用“表单 + 状态 + 列表 + 时间线”的通用信息系统范式；不宣称还原某真实 HIS/LIS/PACS 的专有布局。由于本作含惊悚/黑色幽默，演出层可以用节奏、声音、文案与灯光营造压力，但危急值、医嘱状态和审核提示必须保持稳定可读，不能用闪烁/故障动画遮蔽关键信息。
+
+### 18.3 玩家闭环与状态机（目标流程）
+
+1. **进入工作站**：从急诊首诊、病房接班或轮转任务进入一位合成患者；桥接层分配 `encounterId` 并绑定 `clinicalCaseId`、当前患者/病例、当前岗位与可操作动作。患者可能归属其他科室或带跨科标签；玩家可浏览摘要与自己的待办，不能越权开立。
+2. **评估与决定**：采集主诉/病史/查体（`performAssessment`），按需开立检查/检验/会诊；新结果以证据更新鉴别假设（§15），未完成信息显示为未知。需要上级决定时可发起请示/会诊并等待，权限记录随培训轮转更新。
+3. **起草**：在医嘱/处方/检查/会诊等页填写结构化草稿；`createWorkstationDraft` / `updateWorkstationDraft` 仅验证并留痕，不占执行时间、不生效。任何 UI 选择都转换为白名单中的目录 `id` 和数值，备注只是展示文本。
+4. **提交与电子审核（模拟）**：`submitWorkstationTransaction` 校验操作者、时点、草稿/退回/修订状态与目录安全规则。创建签署记录并依目录要求或桥接权限层要求进入 `PENDING_REVIEW`；不需要审核的进入 `PENDING_EXECUTION`。新人开的部分项目需上级批准，提交者不能审核自己的事务；被退回的草稿可修订后重提，审核历史保留且重提不自动降级。
+5. **执行与等待**：上级 `reviewWorkstationTransaction` 批准时按逻辑分钟排执行（`executionDueAtMinute = 批准时刻 + 执行延迟`），退回则回草稿态。`advanceWorkstationTime(state, catalog, toMinute)` 只处理 `<= toMinute` 的到期事件：临时医嘱/无需回传项目在到期执行后完成；长期医嘱在到期执行后 `ACTIVE`（跨夜保留，可设计划停止时刻）；需回传项目在到期执行后 `PENDING_RESULT` 并排 `resultDueAtMinute`。这是流程排程，不代表真实药物的药代/起效时间。
+6. **回传、确认与临床处理**：到 `resultDueAtMinute` 后只是 `RESULTED` + 回传标记，必须由有权限的临床角色在匹配的逻辑分钟 `acknowledgeWorkstationResult` 才 `COMPLETED`。审校过的结果规则/桥接适配器可把检验数值、报告或会诊条件写回临床状态，以事务/回传引用定位；桥接应防止重复应用同一条结果。危急值/病情恶化由系统或服务角色经 `raiseWorkstationCriticalAlert` 触发（`critical-result` / `clinical-deterioration`），置顶待办直至有权限的人确认；确认是“已知悉”，不等于病情解决，也不自动改变临床状态或完成原事务。
+7. **变更、停用与交班**：未提交草稿可带原因修订，旧载荷进入 `revisions[]`；已提交事务不能被原地重写，只能按允许状态取消/停用并保留签名、审核、取消记录，再用新草稿/新事务 `replacesTransactionId` 建立**软引用**替代关系。完成或已有回传的事务不可取消。长期医嘱跨夜处于 `ACTIVE` 时仍是长线待办；下一班必须能继续看到并处理。交班/夜班结算时未确认回传、审核中/待执行/执行中/ACTIVE 或危急提醒的保留、暂停或升级策略属于桥接产品规则，**不得默认清空或静默算完成**。
+
+统一生命周期（`WorkstationTransactionStatus`，实现以 `src/domain/workstation.ts` 为准）：
+
+```text
+                ┌──────────── 修订（留痕 revisions）
+                ▼
+DRAFT ──提交──► PENDING_REVIEW ──批准──► PENDING_EXECUTION ──到期──► COMPLETED（临时/无需回传）
+  ▲                  │                          │
+  └── RETURNED ◄─退回─┘                          ├─长期──► ACTIVE ──到期或停用──► COMPLETED
+                                                └─需回传─► PENDING_RESULT ──到期──► RESULTED
+                                                                                   │显式确认
+                                                                                   ▼
+                                                                               COMPLETED
+未完结且允许取消的事务 ──带理由取消/停用──► CANCELLED（RESULTED/COMPLETED 不可取消）
+```
+
+**优先级与时间盒**：`routine` / `urgent` 的 `executionDelayMinutes`、`resultDelayMinutes`、长期 `activeDurationMinutes` 由目录条目+优先级决定，不在组件里写分钟数。预览“预计何时回传”只是按当前目录的计算，实际以状态为准；到点回传后若一直未确认，待办读模型以 `dueAtMinute < clockMinute` 派生 `overdue`，不改写业务状态。危急提醒在待办排序中始终最高，其余按紧急>常规、到期/创建顺序确定性排列（细节见 §18.4 与内核）。
+
+### 18.4 已落盘的独立参考内核（v0.5 实现范围）
+
+文件与归属：`src/domain/workstation.ts`（纯数据类型/常量，ARCH）、`src/content/workstationSchema.ts`（目录静态校验，ARCH）、`src/workstation/kernel.ts`（参考内核，初始基线与后续维护见 ownership）、`tests/workstation-kernel.test.ts`（11 个合成夹具测试）。三者经 `src/index.ts` 导出。**本波没有新建真正药品/检查目录、没有新增 React 工作站组件、没有接入应用入口或现有 UI，也没有把工作站状态并入出生/存档/夜班引擎。**
+
+已实现的契约与函数：
+
+- 目录（`WorkstationCatalog`）：带版本/来源/审校标记的词汇表（单位、途径、频次）、药品（允许的单位/途径/频次集合）、非药物医嘱与通用服务定义（lab、imaging、consult、referral、admission、disposition）、每种优先级的时间盒与回传延迟、审核要求（`none`/`supervisor`）、回传模式（`none`/`required`）、药品过敏/相互作用/剂量范围安全规则（`blocking` 不可覆盖，`warning` 需逐条确认与理由，规则可带消息 key）、可选的审校提醒文案键，以及指向临床目录条目的可选 `sourceRef`。`validateWorkstationCatalog` 只接受结构/引用/可满足性无错误的目录；它是静态约束，不验证临床正确性。**尚未实现**目录级“签名声明表”与按角色配置的 override 权限；当前 `WorkstationSignature.statementId` 由内核使用默认 `'submission'`，warning 的覆盖仅记录理由与操作者。
+- 草稿/提交/审核/取消：`createWorkstationState`、`createWorkstationDraft`、`updateWorkstationDraft`、`submitWorkstationTransaction`、`reviewWorkstationTransaction`、`cancelWorkstationTransaction`；审阅与权限细节以实际函数签名为准。`WorkstationActor` 的 `clinician`/`supervisor`/`service`/`system` 是粗粒度流程角色，**不是身份认证**；可信桥接必须从会话/规培权限层构造，不能让 UI 传 `role: 'supervisor'` 自批。提交人不能批准自己的事务；已要求审核的事务重提不自动取消审核要求；每次批准/退回/提交签章/执行/回传/确认/取消按序写 `audit[]`，草稿修订保留 `revisions[]`，替换只保存 `replacesTransactionId`。
+- 调度/结果/危急值：`advanceWorkstationTime` 按逻辑分钟推进并不可回拨；同分钟到期事件按固定顺序（先执行到期、再长期到期、再回传到期，同类型按事务序号）反复结算以支持零延迟级联，跨多夜保持。`acknowledgeWorkstationResult` 只在 `RESULTED` 且 `atMinute === clockMinute` 时完成并记确认人/备注；`raiseWorkstationCriticalAlert` 只允许 service/system 角色；`acknowledgeWorkstationCriticalAlert` 确认提醒；`getWorkstationTasks` / `getWorkstationReadModel` 纯派生待办、排序与逾期，不往状态写第二份派生表。
+- 结果内容边界：`WorkstationResult` 仅证明回传时点已到，可带 `resultRef`，不携带检验数值、诊断或会诊意见正文；这些属于临床状态或桥接适配器。参考内核不实现假阴性/不确定结果/复检/恶化时间窗——对应机制在 §15 的临床内核，由桥接关联，见 §18.5。
+- 错误与不可变性：所有命令先校验后克隆，失败抛带 `code` 的独立 `WorkstationRuleError`（`WORKSTATION_*`，不复用叙事引擎的 `GameRuleError`），不部分提交；`tests/workstation-kernel.test.ts` 的 11 例使用完全合成的原创测试目录，覆盖上述流转、审核/权限、告警、取消/替代、同分钟级联、回传确认、待办派生。`npm run check` 当前为 8 个测试文件、92 个测试通过（其余 81 例为既有基线）。
+
+### 18.5 与病例池、诊断状态机、跨夜存档/回放和事件调度的桥接契约（待实现）
+
+以下是 ENG/WSCORE/UI 工作包必须遵守的接口与数据流约定；除 §18.4 外尚未编码，不宣称已可运行。
+
+```ts
+// 目标态类型名（尚未实现；经 ADR 后放 domain/ 并由公共出口导出）
+interface WorkstationSessionContext {
+  encounterId: string;            // 与 clinical encounter / 叙事 activeCase 的稳定关联键
+  caseId: string;                 // 随机池抽中的 case，而非全部未来池患者
+  patientId: string;
+  phase: 'first-contact' | 'rotation' | 'follow-up' | 'handover';
+  currentDepartmentId: string | null;
+  logicalClockMinute: number;     // 必须等于 ClinicalRunState / 权威逻辑时钟
+}
+type WorkstationCommand =
+  | { kind: 'create-draft'; payload: WorkstationOrderPayload; priority: WorkstationPriority }
+  | { kind: 'update-draft'; transactionId: string; payload: ...; reason?: string }
+  | { kind: 'submit' | 'review' | 'cancel' | 'ack-result' | 'ack-alert' | 'advance'; /* 各自已验证的参数 */ };
+// WorkstationGateway 只是计划中的纯/受控接缝：可信层捕获 actor，UI 只发用户意图，不指定 actor.role。
+```
+
+1. **内容装配与审校**：未来 `ContentPack` 增加可选 `workstation?: WorkstationCatalog`（或由构建工具装配为经校验的侧车目录并绑定 `packId+version`），不改变旧包形状。NAR 负责病例关联的药品/检查/会诊/转诊/入院/处置目录项与结果规则；EDITOR 提供编辑与目录引用校验；MED 审核药品字段、剂量/途径/频次适用边界、过敏/相互作用告警与 override 权限、检查时间盒与回传延迟、危急值标准、会诊接收条件、请示与审核要求、签名声明。通过审校门禁的目录条目才允许在正式包出现；参考内核仅接收已校验目录。正式内容不能复用真实医院药品字典/套餐原文；每条来源与审校记录可定位。
+2. **与随机病例池/夜班调度**：`case-pool` 拍点抽取并激活遭遇后，桥接用 `activeCase` 的病例/变体与当前 `schedule` 创建/恢复对应 `WorkstationSessionContext`；固定/主线事件也可以显式开启临床遭遇。抽取概率仍只由 `persistence.rng`（§4.7）控制，工作台内不发生随机抽取，不因刷新/开单个患者重新抽病例。未来 `nightAssignments`/轮转只读查询决定当前岗位可用的工作站动作与患者可见范围（§17）。
+3. **与诊断/病程状态机共用一条时间线**：桥接在一次纯事务中先调用 `advanceClinicalTime`，再以同一目标分钟 `advanceWorkstationTime`，或统一到一个确定性调度器；两者先后需固定并在测试中验证（建议先由时钟推进到每个到期分钟，先结算临床恶化/结果产生，再结算工作站执行/回传，以免同一分钟漏掉危急值）。无论采用哪种，都不得出现两个时钟分叉。回传仅产生 `RESULTED`，真实数值/报告/会诊意见/接收条件从临床状态/审校适配器读取并写入 `resultRef`；显式确认触发桥接把结果标为“已知悉/可纳入后续决策”，不自动成为诊断结论。
+4. **动作到临床命令的显式映射**：未来的受审动作映射表把工作站事务类型连接到临床操作，例如（均为机制示例，不是医学执行规则）：需回传的 lab/imaging 在 `executedAtMinute` 关联临床开立/预排结果；consult 提交到等待响应并可产生会诊意见；referral/admission 关联接收条件和待决转诊；disposition 关联去向/出院等受控动作；medication/general-order 的长期医嘱只在 `ACTIVE` 期计入桥接的“当前医嘱”只读摘要，提醒规则是否把给药作为临床动作必须由审校内容明确。未映射/未审校条目不自动影响临床变量；桥接在重放/读档后依据幂等键（事务 ID + 修订/结果引用）避免重复施加同一效果。工作台内核本身不实现这些副作用。
+5. **危急值/恶化与回传未到**：`critical-result` 由审校结果规则在适配器产生结果时触发，`clinical-deterioration` 由临床病程达到条件时触发；两者都调用 `raiseWorkstationCriticalAlert`，带来源/事务引用。`overdue` 仅是应回传未回传的派生提醒；真正迟到/失联的模拟必须由未来调度器在固定到期分钟产生可追溯事件和临床后果，不能只在界面把时间变红。日程/插队/取消必须改变待办和事件计划；当前尚未实现。
+6. **与长线状态/结局衔接**：长期 `ACTIVE` 医嘱、未确认回传、待审/待执行/待回传、待决会诊/转诊、危急提醒确认状态应随遭遇/夜班保留到下一夜（不因 `finishNight` 清空）；跨夜保留哪些、以何规则结算由桥接与内容决定。桥接从已确认的遭遇/结局/长期医嘱/不良事件映射到现有 `variables`、`relationships`、`facts`、`clues`、`endingHistory` 与 `CaseScheduleState`；禁止在 React 或工作台内直接改结局。闭环至少支持：接诊 → 开立/审核 → 等待与执行 → 回传确认 → 证据/假设更新或复检 → 会诊/转诊/收治 → 处置/再评估 → 遭遇关闭 → 结局/交接延续。无明确最终结局时仍可进入原有开放停顿，未完结医嘱作为可展示的长期线索/负担，不必强行“治好/死亡”终章。
+7. **保存、读档与回放**：目标快照为 `SaveEnvelope.state = { ...GameState, clinical, workstation? }`（具体嵌入形状提升存档 schema/版本后经 ADR 确认）；`workstation` 与内容包 `id + version`、目录版本绑定。读档必须严格验证 `WorkstationState` 并交叉检查：`clockMinute` 与权威逻辑时间一致、`encounterId` 指向存在/允许的遭遇、长期事务状态与计划停止时刻、审核与签名/修订/取消自洽、序号不重复、回传引用不被伪造、岗位权限未被存档越权。旧包/无工作站存档保持兼容；坏档报错不修复。回放/重放使用相同目录、初始状态、种子与显式命令序列（含逻辑分钟和可信角色）应确定性得到相同事务/审计/待办；同一命令重放不得二次执行或二次施加临床效果。当前未实现命令日志、迁移器或跨版本回放，不能宣称已支持。
+
+### 18.6 权限、审校与界面防呆/无障碍验收
+
+- **业务权限边界**：参考内核的 `WorkstationActorRole` 只区分 clinician/supervisor/service/system 与“提交者≠审核者”。新人住院医师能安全地查看自己轮转/接诊范围内患者、起草与提交允许的项目、确认自己有权确认的回传；哪些药/检查/会诊/转诊/入院/处置需上级审核或禁止，由 `training` 权限层与审校目录共同约束，并映射到内核审核要求（权限层可以追加审核，不能绕过目录强制审核，见内核测试）。超范围操作必须由可信桥接拒绝；UI 禁用/隐藏只是提示，不是安全边界。
+- **真实感是流程可验证，不是堆表单**：验收需演示并记录：常规/紧急执行或回传时间不同；同一分钟多个到期事件确定性结算；报告到点先待确认，显式确认才完成；被退回的草稿修订重提保留历史且重新审核；已提交内容的修改走取消/停用 + 新单替代；长期医嘱跨夜仍 ACTIVE；错误/无权限/超时操作被拒绝且不半提交；回传丢失/逾期可由读模型发现（真正的迟到/失联事件由后续调度器实现）。
+- **界面状态与错误防呆**：任何提交/签署/取消/停用前显示确认摘要（患者、操作、剂量/单位/途径/频次等目录字段、优先级、是否需审核、预计时间）；关键操作可键盘完成；需要 override 的警告必须逐条展开原因说明并填写非空理由，blocking 不提供继续按钮且服务端仍拒绝；多字段错误定位到字段并汇总，保留用户草稿不丢；提交后禁用重复触发直到返回并显示处理中/结果；提交成功返回的显示状态以引擎返回的权威读模型为准，不乐观改成已执行；加载/空/错误/权限不足/过期草稿/目录不可用各有可读状态。保存失败/离线时的草稿恢复与单提交结果不确定性提示属 UI/桥接验收，不可悄悄吞掉。
+- **可读性与无障碍（目标验收基准）**：全流程可仅键盘操作（合理 Tab 顺序、可见 focus、Escape 关闭非破坏性浮层但不丢草稿、不使用 Tab 键作为唯一快捷键）；页签/列表/弹窗/提示使用语义角色与可访问名称，动态回传与危急提醒用适当的 live region；颜色不单独表达告警/状态，危急/紧急/常规均有文字/图标/形状与可读对比度；正文与表单支持浏览器 200% 缩放；reduced-motion 禁动画；避免快速闪烁；焦点管理在切患者或新提醒插入时不丢失。真实浏览器自动化/读屏手测留给 UI-301/QA-301。
+- **合成数据与隐私**：开发、测试和演示只用合成姓名/床号/病例；工作台必须显示“模拟/开发占位”提示；不得接入或抄录真实 EMR、检验报告、处方、医保或患者数据，不复制厂商商标/界面素材/图标；测试夹具中的药名/服务名与数值只能是原创占位且明确非医疗建议。未来若引入真实公开药品通用名等事实信息，须 MED 审核并记录来源，不能与参考目录混称。
+
+### 18.7 当前未完成清单与派工指针
+
+- **已实现**：§18.4 的独立纯函数参考内核/目录静态校验、11 例测试、公共出口与本节约定。
+- **未实现**：医生工作站任何 React UI/路由/快捷键；正式 `workstation` 内容目录与医学审校结果；与 `GameState`/`ClinicalRunState`/`ContentPack`/`SaveEnvelope` 的自动接线；结果/医嘱/会诊回传的实际临床效果映射、逾时/失联调度事件；命令日志/回放、迁移器；真实浏览器 E2E/无障碍/离线验收。
+- **派工与验收**：见 [task-board.md](./task-board.md) §8（第 0.4 波增量：UI/医生工作站、WSCORE、EDITOR、NAR、MED、QA 与 ENG 桥接包），文件范围见 [ownership.md](./ownership.md) §3、§5 与 §6。[decisions.md](./decisions.md) D-018 记录本波决策与影响。
