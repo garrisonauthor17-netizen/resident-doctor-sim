@@ -1,8 +1,8 @@
-# 架构说明（第 0 波 → 第 0.7 波增量）
+# 架构说明（第 0 波 → 第 0.8 波增量）
 
-> 状态：v0.7.0（2026-12-26 第 0.6 波增量，D-020 定位修订），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约，以及规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核**，不规定正式剧情、病例、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.8.0（2026-12-26 第 0.8 波增量，D-020 定位 + D-021 难度分层），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约，以及规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核**，不规定正式剧情、病例、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
-> **v0.7 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**。D-019 的早期职业成长口径仅作历史记录，以 D-020 与本节为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站与职业轨道内核仍是**已测试的机制/契约基座**；主试玩 UI 仍是早期合成夜班占位切片，未接入职业轨道与完整临床/医嘱事务，也没有正式病例、规培方案或正式医嘱目录。
+> **v0.8 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置。D-019 的早期职业成长口径仅作历史记录，以 D-020 与本节为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站与职业轨道内核仍是**已测试的机制/契约基座**；主试玩 UI 仍是早期合成夜班占位切片，未接入职业轨道与完整临床/医嘱事务，也没有正式病例、规培方案或正式医嘱目录。
 
 ## 1. 目标与非目标
 
@@ -137,20 +137,20 @@
 `NightBeatDefinition` 是以下两类联合，按 `beats[]` 顺序执行：
 
 - **`scripted`**：`{ id, kind: 'scripted', title?, entryNodeId }`。固定主线、教学、交接或兜底；沿本夜 `nodes` 内选项走到 `nextNodeId: null` 后进入下一拍点。
-- **`case-pool`**：`{ id, kind: 'case-pool', title?, phase: string, count?: {min,max}, filters?: {tagsAny?, severities?, minDifficulty?, maxDifficulty?}, fallbackNodeId? }`。按阶段和过滤条件从整包病例库抽取，逐个走各自命中的变体节点图；一个遭遇结束回到同一池拍点的下一个待遇病例，队列清空后进入下一拍点。
+- **`case-pool`**：`{ id, kind: 'case-pool', title?, phase: string, count?: {min,max}, filters?: {tagsAny?, severities?, minDifficulty?, maxDifficulty?, difficultyTiers?}, fallbackNodeId? }`。按阶段和过滤条件从整包病例库抽取，逐个走各自命中的变体节点图；一个遭遇结束回到同一池拍点的下一个待遇病例，队列清空后进入下一拍点。
 
 抽取关键规则（均由引擎实现并有测试）：
 
 1. **整夜 2–4 例硬边界**：病历池夜班至少含一个 `case-pool`；每个池 `count` 必须是整数闭区间且位于 `[2,4]`，省略即 `{min:2,max:4}`，`min > max` 非法。同夜多个池的区间合计必须能与 `[2,4]` 相交，否则 `INVALID_CASE_COUNT`。首次进入任一病例池时在可行总范围内抽一次**整夜总目标 `caseDrawTarget`**，之后跨拍点沿用；每个池的当次配额按剩余需求与后续池上下界约束确定（池配额可为 0 并直接推进）。
-2. **准入门槛**：`reviewStatus` 必须在 `scheduler.allowedReviewStatuses`（默认 `['approved']`）；病例 `nightPhases` 省略表示不限阶段，否则必须包含该池 `phase`；`filters` 的 `tagsAny` 命中任一标签（省略/空=不限）、`severities` 命中任一档（省略/空=不限）、难度在 `minDifficulty..maxDifficulty`；`requiresFacts` 全部为真；病例 `conditions` 为真；至少一个变体有权重且条件可用。
+2. **准入门槛**：`reviewStatus` 必须在 `scheduler.allowedReviewStatuses`（默认 `['approved']`）；病例 `nightPhases` 省略表示不限阶段，否则必须包含该池 `phase`；`filters` 的 `tagsAny` 命中任一标签（省略/空=不限）、`severities` 命中任一档（省略/空=不限）、数值难度在 `minDifficulty..maxDifficulty`；若声明非空 `difficultyTiers`（v0.8，D-021），有效难度层级须命中任一档（与数值范围同时取交集，省略/空=不限）；`requiresFacts` 全部为真；病例 `conditions` 为真；至少一个变体有权重且条件可用。
 3. **同夜不重复与互斥对称**：已入选病例本夜不再进入候选；`excludes` 只要 A 排除 B **或** B 排除 A 就互斥（对称执行，校验禁止自排除与悬空引用）；同一病例即使 `cooldownNights: 0` 也不会在同一夜重复。
 4. **跨夜冷却**：`caseHistory[caseId]` 记 `timesEncountered`、`lastNightNumber`、`lastVariantId`。若 `cooldownNights > 0` 且 `当前夜序号 - lastNightNumber <= cooldownNights`，本夜不可再入选；等于冷却期结束后才回队。历史在**抽中并确定变体时**记账（队列中的遭遇到此已计数），所以中途读档不会重复计数或重新抽。
-5. **权重**：病例基础 `weight > 0`；组合权重 = `weight × severity倍率 × rarity倍率 × difficulty倍率`，未列倍率 1；调度器倍率必须有限非负。权重 ≤ 0 或非有限的组合被排除；按候选声明顺序累加，单次抽样用 `randomValue × total` 落入区间。
+5. **权重**：病例基础 `weight > 0`；组合权重 = `weight × severity倍率 × rarity倍率 × difficulty倍率 × difficultyTier倍率`，未列倍率 1；调度器倍率必须有限非负。v0.8 新增的 `scheduler.weights.difficultyTier` 与原 `difficulty` 倍率独立相乘，不会替代或缩放旧表；任一层级/数值倍率为 0 即可排除候选。权重 ≤ 0 或非有限的组合被排除；按候选声明顺序累加，单次抽样用 `randomValue × total` 落入区间。标签本身不改变权重，只有作者/配置显式给出的非 1 倍率才改变抽取概率。
 6. **变体**：`CaseVariantDefinition` 有 `id`、`label?`、`weight?`（缺省 1、>0）、`conditions?`、`entryNodeId`、`nodes[]`（非空，节点/选项/结果/条件/效果按固定节点同规则校验，但引用限于该变体子图与整包变量/事实/线索）。抽出病例后在满足条件的变体中按权重独立抽一次；抽中的 `{caseId, variantId, phase}` 立即进入存档队列。
 7. **零候选与回退**：若某池当次配额最终选不到任何病例，使用 `fallbackNodeId`（若有）进入本夜 `nodes` 中的固定兜底节点；否则跳过本拍点。该兜底节点链以 `nextNodeId: null` 结束时直接进入本池之后的下一拍点，不再抽取本池，因此应作为本池的终止兜底分支；`fallbackNodeId` 校验必须是本夜固定节点。后续池仍可继续；一旦已经抽到病例，后续候选不足时不会把已抽配额改抽成回退。固定脚本拍点不消耗病例配额。
 8. **保存粒度**：进入 `case-pool` 时一次性抽定该池配额并写入 `pendingCases`/`activeCase`/历史/累计次数；每个病例节点选择后只推进当前遭遇，不重掷。每步后状态可保存/恢复；非法队列、越界 beatIndex、目标与计数矛盾、历史指向不存在病例等都被严格拒绝。
 
-`CaseDefinition` 字段：`id`、`title`、`summary?`、`tags[]`（可为空数组，但所有标签去重非空字符串）、`severity: routine|urgent|critical`、`rarity: common|uncommon|rare`、`difficulty: 1..5`、`nightPhases?`、`weight > 0`、`cooldownNights >= 0` 整数、`excludes?`、`requiresFacts?`、`conditions?`、`reviewStatus: placeholder|draft|in-review|approved`、`source`、`variants[]`（非空）、`clinicalCaseId?`（指向 `clinical.clinicalCases[].id` 的桥接引用，必须存在；本波仅校验、保存与链接，**不会**在抽中后自动驱动临床内核）。这些字段是**技术契约**，不预设“重病例=高严重度”等医学含义。
+`CaseDefinition` 字段：`id`、`title`、`summary?`、`tags[]`（可为空数组，但所有标签去重非空字符串）、`severity: routine|urgent|critical`、`rarity: common|uncommon|rare`、`difficulty: 1..5`、`difficultyTier?: 'standard' | 'hard' | 'expert'`（v0.8 可选作者标签，见 §20）、`nightPhases?`、`weight > 0`、`cooldownNights >= 0` 整数、`excludes?`、`requiresFacts?`、`conditions?`、`reviewStatus: placeholder|draft|in-review|approved`、`source`、`variants[]`（非空）、`clinicalCaseId?`（指向 `clinical.clinicalCases[].id` 的桥接引用，必须存在；本波仅校验、保存与链接，**不会**在抽中后自动驱动临床内核）。这些字段是**技术契约**，不预设“重病例=高严重度”等医学含义。
 
 ### 4.7 种子、随机数与调度器（新增）
 
@@ -158,7 +158,7 @@
 - `src/engine/rng.ts`：`mulberry32-v1` 的 `drawRandom(rng)` 是纯函数，返回 `[0,1)` 与推进后的 `{ algorithm, seed, state, draws }`；不是加密随机，不用于安全用途。`weightedPickIndex(weights, randomValue)` 是纯函数。
 - 只要包声明了 `cases`、`scheduler` 或任一 `beats` 夜班，`createRun` 就在 `persistent` 中保存 `rng`、`caseHistory` 与 `facts`；仅声明 `facts` 的包至少保存 `facts`。每次抽取（目标数、池配额、选病例、选变体）都即时写回 `rng.state` 与 `draws`；所有随机消费顺序固定（候选/变体按声明顺序），所以重放确定。
 - 运行时**禁止** `Math.random()`、用系统时间/响应式调度器/外部数据做随机源；UI 的种子输入只是传给 `createRun` 的显式数据。刷新/读档沿用存档内 `rng.state`，不重掷。
-- `scheduler.weights` 可按 `severity`、`rarity`、`difficulty` 配倍率；`allowedReviewStatuses` 只能用于**开发/测试解锁**，正式默认只抽 `approved`，不能借权重/过滤器绕过审校门槛（权重 0 只能进一步排除，不能纳入）。
+- `scheduler.weights` 可按 `severity`、`rarity`、`difficulty`（旧五档数值）与 v0.8 的 `difficultyTier`（`standard|hard|expert` 层级）配倍率；`allowedReviewStatuses` 只能用于**开发/测试解锁**，正式默认只抽 `approved`，不能借权重/过滤器绕过审校门槛（权重 0 只能进一步排除，不能纳入）。各维度独立可省略，省略等同该维度不额外加权。
 
 ### 4.8 事实与来源/审校字段（新增）
 
@@ -240,6 +240,7 @@ GameState
 | 新条件/效果/结局语义 | `schema.ts` → `validate.ts` → `compile.ts` → `conditions/effects/engine` → 单测/存档/文档；由 ARCH 记录决策 | 在 UI 里预判或传字符串表达式 |
 | 新病例 | `content/cases/**` 单病例模板 + 池编排；NAR/MED 负责内容，不用改引擎 | 复制 demo 冒充正式病例；未审校标 `approved` |
 | 新病例筛选/权重维度 | 新增可选 scheduler 字段与校验/索引/测试，默认值保持旧包不变 | 把医学判断写成硬编码权重；更改 RNG 算法而不升版本/不迁移 |
+| 病例难度/复杂度分层（v0.8 已预留标签） | 作者在病例元数据标 `difficultyTier`（或继续用旧 `difficulty` 推导）；排班用 `filters.difficultyTiers` / `weights.difficultyTier`，后续 UI 只读 DTO | 把标签当正式难度定稿或医学严重度、替 NAR/MED 定标准；让工程按标签随机加病/扣血/惩罚；硬编码医院专科阈值 |
 | 新夜班结构 | `beats` 新增可选字段/新拍点种类需 ADR + 契约版本策略 | 把多夜写死为固定数量或让 UI 驱动流程 |
 | 新存档槽/导入导出/迁移 | `persistence/**` + UI；先定格式与兼容/拒绝策略 | 静默丢弃坏档、读档时重掷 RNG、自动改旧档 |
 | 编辑器/审校视图 | 草稿/侧车只读/lint，复用公共校验和类型 | 自动把 `reviewStatus` 改 `approved`，改引擎规则 |
@@ -256,6 +257,7 @@ GameState
 - **单病例库**：`content/cases/<case-id>/case.json` 是正式 `CaseDefinition` 的唯一事实源（NAR 所有），可附 narrative notes；`content/packs/**` 负责夜班/拍点/池编排与结局（NAR 所有）。两者装配为可运行 `ContentPack` 的构建/导入工具尚未实现，由 ARCH 后续接入；在那之前 demo 仍为 ENGINE fixture。**病例池编排不等于病例包，也不等于正式内容已接入 UI。**
 - **草稿/编辑器**：`content/drafts/cases/**`、`content/drafts/pools/**`、`src/editor/cases/**`、`src/editor/pools/**` 归 EDITOR；草稿经校验后由 NAR 验收晋升，EDITOR 不得直接写 `content/cases/**` 或 `content/packs/**`，不得自动核准审校状态。`src/editor` 目前尚未实现。
 - **来源与审校**：`source` 由 NAR 据实填写（`licensed`/`public-domain` 必须有 `reference`）；`reviewStatus` 是运行时技术筛选字段，正式默认只抽 `approved`。MED 的结论写 `content/reviews/cases/**`（按 `caseId`/`variantId`/节点定位），NAR 根据意见升版本/修订；MED 不直接改剧情或代码。本波只实现 `source`/`reviewStatus` 字段、校验与默认门控，未实现审校台账解析、自动覆盖门禁或任何真实审校结论。开发用 `demoPoolPack` 使用 `placeholder` 并在自己的 `allowedReviewStatuses` 里显式放开，属于开发解锁，不能作为正式发布配置。
+- **难度分层（v0.8 新增，D-021）**：`difficulty: 1..5` 是既有技术标度，`difficultyTier: standard|hard|expert` 是可配置的调度标签，不是医学严重度、真实病情分级或“必须更危险/更耗时”的承诺。主人已确定“可以调大病例的整体难度”；真正的难度来源（多重共存问题、演变/失代偿、时间与资源限制、信息不全等）由 NAR／调研与 MED 共同定义并审校，工程只负责标签校验、筛选、倍率与只读展示契约，不生成正式病例、不新增医学术语，也不因标签或随机结果自动施加惩罚。正式内容上线前应由内容负责人确定分层口径与目标配比，再通过已审校数据配置；本版演示数值仅用于机制测试，不代表最终平衡。
 - **审校对象粒度**：病例级元数据、每个变体（权重、条件、节点/选项/效果）、每条事实/线索以及其在池编排里的出现条件，都需能由源文件稳定 id 定位；不要让审校意见只能指向“整包”。
 - **临床内容（v0.3 新增）**：`clinical` 目录内的科室与角色权限、每个临床病例的主诉/病史/查体项目、检查耗时与报告延迟、结果及证据权重、假设阈值、临时处置、演变时间窗、会诊意见/接收条件、转诊去向均由 NAR 出草稿、MED 审核，随正式包走 `approved` 门禁。占位夹具仅验证机制，**不得**把其中的数值、单位、时间窗或标签当作真实医学参数。静态校验只能判定结构/引用/可满足性，不能判定临床正确性；§15.5 列出待 MED 审的清单。
 - **培训与轮转内容（v0.4 新增）**：培训阶段、岗位称谓与动作白名单、带教督导范围、岗位级强制请示规则、轮转顺序、解锁病例池、夜班-培训安排均须由 NAR 提供原创占位/正式草案，MED 审核其临床与教学表述，且只能作为本项目的虚构规则，不代表真实住培制度。`training` 目录存在时，全部引用、动作交集、规则可满足性和入口计划一致性会在编译期静态拒绝；运行时权限仍由内核重新判定。当前没有培训 UI，也没有自动升阶段/按表现解锁的规则。
@@ -264,8 +266,8 @@ GameState
 ## 12. 质量门禁与已知缺口
 
 - 基线命令：`npm run check` = `typecheck`（`tsc --noEmit`）→ `vitest run` → `tsc --noEmit && vite build` → `verify:dist`（`scripts/check-dist.mjs`）。CI 模板待授权接入，远端实际结果不凭模板宣称。
-- 测试层次：`tests/smoke.test.ts`（3 例）、`tests/engine.test.ts`（旧式规则/状态/结局 11 例）、`tests/content-validation.test.ts`（包、条件、效果、结局校验 12 例）、`tests/persistence.test.ts`（严格存档/浏览器适配器 14 例）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）、`tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）；v0.5 的 `tests/workstation-kernel.test.ts`（独立工作站参考内核 11 例，见 §18.4）；`tests/career.test.ts`（职业轨道纯内核、D-020 授权/定位校验、演示目录与逻辑时钟 13 例，见 §19）。
-- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝；v0.5 的独立 `WorkstationCatalog` 静态校验与 `WorkstationState` 参考内核事务流转、权限/上级审核、安全告警确认、审计/修订/取消替代、按优先级时间盒推进与跨夜时钟、异步结果显式确认、危急值提醒和派生待办/逾期；v0.6 的职业目录静态校验、阶段/科室/班次模板/轮转校验、确定性排班展开、逻辑时钟与班次状态机；v0.7（D-020）的当前末期一线授权、初期受监督前史、白班/夜班各 5 班的同权占位轨道、急诊科 6 班次严格主轴与跨科推进。当前 `npm run check` 为 **9 个测试文件、105 个测试通过**，并产出静态构建与产物检查通过。
+- 测试层次：`tests/smoke.test.ts`（3 例）、`tests/engine.test.ts`（旧式规则/状态/结局 11 例）、`tests/content-validation.test.ts`（包、条件、效果、结局校验 12 例）、`tests/persistence.test.ts`（严格存档/浏览器适配器 14 例）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）、`tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）；v0.5 的 `tests/workstation-kernel.test.ts`（独立工作站参考内核 11 例，见 §18.4）；`tests/career.test.ts`（职业轨道纯内核、D-020 授权/定位校验、演示目录与逻辑时钟 13 例，见 §19）；v0.8 的 `tests/difficulty.test.ts`（难度分层、旧包兼容、筛选与倍率 10 例，见 §20）。
+- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝；v0.5 的独立 `WorkstationCatalog` 静态校验与 `WorkstationState` 参考内核事务流转、权限/上级审核、安全告警确认、审计/修订/取消替代、按优先级时间盒推进与跨夜时钟、异步结果显式确认、危急值提醒和派生待办/逾期；v0.6 的职业目录静态校验、阶段/科室/班次模板/轮转校验、确定性排班展开、逻辑时钟与班次状态机；v0.7（D-020）的当前末期一线授权、初期受监督前史、白班/夜班各 5 班的同权占位轨道、急诊科 6 班次严格主轴与跨科推进；v0.8（D-021）的层级推导/显式标注校验、旧包不迁移等效、难度层级过滤与倍率的独立/组合效果、确定性加权抽样对照。当前 `npm run check` 为 **10 个测试文件、115 个测试通过**，并产出静态构建与产物检查通过。
 - 已知缺口：无正式病例/编辑器/审校发布门禁/真实浏览器 E2E/多个随机算法版本迁移/多槽与导入导出；仅 demo 包可玩且示例文本是占位；**临床、规培、工作站与职业轨道均尚未接入可玩主流程的 UI；工作站未接入 `GameState`/`ContentPack`/存档/病例调度或临床内核；职业轨道作为独立纯内核尚未嵌入 `GameState` 或存档，亦未驱动随机池、临床/培训结果、长期能力/多结局**；标题页仅只读预览演示时间线，试玩仍是早期夜班占位切片。临床内容正确性未评估；`npm` 依赖和锁文件只由 ARCH 维护。
 
 ## 13. 变更纪律
@@ -610,7 +612,7 @@ DRAFT ──提交──► PENDING_REVIEW ──批准──► PENDING_EXECUTI
 - 草稿/提交/审核/取消：`createWorkstationState`、`createWorkstationDraft`、`updateWorkstationDraft`、`submitWorkstationTransaction`、`reviewWorkstationTransaction`、`cancelWorkstationTransaction`；审阅与权限细节以实际函数签名为准。`WorkstationActor` 的 `clinician`/`supervisor`/`service`/`system` 是粗粒度流程角色，**不是身份认证**；可信桥接必须从会话/规培权限层构造，不能让 UI 传 `role: 'supervisor'` 自批。提交人不能批准自己的事务；已要求审核的事务重提不自动取消审核要求；每次批准/退回/提交签章/执行/回传/确认/取消按序写 `audit[]`，草稿修订保留 `revisions[]`，替换只保存 `replacesTransactionId`。
 - 调度/结果/危急值：`advanceWorkstationTime` 按逻辑分钟推进并不可回拨；同分钟到期事件按固定顺序（先执行到期、再长期到期、再回传到期，同类型按事务序号）反复结算以支持零延迟级联，跨多夜保持。`acknowledgeWorkstationResult` 只在 `RESULTED` 且 `atMinute === clockMinute` 时完成并记确认人/备注；`raiseWorkstationCriticalAlert` 只允许 service/system 角色；`acknowledgeWorkstationCriticalAlert` 确认提醒；`getWorkstationTasks` / `getWorkstationReadModel` 纯派生待办、排序与逾期，不往状态写第二份派生表。
 - 结果内容边界：`WorkstationResult` 仅证明回传时点已到，可带 `resultRef`，不携带检验数值、诊断或会诊意见正文；这些属于临床状态或桥接适配器。参考内核不实现假阴性/不确定结果/复检/恶化时间窗——对应机制在 §15 的临床内核，由桥接关联，见 §18.5。
-- 错误与不可变性：所有命令先校验后克隆，失败抛带 `code` 的独立 `WorkstationRuleError`（`WORKSTATION_*`，不复用叙事引擎的 `GameRuleError`），不部分提交；`tests/workstation-kernel.test.ts` 的 11 例使用完全合成的原创测试目录，覆盖上述流转、审核/权限、告警、取消/替代、同分钟级联、回传确认、待办派生。截至 v0.7（D-020），`npm run check` 当前为 9 个测试文件、105 个测试通过（v0.5 时为 8/92；职业轨道由 v0.6 的 10 例扩展为 v0.7 的 13 例）。
+- 错误与不可变性：所有命令先校验后克隆，失败抛带 `code` 的独立 `WorkstationRuleError`（`WORKSTATION_*`，不复用叙事引擎的 `GameRuleError`），不部分提交；`tests/workstation-kernel.test.ts` 的 11 例使用完全合成的原创测试目录，覆盖上述流转、审核/权限、告警、取消/替代、同分钟级联、回传确认、待办派生。v0.5 引入时为 8 个测试文件、92 项测试；当前 v0.8 全仓为 10 个测试文件、115 项测试通过（详见 §20）。
 
 ### 18.5 与病例池、诊断状态机、跨夜存档/回放和事件调度的桥接契约（待实现）
 
@@ -758,5 +760,48 @@ interface CareerState {
 ### 19.6 可测验收与当前测试
 
 - 目录：通用无 `practice` 夹具合法（含无夜班目录）；坏引用/重复/错配/空列表被定位；D-020 演示目录为 2 阶段/6 科室/12 模板/16 班次，显式白班 5、夜班 5，急诊 6 班次最多，当前轨道全部属于 `final-week`，初期受监督阶段仅保留为前史。声明 `practice` 后校验并拒绝：当前阶段不是一线授权、缺前史受监督阶段、缺授权标注或非法 mode、把前史阶段排入当前轨道、少于两个科室、白夜一类缺席或数量不等、主轴不存在/非急诊/非严格最多、政策不完整。
-- 运行态：开始/未到点拒绝完成/到点显式完成/重复开始拒绝/末尾拒绝/累计计数与轮转重复推导/时钟不可回拨/坏存档严格拒绝/JSON 往返；D-020 演示轨道可完整走过 16 班，累计白班 5、夜班 5、急诊 6，完工后当前阶段仍是 `final-week` 且授权仍为 `first-line-authorized`。`tests/career.test.ts` 共 13 项（原 10 项机制/夹具测试 + 3 项 D-020 授权、定位、白夜/主轴验收）；全仓 9 个测试文件、105 项通过，仍以实际 `npm run check` 输出为准。
+- 运行态：开始/未到点拒绝完成/到点显式完成/重复开始拒绝/末尾拒绝/累计计数与轮转重复推导/时钟不可回拨/坏存档严格拒绝/JSON 往返；D-020 演示轨道可完整走过 16 班，累计白班 5、夜班 5、急诊 6，完工后当前阶段仍是 `final-week` 且授权仍为 `first-line-authorized`。`tests/career.test.ts` 共 13 项（原 10 项机制/夹具测试 + 3 项 D-020 授权、定位、白夜/主轴验收）；当前 v0.8 全仓 10 个测试文件、115 项通过（新增难度 10 项见 §20），仍以实际 `npm run check` 输出为准。
 - 真实感/长线扩展验收归后续工作包：跨班次随机池、转正后的阶段推进、能力门槛、职业多结局、跨夜存档接线、真实浏览器预览与可访问性见 [task-board.md](./task-board.md) §10（D-020 增补）；历史 v0.6 计划见 §9。
+
+## 20. 病例难度分层与可配置调度（v0.8 新增，D-021）
+
+> 主人于 2026-12-26 明确“可以调大病例的整体难度”。本节只承载**作者标签与调度配置**，机制定位为“可分层、可筛选、可加权”，不是医学上的难度评分标准、自动生成器或随机惩罚器。完整决策与边界见 [decisions.md](./decisions.md) D-021。
+
+### 20.1 三层标签、旧五档与派生规则
+
+- **旧数值轴保留**：`CaseDifficulty = 1 | 2 | 3 | 4 | 5`，`CaseDefinition.difficulty` 仍必填且保持原校验/调度含义；不重定义任何旧值或旧倍率。`CASE_DIFFICULTIES = [1,2,3,4,5]` 为只读常量。
+- **新层级轴可选**：`difficultyTier?: CaseDifficultyTier`，`CaseDifficultyTier = 'standard' | 'hard' | 'expert'`，`CASE_DIFFICULTY_TIERS` 固定此顺序。`CASE_DIFFICULTY_TIER_BANDS` 定义 `standard: 1–2`、`hard: 3–4`、`expert: 5`。这些英文枚举是内容数据/配置键，不新增医学名词。
+- **推导与覆盖**：`deriveCaseDifficultyTier(difficulty)` 只把旧数值映射到层级；`getCaseDifficultyTier({difficulty, difficultyTier?})` 在显式标签存在时使用显式值，否则使用推导值。`difficultyTier` 省略是正常旧包形态，不自动迁移文件或存档；`compileContentPack` 不重写作者数据，运行筛选/权重时读取有效层级。
+- **静态校验**：`difficultyTier` 出现时必须为三枚举之一，否则 `INVALID_CASE_DIFFICULTY_TIER`（`cases[i].difficultyTier`）。合法显式标签必须位于对应数值区间：standard ↔ 1–2、hard ↔ 3–4、expert ↔ 5；矛盾报 `CASE_DIFFICULTY_TIER_MISMATCH`（同路径）。非法数值继续由原难度校验拒绝。二者是同一病例的两条轴，不新增或删除原 `difficulty` 字段。
+- **非语义承诺**：`severity` 表示原调度维度，`rarity` 表示原稀有度，`difficulty/difficultyTier` 是作者对病例/遭遇工程复杂度的分层入口；三者互不替代。难度不能由“严重度自动推高”，工程不会凭 expert 标签生成额外病情、并发症、失败率、惩罚或时限。用例夹具只使用 `case-observation` 等合成 id，不写正式病例或医学结论。
+
+### 20.2 调度配置：筛选与倍率
+
+```ts
+interface CasePoolFilters {
+  tagsAny?: string[];
+  severities?: CaseSeverity[];
+  minDifficulty?: CaseDifficulty;
+  maxDifficulty?: CaseDifficulty;
+  difficultyTiers?: CaseDifficultyTier[]; // v0.8：省略/空数组不限；非空命中任一档
+}
+
+interface SchedulerWeights {
+  severity?: Record<string, number>;
+  rarity?: Record<string, number>;
+  difficulty?: Record<string, number>;       // 旧五档键，保留默认倍率表
+  difficultyTier?: Record<string, number>;   // v0.8：三档键，未列/未配该维度为 1
+}
+```
+
+- **过滤是准入条件**：`filters.difficultyTiers` 对有效层级取并集（命中任一即通过）；与 `minDifficulty/maxDifficulty` 的交集是“同时满足数值范围与层级集合”。`reviewStatus`、阶段、标签、严重度、事实、条件、变体可用性仍是原准入门槛，本功能不绕过其中任何一个。`difficultyTiers: []` 等同不限制。非数组或含未知值报 `INVALID_CASE_POOL_FILTERS`（定位 `nights[i].beats[j].filters.difficultyTiers`）；旧仅数值过滤完全不变。
+- **权重是可选乘法因子**：对通过准入门槛的候选，`multiplier = severity × rarity × difficulty × difficultyTier`（缺失维度/键均默认 1）；组合权重 = `definition.weight × multiplier`。原 `difficulty` 与 `difficultyTier` 同时存在时各自生效并相乘；任一因子为 0 则排除，不保留最小权重。整张 `weights` 省略仍为中性权重；不改变 RNG 算法、候选顺序或声明顺序累加算法。`scheduler.weights.difficultyTier` 仅允许有限非负数值，未知键（不在三档中）或负数/NaN/Infinity 报 `INVALID_SCHEDULER_WEIGHT`（`scheduler.weights.difficultyTier.<key>`）。
+- **为什么不用随机惩罚**：标签和倍率只影响“抽到哪种作者的病例”以及队列/概率配比，不会让一个病例在运行中随机变难。整体难度提高应由内容层面更多高复杂度遭遇/多重问题/演变/资源限制承载，并在抽样配置上向 hard/expert 倾斜；这些内容标准由 NAR、调研与 MED 定义，不由引擎硬编码。
+- **兼容性**：`ContentPack.schemaVersion` 仍为 1；新增字段全部可选，旧病例省略 `difficultyTier`、旧池省略 `difficultyTiers`、旧权重省略 `difficultyTier` 时行为与原版本相同。`GameState`/存档结构不新增字段；有效层级与倍率仅从同版本内容包确定性推导。演示占位包只为六例加显式 tier，不改数值 `difficulty`、原权重、文本、节点、选项、种子或抽取顺序。
+
+### 20.3 演示、测试、UI 只读接口与未做项
+
+- `src/content/demoPoolPack.ts`（合成开发夹具，非正式病例）显式标出四个 standard 与一个 hard（`case-urgent-call`），无 expert 示范病例；原 `scheduler.weights.difficulty` 五档倍率表不变，新增层级倍率默认全 1，因此不改变可玩占位抽取。`tests/difficulty.test.ts` 用内存内派生/修改的测试夹具验证三档权重/筛选，不向演示包新增正式内容。
+- 当前测试已实际通过：`npm run typecheck`；`npx vitest run tests/difficulty.test.ts tests/smoke.test.ts`（13 项：新 10 + 冒烟 3）。全量 `npm run check` 结果以本轮交付报告/CI 可复现输出为准，文档中的 115 项为全量通过后的基线。
+- 后续 UI/编辑器可只读调用公共导出的 `getCaseDifficultyTier(caseDefinition)` 取有效标签，并读取 `CASE_DIFFICULTY_TIERS` / `CASE_DIFFICULTY_TIER_BANDS` 做标签显示、图例或编辑选项；建议中文展示文案由 UI/内容负责人确定，例如“标准 / 进阶 / 高复杂度”只是可选占位译法，不是医学分级。本波**未**在可玩 HUD 显示标签、未提供难度切换开关/预设、未给编辑器加专用表单、未统计实际抽取分布，也未改动任何正式病例、剧情、数值平衡或医学审校入口。调度只影响抽中概率/准入，不强制整包在同夜全部覆盖各 tier；按池配额、冷却、互斥、回退等旧规则执行。
+- 后续工作包：`EDITOR-DIFFICULTY` 提供编辑器字段/层级可视化与 pool filters/weights 表单，复用 `validateContentPack` 错误；`NAR/MED-DIFFICULTY` 定义正式难度分层标准与专家/困难夹具（需审校、不做真实患者数据或既定医学评分）；`UI-DIFFICULTY` 显示标签及“概率配置，不是随机惩罚”的规则说明；`QA-DIFFICULTY` 做内容分布观察/配置预设的可复现统计；`ARCH` 仅在需要新增层级语义（例如预设原型、跨层升级、结局加权）时再立 ADR。

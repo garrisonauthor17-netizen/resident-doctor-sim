@@ -22,6 +22,41 @@ export type CaseRarity = (typeof CASE_RARITIES)[number];
 export const CASE_DIFFICULTIES = [1, 2, 3, 4, 5] as const;
 export type CaseDifficulty = (typeof CASE_DIFFICULTIES)[number];
 
+/**
+ * 病例的整体难度层级（D-021）。它是对既有 1–5 数值难度的粗粒度标签，
+ * 供内容标注、筛选、调度倍率与后续 UI 使用；不是医学严重度，也不代表
+ * 随机惩罚。层级只描述作者给遭遇设计的问题数量、演变与资源约束等，
+ * 这些内容由后续内容/医学审校定义，工程不推算、不自动加难。
+ */
+export const CASE_DIFFICULTY_TIERS = ['standard', 'hard', 'expert'] as const;
+export type CaseDifficultyTier = (typeof CASE_DIFFICULTY_TIERS)[number];
+
+/** 数值难度到层级的唯一默认映射；显式 difficultyTier 必须落在此范围内。 */
+export const CASE_DIFFICULTY_TIER_BANDS: Readonly<
+  Record<CaseDifficultyTier, { readonly min: CaseDifficulty; readonly max: CaseDifficulty }>
+> = {
+  standard: { min: 1, max: 2 },
+  hard: { min: 3, max: 4 },
+  expert: { min: 5, max: 5 },
+};
+
+/** 仅由旧式数值难度推导层级；用于未写 difficultyTier 的旧内容包。 */
+export function deriveCaseDifficultyTier(
+  difficulty: CaseDifficulty,
+): CaseDifficultyTier {
+  if (difficulty >= CASE_DIFFICULTY_TIER_BANDS.expert.min) return 'expert';
+  if (difficulty >= CASE_DIFFICULTY_TIER_BANDS.hard.min) return 'hard';
+  return 'standard';
+}
+
+/** 读取病例的有效层级：显式标注优先，其次才是旧式数值的推导结果。 */
+export function getCaseDifficultyTier(definition: {
+  difficulty: CaseDifficulty;
+  difficultyTier?: CaseDifficultyTier;
+}): CaseDifficultyTier {
+  return definition.difficultyTier ?? deriveCaseDifficultyTier(definition.difficulty);
+}
+
 /** 技术筛选值，不代替医学审校；默认只允许 approved。 */
 export const REVIEW_STATUSES = [
   'placeholder',
@@ -161,6 +196,11 @@ export interface CasePoolFilters {
   severities?: CaseSeverity[];
   minDifficulty?: CaseDifficulty;
   maxDifficulty?: CaseDifficulty;
+  /**
+   * D-021：按整体难度层级筛选，命中任一即可；省略或空数组表示不限层级。
+   * 与数值 min/max 同时出现时取交集；未标注层级的病例先按默认区间解析。
+   */
+  difficultyTiers?: CaseDifficultyTier[];
 }
 
 /** 固定主线、教学、交接或回退节点；沿本夜 nodes 中的选项链走到 null 后进入下一拍点。 */
@@ -211,6 +251,12 @@ export interface CaseDefinition {
   severity: CaseSeverity;
   rarity: CaseRarity;
   difficulty: CaseDifficulty;
+  /**
+   * D-021 可选的整体难度层级。省略时由 difficulty 按默认区间推导，旧内容包
+   * 无需迁移。显式值必须与 difficulty 所在区间一致，避免同一病例出现两套
+   * 矛盾标签；standard=1–2、hard=3–4、expert=5。
+   */
+  difficultyTier?: CaseDifficultyTier;
   /** 允许出现的夜班阶段标签；省略表示不限阶段。 */
   nightPhases?: string[];
   /** 基础抽取权重，必须大于 0；组合权重由 scheduler.weights 调制。 */
@@ -242,6 +288,11 @@ export interface SchedulerWeights {
   rarity?: Partial<Record<CaseRarity, number>>;
   /** 难度 1–5 的倍率，键为字符串 "1"…"5"；未列出的难度倍率为 1。 */
   difficulty?: Partial<Record<'1' | '2' | '3' | '4' | '5', number>>;
+  /**
+   * D-021 整体难度层级倍率；未列出的层级倍率为 1。与 difficulty 数值倍率
+   * 同时存在时分别相乘（不是二选一）；任一因子为 0 即不参与抽取。
+   */
+  difficultyTier?: Partial<Record<CaseDifficultyTier, number>>;
 }
 
 export interface SchedulerDefinition {

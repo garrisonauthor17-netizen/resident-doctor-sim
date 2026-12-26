@@ -1,6 +1,6 @@
 # 文件所有权与并行协作约定
 
-> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019 / D-020](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
+> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层）→ 第 0.8 波 D-021 难度分层最小实现（v0.8.0：可选三档标签、池筛选、配置倍率），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019 / D-020 / D-021](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
 
 ## 1. 总原则
 
@@ -330,3 +330,25 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 3. 主试玩入口在 v0.7 仍是早期合成夜班占位切片；职业轨道/标题预览与正式主线未接线。任何 UI、汇报或派工不得声称“最后一周主线已可玩/多科室已接入/转正后流程已实现”，直到 ENG-501/UI-501B/QA-501 验收。
 4. 所有名称、科室、班次、职位与数值仍为原创合成占位；不引入第三方素材/商标/真实医院制度原文/真实患者或员工数据。新增现实医学或制度主张交 MED-501，工程测试只证明机制。
 5. 公共契约（`career.ts` 类型、`src/index.ts`、主存档/ContentPack/GameState）变更先过 ARCH；`App.tsx`/全局 CSS 只能由主智能体指定的单一写入者修改。提交前跑范围相关测试，集成由 ARCH 跑 `npm run check`、`git diff --check`，报告以实际输出为准。
+
+## 9. v0.8 病例难度分层扩展（D-021；在 §3/§7/§8 路径隔离之上叠加）
+
+> 主人 2026-12-26 15:42 追加“可以调大病例的整体难度”。现行主角与排班口径仍以 §8/D-020 为准；本节仅分配 D-021 的元数据、筛选/倍率与后续难度内容/UI/编辑器/QA 路径。原则：工程承载标签和调度，医学/调研与内容负责人定义难度来源；不做随机惩罚、不写正式病例。
+
+| 路径 / 路径模式 | 唯一所有者 | v0.8 说明与边界 |
+| --- | --- | --- |
+| `src/content/schema.ts`、`src/content/validate.ts`、`src/engine/engine.ts`、`tests/difficulty.test.ts` | ARCH（v0.8 基线直接落盘；后续公共契约变更须 ARCH 评审；相关引擎/校验文件日常维护仍按 §3 的 ENG 路径） | 已增 `CASE_DIFFICULTY_TIERS`/`CASE_DIFFICULTY_TIER_BANDS`/`deriveCaseDifficultyTier`/`getCaseDifficultyTier`、`CaseDefinition.difficultyTier?`、`CasePoolFilters.difficultyTiers?`、`SchedulerWeights.difficultyTier?`、校验错误与只读加权/筛选；`tests/difficulty.test.ts` 归 ARCH，其他 Worker 新增黑盒测试放自己的 QA 目录，不并发改此文件 |
+| `src/content/demoPoolPack.ts` | v0.8 由 ARCH 仅补 6 个既有占位病例的显式 tier 元数据；日常维护仍按 §3/§5 的源文件归属 | 不改原 `difficulty`、scheduler 权重、文本、节点、选项、seed 或 RNG；其他 Worker 不得在该演示包塞正式高难病例/新医学术语。真实原创内容进入 NAR 正式/草稿目录并交 MED 审校 |
+| `src/index.ts`、`package.json`、`package-lock.json`、`public/manifest.webmanifest`、`index.html`、`README.md`、`docs/architecture.md`、`docs/decisions.md`、`docs/task-board.md`、`docs/ownership.md` | ARCH（本波直接同步；其他 Worker 不并发修改） | 版本 `0.8.0`、D-021、§20/§11/§9 与验证基线；`schemaVersion: 1` 不变，存档键/形状不变。标题页/HUD 不因版本同步自动显示难度；根文件/公共出口变更仍统一由 ARCH 处理 |
+| `content/drafts/difficulty/standards/**`（NAR 标准/示例草稿）、`content/reviews/difficulty/**`、`docs/medical/difficulty/**`、`scripts/medical/difficulty/**`、`tests/medical/difficulty/**` (MED) | NAR / MED 各自子线 | NAR 只写 `standards/**` 原创草稿/分层标准提案（多重问题、演变、资源限制等），不写真实病例/凭空造术语，不自行改 schema 或标 approved；MED 输出来源、适用边界、审校意见与缺口，不伪造指南、不把标签认证为现实医学分级；未来如诞生正式目录/台账，路径须先向 ARCH/主智能体报备 |
+| `src/ui/difficulty/**`、`tests/ui/difficulty/**`、`docs/ui/difficulty.md` | UI（难度展示子线，一个写入者） | 可立即用公共只读 `getCaseDifficultyTier`/常量制可访问的标签/图例/配置说明原型；不改 `App.tsx`/全局 CSS/引擎，不写开关/宣传主 HUD 已显示；正式挂载另由主智能体指定单一写入者/ARCH 集成 |
+| `src/editor/difficulty/**`、`content/drafts/difficulty/editor/**`（EDITOR 编辑草稿，与 NAR 的 `standards/**` 以三级子目录隔离）、`tests/editor/difficulty*`、`docs/editor/difficulty.md` | EDITOR（难度编辑子线） | 模块化表单/推导预览，只调 `validateContentPack` 和公共常量，不复制规则、不改未知字段、不自动标 tier/批准/落正式包；新根入口/依赖先提议，由 ARCH 集成；不写 `content/drafts/difficulty/standards/**`，禁止并发写同路径 |
+| `tests/qa/difficulty/**`、`tests/e2e/difficulty/**`、`docs/qa/difficulty.md`、`scripts/qa/difficulty/**` | QA（难度调度黑盒/分布验证） | 可立即写独立兼容/错误/统计测试与可复现脚本；只写自有路径，不改实现/夹具/既有测试，不放宽断言、不把单测/小样本当 E2E/医学证据；若有必要新增 npm 脚本或依赖，由 ARCH 改根配置 |
+| 未来按班次/职业预设、动态调难、分布仪表盘或难度-结局加权路径（尚未创建） | 提案归 CAREER/ENG/UI 各自领域；共享契约/集成归 ARCH | 先交提案并经 ARCH、NAR/MED 评审；不得偷改本波 `difficulty`/`difficultyTier` 的既有含义或在 render/RNG 中暗加惩罚；未经 ADR 不得写死“高难=扣血/失败率增加”等规则 |
+
+**v0.8 开工守则**
+
+1. 先读 D-021、架构 §20、任务板 §11 与本节；D-020 的主角/白班夜班/急诊主轴口径继续有效。难度三档是工程作者标签，不得标成医学定级、真实病情严重度或“专家认证”；所有示例只用原创合成内容。
+2. 公共字段/校验/倍率已被 `tests/difficulty.test.ts` 固定：旧字段必填且不改语义，新增可选字段默认不限/倍率 1，RNG 算法与候选顺序不改。发现边界 bug 给最小复现/建议补丁，由 ARCH 集中修改并跑全量。
+3. 任何“整体调难”只能由已审校内容与显式调度配置驱动，不是随机惩罚。工程测试/统计只证明配置生效，不证明病例更难、医学正确或最终平衡；NAR/MED 对难度来源与正式标准另行把关。
+4. 共享文件（`schema.ts`、`validate.ts`、`engine.ts`、`demoPoolPack.ts`、`src/index.ts`、`App.tsx`、全局 CSS、根配置/锁/文档）禁止并发抢写；原型/黑盒测试先在自有子目录完成。提交前跑范围内测试并报实际输出；最终集成由 ARCH 执行 `npm run check`、`git diff --check`、git/远端核验。

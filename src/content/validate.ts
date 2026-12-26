@@ -5,11 +5,13 @@ import {
 } from '../domain/types';
 import {
   CASE_DIFFICULTIES,
+  CASE_DIFFICULTY_TIERS,
   CASE_RARITIES,
   CASE_SEVERITIES,
   CASE_SOURCE_KINDS,
   COMPARISON_OPERATORS,
   CONTENT_SCHEMA_VERSION,
+  deriveCaseDifficultyTier,
   DEFAULT_CASE_DRAW,
   DERIVED_VALUE_IDS,
   MAX_CASES_PER_POOLED_NIGHT,
@@ -691,12 +693,13 @@ export function validateContentPack(input: unknown): ValidationResult {
           add('INVALID_SCHEDULER_WEIGHT', 'scheduler.weights', 'weights 必须是对象。');
         } else {
           const dimensions: Array<{
-            key: 'severity' | 'rarity' | 'difficulty';
+            key: 'severity' | 'rarity' | 'difficulty' | 'difficultyTier';
             keys: readonly string[];
           }> = [
             { key: 'severity', keys: CASE_SEVERITIES },
             { key: 'rarity', keys: CASE_RARITIES },
             { key: 'difficulty', keys: CASE_DIFFICULTIES.map(String) },
+            { key: 'difficultyTier', keys: CASE_DIFFICULTY_TIERS },
           ];
           for (const dimension of dimensions) {
             const rawWeights = scheduler.weights[dimension.key];
@@ -789,6 +792,25 @@ export function validateContentPack(input: unknown): ValidationResult {
         `${casePath}.difficulty`,
         `difficulty 必须是 ${CASE_DIFFICULTIES.join(' / ')} 的整数。`,
       );
+    }
+    if (raw.difficultyTier !== undefined) {
+      if (!isOneOf(raw.difficultyTier, CASE_DIFFICULTY_TIERS)) {
+        add(
+          'INVALID_CASE_DIFFICULTY_TIER',
+          `${casePath}.difficultyTier`,
+          `difficultyTier 必须是 ${CASE_DIFFICULTY_TIERS.join(' / ')} 或省略。`,
+        );
+      } else if (
+        isOneOf(raw.difficulty, CASE_DIFFICULTIES) &&
+        raw.difficultyTier !== deriveCaseDifficultyTier(raw.difficulty)
+      ) {
+        add(
+          'CASE_DIFFICULTY_TIER_MISMATCH',
+          `${casePath}.difficultyTier`,
+          `difficultyTier "${raw.difficultyTier}" 与 difficulty ${raw.difficulty} 不一致；` +
+            'standard 对应 1–2、hard 对应 3–4、expert 对应 5，或省略该字段按数值推导。',
+        );
+      }
     }
     if (!isRecord(raw.source)) {
       add('INVALID_CASE_SOURCE', `${casePath}.source`, 'source 必须声明来源类别、署名与许可。');
@@ -1286,6 +1308,20 @@ export function validateContentPack(input: unknown): ValidationResult {
                     'INVALID_CASE_POOL_FILTERS',
                     `${filtersPath}.severities`,
                     `severities 只能包含 ${CASE_SEVERITIES.join(' / ')}。`,
+                  );
+                }
+              }
+              if (filters.difficultyTiers !== undefined) {
+                if (
+                  !Array.isArray(filters.difficultyTiers) ||
+                  filters.difficultyTiers.some(
+                    (tier) => !isOneOf(tier, CASE_DIFFICULTY_TIERS),
+                  )
+                ) {
+                  add(
+                    'INVALID_CASE_POOL_FILTERS',
+                    `${filtersPath}.difficultyTiers`,
+                    `difficultyTiers 只能包含 ${CASE_DIFFICULTY_TIERS.join(' / ')}。`,
                   );
                 }
               }

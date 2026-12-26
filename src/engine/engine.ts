@@ -3,6 +3,7 @@ import {
   DEFAULT_CASE_DRAW,
   MAX_CASES_PER_POOLED_NIGHT,
   MIN_CASES_PER_POOLED_NIGHT,
+  getCaseDifficultyTier,
   type CaseDefinition,
   type CasePoolBeatDefinition,
   type CaseVariantDefinition,
@@ -317,6 +318,14 @@ function getWeightedPoolCandidates(
     ) {
       continue;
     }
+    const difficultyTier = getCaseDifficultyTier(definition);
+    if (
+      filters?.difficultyTiers !== undefined &&
+      filters.difficultyTiers.length > 0 &&
+      !filters.difficultyTiers.includes(difficultyTier)
+    ) {
+      continue;
+    }
     if (
       filters?.minDifficulty !== undefined &&
       definition.difficulty < filters.minDifficulty
@@ -372,11 +381,13 @@ function getWeightedPoolCandidates(
       weights?.difficulty?.[
         String(definition.difficulty) as keyof NonNullable<typeof weights.difficulty>
       ] ?? 1;
+    const difficultyTierMultiplier = weights?.difficultyTier?.[difficultyTier] ?? 1;
     const weight =
       definition.weight *
       severityMultiplier *
       rarityMultiplier *
-      difficultyMultiplier;
+      difficultyMultiplier *
+      difficultyTierMultiplier;
     if (Number.isFinite(weight) && weight > 0) {
       candidates.push({ definition, weight });
     }

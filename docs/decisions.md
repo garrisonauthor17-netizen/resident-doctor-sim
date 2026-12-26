@@ -1,6 +1,6 @@
 # 决策记录（Decision Log）
 
-> 记录日期：2026-12-26（第 0 波；第 0.1 波追加 D-015；第 0.2 波追加 D-016；第 0.3 波追加 D-017；第 0.4 波追加 D-018；第 0.5 波追加 D-019；第 0.6 波追加 D-020，按主人 15:40 最终口径更新现行定位）。状态分为：**主人决策**（来自项目主人/任务说明，不可由工作包擅改）、**已采纳**（已体现在代码，可由主智能体审阅后调整）、**待议**（尚未决定，不应假装已经完成）。修改已采纳决策时追加新条目并说明取代关系，不静默改写历史。
+> 记录日期：2026-12-26（第 0 波；第 0.1 波追加 D-015；第 0.2 波追加 D-016；第 0.3 波追加 D-017；第 0.4 波追加 D-018；第 0.5 波追加 D-019；第 0.6 波追加 D-020，按主人 15:40 最终口径更新现行定位；第 0.8 波追加 D-021，承载主人 15:42 的难度配置要求）。状态分为：**主人决策**（来自项目主人/任务说明，不可由工作包擅改）、**已采纳**（已体现在代码，可由主智能体审阅后调整）、**待议**（尚未决定，不应假装已经完成）。修改已采纳决策时追加新条目并说明取代关系，不静默改写历史。
 
 ## 快速索引
 
@@ -26,6 +26,7 @@
 | D-018 | 医生工作站基座：通用国内医院工作流的信息架构、医嘱/检查/会诊有状态事务、异步回传与审核留痕、防呆/无障碍及桥接契约 | 主人追加要求 → 架构决策 | 独立契约/参考内核已落地（第 0.4 波）；UI/目录/桥接/存档未完成 |
 | D-019 | 产品定位改为《规培医生》：多科室、多班次、多阶段的职业模拟；夜班降为班次类型之一；独立职业轨道内核与标题页静态预览落地 | 主人新增定位 → 架构决策 | 核心轨/目录已落地（第 0.5 波）；**现行主角/成长阶段与演示口径已由 D-020 取代**，主流程/存档/UI 接线未完成 |
 | D-020 | 最终定位修订：主角规培最后一周、即将转正；白夜同等重要、多科室轮换且急诊为主轴；仅初期规培受监督（前史/对照），当前末期在授权内承担一线工作；v0.7 契约/演示/UI/文档同步 | 主人最终口径 → 架构决策 | 契约/校验/演示/预览已更新并测试；正式内容、转正后阶段、主流程/存档接线未完成 |
+| D-021 | 整体难度可配置：五档旧数值兼容，新增 standard/hard/expert 作者标签、池筛选与独立倍率；只调度与标注，不随机惩罚、不定医学难度 | 主人追加要求 → 架构决策 | v0.8 最小实现、演示标签与测试已落地；正式分层标准、UI 展示与编辑器表单待后续 |
 
 ---
 
@@ -350,6 +351,26 @@
 **影响/迁移**：修改 `src/domain/career.ts`（授权 profiles、practice 与读模型）、`src/content/careerSchema.ts`（practice/轨道政策校验及主轴班次数修正为 `模板数 × repetitions`）、`src/content/demoCareerCatalog.ts`、`src/content/demoPoolPack.ts`（旧切片首节点说明与项目署名）、`src/content/demoPack.ts` 与 `tests/clinicalFixture.ts`（占位包/合成夹具的项目署名，不改变测试语义）、`src/content/clinicalSchema.ts`（角色注释）、`src/ui/App.tsx`、`src/styles/base.css`、`tests/career.test.ts`（10→13 项，原通用夹具未删除）；同步 `README.md`、`docs/architecture.md` §19 及旧现行措辞、`docs/task-board.md` §10 增补、`docs/ownership.md` §8 增补、`package.json`/`package-lock.json` 版本 0.7.0 与元数据。未修改公共主存档/旧包/依赖或引入第三方素材。验证以实际 `npm run check`、`git diff --check`、部署/远端核验记录为准。
 
 **取代/关联**：明确取代 D-019 中“从新入职起步/多阶段成长”的现行主角与演示口径，以及 D-001 原“新入职住院医师”当前适用描述；保留 D-001 的原创、非商业、长线多夜与开放/无固定终局方向，保留 D-002/D-003 原创与许可、D-004–D-011 技术与存档及所有权、D-012 医学审校、D-016–D-018 临床/培训/工作站基座、D-019 的独立职业轨道结构和兼容名。第 0 波“多夜班”、状态分层与开放结局契约仍服务早期占位切片与长线基座，但不再代表当前职业设定只发生在夜班。工作包与验收见 [task-board.md](./task-board.md) §10，路径归属见 [ownership.md](./ownership.md) §8，架构细节见 [architecture.md](./architecture.md) §19。
+
+---
+
+## D-021 病例整体难度可调：兼容旧数值的三档作者标签、筛选与倍率【主人追加要求（2026-12-26 15:42）→ 架构决策 · v0.8 最小实现已落地，正式难度标准/UI/编辑器待后续】
+
+**日期/背景**：2026-12-26。主人追加：“我们可以调大病例的整体难度。”要求把整体提高病例难度与可配置层级纳入正在进行的 rebrand/内容契约：预留病例/遭遇的难度或复杂度字段、支持按难度标注/筛选和后续 UI 显示；不写正式病例、不凭空增加医学术语；难度应来自多重问题、演变、资源限制等，由医学/调研 Worker 定义，工程只承载标签与调度，不做随机惩罚。
+
+**决定**：
+
+1. **两层轴并存、旧轴不迁移**：保留 `CaseDefinition.difficulty: 1..5` 及原 `scheduler.weights.difficulty` 语义；新增可选 `difficultyTier?: 'standard' | 'hard' | 'expert'`（`CASE_DIFFICULTY_TIERS`）。`CASE_DIFFICULTY_TIER_BANDS` 仅是本版工程约定的数值窗口：standard 1–2、hard 3–4、expert 5。`getCaseDifficultyTier` 有显式标签用显式值，否则按窗口确定性推导；`difficultyTier` 省略是受支持的正常旧包形态。`content schemaVersion` 仍为 1，不改 GameState、存档封套、RNG 算法或旧包。
+2. **静态校验作者数据**：显式 tier 非枚举 → `INVALID_CASE_DIFFICULTY_TIER`；合法 tier 与 numeric difficulty 窗口矛盾 → `CASE_DIFFICULTY_TIER_MISMATCH`；旧 `difficulty` 的非法值仍走既有校验。这里是结构一致性，不是把某个现实病例认定为某个医学难度等级。权重非法（包括层级表未知键、负数、非有限）→ `INVALID_SCHEDULER_WEIGHT`。
+3. **调度只做准入与权重**：`CasePoolFilters.difficultyTiers?` 非空时有效层级须命中任一档，与已有 `minDifficulty/maxDifficulty`、审校状态、阶段、标签、严重度、事实、条件等取交集；空/省略=不限。`SchedulerWeights.difficultyTier?` 与原 severity/rarity/difficulty 倍率独立相乘；未列键或整维省略=1，0 排除。保留整包 `weight > 0`、候选声明顺序、`randomValue × total` 单次抽样、不改 RNG/种子/冷却/互斥等规则。没有给标签附默认难度倍率，更没有随机增病、加伤、扣资源或罚时的机制。
+4. **整体调难的工程手段与内容边界**：后续可通过池筛选、显式正倍率（如给 hard/expert 配置更高权重）、以及内容侧增加高复杂度遭遇的比例来调整抽取构成；这些是可配置调度，不是保证每位玩家每夜固定遇到某档，也不把“整体提高”写死成硬惩罚。真正难度来自多重问题、演变、时间/资源限制、信息不全等临床与叙事设计，由 NAR／调研与 MED 定义、审校并给出证据；工程不新增医学术语、不写正式病例、不声称已设定正式难度标准或最佳配比。演示层级映射/测试倍率仅是合成机制样例，不是医学结论或最终平衡。
+5. **示例、UI 契约与诚实边界**：`demoPoolPack` 六个既有合成病例只补显式 tier 元数据（四 standard、一 hard、无 expert），不改 numeric difficulty、文本、选项、节点或旧权重；新增 `tests/difficulty.test.ts` 覆盖机制，测试的 expert 倍率只在内存夹具中。标题页、主流程 HUD 尚未展示 tier 或加难度开关；公共 `getCaseDifficultyTier`/常量可供后续 UI、编辑器与 QA 读取。整体提高案例难度已获主人授权，但本波是标签/配置最小实现，不是正式内容扩充。
+
+**理由**：旧数值标度及其调度倍率已被测试与占位包依赖，直接重定义会造成隐性回归；三层作者标签更便于后续内容分层、编辑与展示，保留旧五档并支持推导可平滑升级。把“提高难度”落实为明确可选的准入/加权配置，把“难度从何而来”留给医学与内容审校，避免工程伪医学或通过隐藏随机惩罚制造不公平。可选字段与默认 1 保证省略时不改变行为与确定性。
+
+**影响/迁移**：修改 `src/content/schema.ts`（tier 联合类型、窗口/推导读取函数、可选 CaseDefinition/Filter/Weights 字段）、`src/content/validate.ts`（新增校验错误）、`src/engine/engine.ts`（准入、独立倍率乘积）、`src/content/demoPoolPack.ts`（仅元数据标签）、`tests/difficulty.test.ts`（新增 10 项）；同步 `README.md`、`docs/architecture.md`（§4.6/4.7、§10–§12、§20）、`docs/task-board.md` §11、`docs/ownership.md` §9 与 `package.json`/lock 的版本 `0.8.0`。`src/index.ts` 已有通配导出覆盖新增公共声明，无须修改；`manifest.webmanifest` 与 `index.html` 没有版本字段，本波不改 UI 资源。元数据/版本同步不改行为。无需迁移旧内容或存档；旧测试完整保留。验证以实际 `npm run typecheck`、`npm test`、全量 `npm run check`、`git diff --check` 与远端核验为准。
+
+**取代/关联**：补充 D-015 的随机池权重与可选兼容扩展；不改变 D-004/D-005/D-006/D-009/D-010 的技术、数据契约、纯函数、存档与离线原则；不改变 D-012 医学审校责任、D-020 规培末期定位或既有临床/培训/工作站内核。若未来需要新的层级名称、自动调难机制、跨局动态难度、结局加权或医学校准量表，须另行提出并由内容/医学审校定标准，不修改本 ADR 的历史。架构细节见 [architecture.md](./architecture.md) §20，工作包见 [task-board.md](./task-board.md) §11，路径归属见 [ownership.md](./ownership.md) §9。
 
 ---
 
