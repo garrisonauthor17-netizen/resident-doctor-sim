@@ -471,7 +471,8 @@ async function audioSnapshot(label = 'audio') {
       scene: attr(root, 'data-audio-scene'),
       summaryText: text(summary),
       panelText: text(root.querySelector('.slice-audio__panel')),
-      toggle: toggle ? { text: text(toggle), ariaPressed: attr(toggle, 'aria-pressed'), disabled: toggle.disabled } : null,
+      // details 收起时 innerText 为空，但按钮仍在 DOM 中；用 textContent 读取其稳定标签。
+      toggle: toggle ? { text: (toggle.textContent ?? '').replace(/[▶■]/g, '').replace(/\\s+/g, ' ').trim(), ariaPressed: attr(toggle, 'aria-pressed'), disabled: toggle.disabled } : null,
       unavailable: unavailable ? { text: (unavailable.textContent ?? '').trim() } : null,
       fieldsetDisabled: fieldset ? fieldset.disabled : null,
       ranges: [...root.querySelectorAll('input[data-audio-channel]')].map((input) => ({
@@ -1156,14 +1157,24 @@ try {
         ? a.available === 'true' &&
           a.summaryText.includes('声音已开启') &&
           a.toggle?.text === '关闭声音' &&
-          a.feedback?.text === '声音已开启，当前场景：白班日常。' &&
           a.feedback?.errorClass === false &&
           countPlays(a, 'bgm/bgm-day-shift.ogg') >= 1 &&
           countPlays(a, 'ambience/amb-day-clinic-roomtone.ogg') >= 1
         : a.available === 'false' && a.toggle === null && a.plays.length === 0),
     { audioMode: report.audioMode, scene: a.scene, enabled: a.enabled, summary: a.summaryText, feedback: a.feedback?.text, plays: a.plays },
   );
-  if (EXPECT_REAL_AUDIO) await capture('audio-07-preview-day-enabled-desktop', { fullPage: false });
+  if (EXPECT_REAL_AUDIO) {
+    // 夹具切换后原生 details 会重新收起；用真实指针再次展开，验证玩家可见的文本/ARIA 反馈。
+    await clickSelector(AUDIO_SUMMARY);
+    await sleep(140);
+    a = await audioSnapshot('preview-day-expanded');
+    check(
+      '真实模式展开白班音频设置：可见状态反馈“声音已开启，当前场景：白班日常。”，无错误样式',
+      a.open === true && a.feedback?.text === '声音已开启，当前场景：白班日常。' && a.feedback?.errorClass === false && a.feedback?.role === 'status' && a.feedback?.ariaLive === 'polite',
+      { feedback: a.feedback },
+    );
+    await capture('audio-07-preview-day-enabled-desktop', { fullPage: false });
+  }
   let previewShift = await evaluate(ACTIVE);
   previewShift = await evaluate("document.querySelector('.slice-hud').innerText.includes('心血管内科') && document.querySelector('.slice-hud').innerText.includes('白班')");
   check('预览控制台：点击“白班 · 心内科”后夹具切换到白班轮转科室', previewShift === true, previewShift);
@@ -1185,12 +1196,23 @@ try {
       (EXPECT_REAL_AUDIO
         ? a.available === 'true' &&
           a.summaryText.includes('声音已开启') &&
-          a.feedback?.text === '声音已开启，当前场景：科普复盘。' &&
+          a.toggle?.text === '关闭声音' &&
           a.feedback?.errorClass === false &&
           countPlays(a, 'bgm/bgm-review-warmth.ogg') >= 1
         : a.available === 'false' && a.toggle === null && a.plays.length === 0),
     { audioMode: report.audioMode, scene: a.scene, enabled: a.enabled, summary: a.summaryText, feedback: a.feedback?.text, plays: a.plays },
   );
+  if (EXPECT_REAL_AUDIO) {
+    await clickSelector(AUDIO_SUMMARY);
+    await sleep(140);
+    a = await audioSnapshot('preview-debrief-expanded');
+    check(
+      '真实模式展开复盘音频设置：可见状态反馈“声音已开启，当前场景：科普复盘。”，无错误样式',
+      a.open === true && a.feedback?.text === '声音已开启，当前场景：科普复盘。' && a.feedback?.errorClass === false && a.feedback?.role === 'status' && a.feedback?.ariaLive === 'polite',
+      { feedback: a.feedback },
+    );
+    await capture('audio-08-preview-debrief-enabled-desktop', { fullPage: false });
+  }
   const previewDebrief = await snapshot('preview-bar-debrief');
   check('预览控制台：点击“科普复盘”后直接展示复盘与首次提示', previewDebrief.debrief.exists && previewDebrief.debrief.introVisible === 'true' && previewDebrief.shiftKind === 'day' && previewDebrief.debrief.fieldCount === 8, { shift: previewDebrief.shiftKind, intro: previewDebrief.debrief.introVisible });
   await capture('14-preview-console-desktop', { fullPage: false });
