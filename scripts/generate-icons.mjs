@@ -86,7 +86,7 @@ function renderIcon(size) {
       g = g * (1 - outer) + 195 * outer;
       b = b * (1 - outer) + 106 * outer;
 
-      // 未闭合的薄荷色表盘：右下留一道缺口。
+      // 持续轮转的薄荷色表盘：右下留一道缺口。
       const gapDistance = Math.abs(angle - 41);
       const gapMask = smooth((gapDistance - 12) / 3.2);
       const ring = smooth((0.0115 - Math.abs(radius - 0.254)) / unit) * gapMask;
@@ -94,7 +94,7 @@ function renderIcon(size) {
       g = g * (1 - ring) + 216 * ring;
       b = b * (1 - ring) + 182 * ring;
 
-      // 缺口处的琥珀色句点：夜班尚未画完。
+      // 缺口处的琥珀色句点：职业成长尚未画完。
       const dotRadius = Math.hypot(
         (u - 0.5) * size - Math.cos((43 * Math.PI) / 180) * 0.254 * size,
         (v - 0.5) * size - Math.sin((43 * Math.PI) / 180) * 0.254 * size,

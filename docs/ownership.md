@@ -1,6 +1,6 @@
 # 文件所有权与并行协作约定
 
-> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
+> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心与定位升级（v0.6.0，D-019），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
 
 ## 1. 总原则
 
@@ -98,6 +98,13 @@
 | 路径 | 说明 | 备注 |
 | --- | --- | --- |
 | `src/engine/workstationBridge.ts`、`src/engine/workstation/**`、`tests/workstation/bridge/**`（v0.5 未来新增） | 把工作站动作、逻辑时钟与事务回传接入运行态、随机病例池、临床时间线/诊断状态机、长期变量/线索与夜班拍点；产出只读工作台读模型与可回放事件日志；负责跨夜持久化/恢复与存档校验的接线配合 | 归 ENG；依赖 WSCORE 公共内核和 ARCH 契约。不得修改 `src/workstation/kernel.ts`；需要新的状态字段或调度语义先与 ARCH/WSCORE/CLIN 评审并记 ADR。未验收前，不宣称自动回传/跨夜调度/临床结局回写已接通 |
+
+### 3.2f CAREER — 规培职业轨道核心（v0.6 基线与后续接手，唯一写入）
+
+| 路径 | 说明 | 备注 |
+| --- | --- | --- |
+| `src/domain/career.ts`、`src/content/careerSchema.ts`、`tests/career.test.ts`、`tests/career/**`（后续） | 多科室/多班次/多阶段排班目录契约、静态校验、确定性时间线、逻辑时钟、班次推进与累计职业状态；仅合成夹具测试 | 本轮由 ARCH 落盘。后续可交 CAREER（或经主智能体同意由 ENG 兼管）唯一维护，**先验收 10 项测试再扩展**；夜班只是 `ShiftKind` 之一。不得在未过 ADR 时导入 React、存档、主叙事或临床/工作站状态；不得把演示夹具/时长写为真实规培制度或医学建议 |
+| `docs/career/**`（后续） | 职业轨道内核机制备忘、状态图、未决问题 | 接手 CAREER 后由该所有者写入；不存放真实人员/患者/医院数据，不改架构/决策/所有权/任务板 |
 
 ### 3.3 UI — UI/HUD 与惊悚演出（唯一写入）
 
@@ -276,3 +283,27 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 - [ ] 报告写清：完成项、变更文件、验证命令与结果、风险/未决、需要主智能体或 ARCH 处理的事项，并通过本人 `report.py` 交付。
 
 > 所有权冲突时：先停写冲突文件 → 报告主智能体 → 由主智能体裁定/ARCH 更新本文件 → 再继续。不要把冲突悄悄带进合并。
+
+## 7. v0.6 规培职业模拟新增/调整路径（D-019）
+
+> 本节优先级高于前文章节中仅针对旧 v0.5 基线的描述。旧模块/子目录的所有权不变，新增内容按此执行。职业轨道核心与主流程/UI/内容/审校拆开，避免所有 Worker 同时挤进 `career.ts` 或 `App.tsx`。
+
+| 路径 / 路径模式 | 唯一所有者 | 说明与边界 |
+| --- | --- | --- |
+| `src/domain/career.ts`、`src/content/careerSchema.ts`、`tests/career.test.ts`、`tests/career/**`、`docs/career/**` | CAREER（本波由 ARCH 落盘后交接；可经主智能体同意由 ENG 兼管） | 职业轨道纯契约/校验/内核与自己的测试机制。不得直接改 `src/index.ts`、`src/content/schema.ts`、`src/domain/state.ts`、`src/engine/**` 或 UI；所有公共导出/嵌入/桥接先过 ARCH + 相关所有者评审 |
+| `src/content/demoCareerCatalog.ts`、`package.json`、`package-lock.json`、`index.html`、`public/manifest.webmanifest`、`public/icon.svg`、`scripts/generate-icons.mjs` 注释、`README.md`、`docs/architecture.md`、`docs/decisions.md`、`docs/task-board.md`、`docs/ownership.md`、`src/index.ts`、根配置 | ARCH | v0.6 品牌/版本/清单/文档/公共出口；其他 Worker 不直接改。需要新导出时向 ARCH 提契约变更 |
+| `src/ui/App.tsx`、`src/styles/base.css`（v0.6 标题页/静态预览） | ARCH（本波落盘）；后续界面路线图 `src/ui/career/**`、`src/ui/schedule/**`、`tests/ui/career/**`、`docs/ui/career.md` | UI/CAREER-UI Worker 只写新子目录与自己的测试，先基于公共读模型做组件；**要改 `App.tsx`/全局 CSS 做正式挂载须由主智能体明确划给单一写入者或由 ARCH 集成**，不与其他 UI/WSCORE Worker 并发改 `App.tsx` |
+| `src/engine/careerBridge.ts`、`src/engine/career/**`、`tests/career-bridge/**`（未来） | ENG（或经主智能体指定由 CAREER 负责的独立桥接分支；同一文件只能一人写） | 未来把排班接入 `GameState.career?`、`ContentPack.career?`、存档校验、随机池/临床/培训/工作站调度与班次结算；先提交桥接 ADR（嵌入、版本迁移、时钟主从、确定性、权限）经 ARCH 与相关内核所有者评审，再写实现。旧 `src/persistence/save.ts`、`src/domain/state.ts`、`src/content/compile.ts`、`src/content/schema.ts` 的字段接线由 ARCH 配对修改或明确授权，ENG 不擅自直接改 |
+| `src/ui/workstation/**`、`src/ui/diagnosis/**`、`src/ui/career/**`、`src/ui/schedule/**`、`tests/ui/workstation/**`、`tests/ui/career/**`、`docs/ui/workstation.md`、`docs/ui/career.md` | UI 各子线（同一时间每个子目录一个写入者） | 诊室工作台/诊断呈现/职业 HUD/排班表各自子目录；不互相复写，不动 `App.tsx`/全局 CSS/内核。模拟数据、原创布局；不复制厂商软件、商标、真实 EMR/HIS 界面或真实患者数据 |
+| `content/cases/**`、`content/packs/**`、`content/drafts/career/**`、`content/career/**`、`content/bible/career/**`、`docs/narrative/career/**`、`tests/narrative/career/**` | NAR（职业/班次叙事子线；正式内容）；EDITOR 仅草稿目录 | 正式病例库、轮转事件、科室/阶段叙事与晋级/多结局场景文本；NAR 只写原创虚构内容，不写医学结论或真实制度断言，不自标审校通过。`demoCareerCatalog.ts` 与 `tests/career/Fixtures` 为合成夹具不可当正式内容 |
+| `src/editor/career/**`、`content/drafts/career/**`、`tests/editor/career*`、`docs/editor/career.md` | EDITOR（职业/班次编辑器子线） | 依赖 CAREER 稳定 schema 与 `validateCareerCatalog` 做目录/轮转/班次编辑、可视化时间线、引用校验、round-trip；只产草稿，不自动批准，不改内核/公共契约。工作台编辑器仍归原 EDITOR 子线 |
+| `content/reviews/career/**`、`docs/medical/career/**`、`scripts/medical/career/**`、`tests/medical/career/**` | MED（职业/科室内容审校） | 审校病例相关的医学表述、时长/急迫度/值班负荷等若作为现实医学或制度主张时的来源与适用边界；未审校不得 `approved`。不修改内核、UI 或正式内容，不把合成夹具当临床证据 |
+| `tests/qa/career/**`、`tests/e2e/career/**`、`docs/qa/career.md` | QA（职业轨道/排班/病人流转 E2E） | 黑盒验证多科室跨班次、非夜班推进、时钟/存档/读档/回放、键盘与响应式、无夜班目录、坏档/权限、静态离线构建与原创边界；只写测试/报告，不代改源码或放宽断言 |
+
+**v0.6 开工守则**
+
+1. 任何后续 Worker 先读 D-019、架构 §19 与本节；接手 CAREER 核心前由 ARCH/主智能体验收当前工作树并明确交接；未交接前 CAREER 核心仍归 ARCH。
+2. 职业轨道只作为独立纯内核存在；未完成桥接前，任何任务/汇报/UI 都不能写“多科室已接入主游戏/多班次已可玩”。主入口仍诚实标注早期夜班切片。
+3. 所有新增班次/科室/病例均为原创合成占位或经 MED 审校的原创虚构内容；禁止复制国内医院厂商软件界面、商标、字体、图标、真实医院制度原文或真实患者数据。医学数值与规则由 MED-401 审核，工程测试只证明机制，不证明医学正确性。
+4. 若需要修改 `src/domain/career.ts` 的公共类型、`src/index.ts` 出口或 `GameState`/存档形状：先向 ARCH 提契约变更与兼容/回归计划；`App.tsx` 与 `src/styles/base.css` 的正式多科室 UI 接入须由主智能体指定单一写入者或交 ARCH 集成，禁止与 CAREER-UI 子目录同时改同一文件。
+5. 提交前至少运行与改动范围匹配的测试；集成修改由 ARCH 运行 `npm run check` 与 `git diff --check`。报告列出实际命令与结果，不以“文档已写/消息已发”代替验收。

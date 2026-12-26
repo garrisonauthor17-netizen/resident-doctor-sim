@@ -1,8 +1,8 @@
 {
-  "name": "night-shift-unfinished",
-  "version": "0.5.0",
+  "name": "resident-doctor-sim",
+  "version": "0.6.0",
   "private": true,
-  "description": "《夜班未结束》：原创非商业 PC 浏览器文字决策游戏——多夜班长流程与开放结局的工程底座。",
+  "description": "《规培医生》：原创非商业 PC 浏览器职业模拟——多科室、多班次、多阶段的长线文字决策游戏工程底座。",
   "type": "module",
   "license": "MIT",
   "engines": {

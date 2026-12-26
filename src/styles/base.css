@@ -1170,6 +1170,110 @@ summary:focus-visible {
   }
 }
 
+/* 职业轨道静态预览：与早期夜班切片明确分区，不伪装成已接入的玩法。 */
+.title-track {
+  margin-top: 26px;
+  padding: 22px 24px 20px;
+  border: 1px solid var(--line);
+  background: rgba(7, 20, 17, 0.52);
+}
+
+.title-track__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 28px;
+  align-items: flex-end;
+}
+
+.title-track__head h2 {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  letter-spacing: 0.02em;
+}
+
+.title-track__head p {
+  max-width: 36em;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.75;
+}
+
+.title-track__head strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.track-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 7px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-preview li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 9px 10px;
+  border-left: 2px solid var(--line-strong);
+  background: rgba(15, 39, 33, 0.55);
+}
+
+.track-preview li[data-kind='night'] {
+  border-left-color: var(--accent);
+}
+
+.track-preview li span {
+  grid-row: 1 / 3;
+  align-self: start;
+  padding-top: 2px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.67rem;
+}
+
+.track-preview li b {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-preview li small {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 0.66rem;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title-track__foot {
+  margin: 14px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+
+@media (max-width: 640px) {
+  .title-track {
+    padding: 18px 16px;
+  }
+
+  .track-preview {
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  }
+}
+
 /* Wave 0.2: case pool scheduler, encounter card and beat indicator. */
 .seed-field {
   display: flex;

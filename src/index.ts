@@ -24,5 +24,8 @@ export * from './clinical/validateState';
 export * from './clinical/training';
 export * from './domain/workstation';
 export * from './workstation/kernel';
+export * from './domain/career';
+export * from './content/careerSchema';
+export * from './content/demoCareerCatalog';
 export * from './persistence/save';
 export * from './persistence/browserSaveStore';

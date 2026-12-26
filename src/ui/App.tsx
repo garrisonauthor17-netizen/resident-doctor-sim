@@ -2,12 +2,14 @@ import { useState, type ReactNode } from 'react';
 import {
   GameRuleError,
   applyChoice,
+  buildCareerTimeline,
   casePoolDemoPack,
   compileContentPack,
   continueFromOpenEnding,
   createBrowserSaveStore,
   createRun,
   createSaveEnvelope,
+  demoCareerCatalog,
   getActiveBeat,
   getActiveCaseContext,
   getChoiceAvailability,
@@ -23,6 +25,8 @@ import {
 } from '../index';
 
 const compiled = compileContentPack(casePoolDemoPack);
+const careerPreview = buildCareerTimeline(demoCareerCatalog);
+const nightShiftCount = careerPreview.filter((shift) => shift.kind === 'night').length;
 const AUTO_SLOT = 'autosave';
 
 const KIND_LABELS: Record<EndingKind, string> = {
@@ -125,32 +129,32 @@ function TitleScreen(props: {
         <div>
           <p className="kicker">ORIGINAL · NON-COMMERCIAL · PC BROWSER</p>
           <h1>
-            夜班
+            规培
             <br />
-            未结束
+            医生
             <span className="title-dot">。</span>
           </h1>
-          <p className="title-en">NIGHT SHIFT UNFINISHED</p>
+          <p className="title-en">RESIDENT DOCTOR SIMULATOR</p>
           <p className="title-lead">
-            一个虚构医院里的多夜班文字决策游戏。交班不等于结束，选择会被带进下一夜。
+            一个虚构医院里的多科室、多班次、多阶段职业模拟。从新入职到独立值班，成长不止发生在夜里。
           </p>
         </div>
         <div className="title-art" aria-hidden="true">
           <div className="title-art__grid" />
           <div className="title-art__code">
-            <span>SHIFT LOG // DEV BUILD</span>
-            <strong>23:47</strong>
-            <span>STATUS: UNFINISHED</span>
-            <span>NEXT NIGHT: PENDING</span>
+            <span>ROTATION LOG // DEV BUILD</span>
+            <strong>08:00</strong>
+            <span>STAGE: LEARNING</span>
+            <span>NEXT SHIFT: PENDING</span>
           </div>
           <div className="title-art__ring" />
         </div>
       </div>
 
       <div className="phase-note" role="note">
-        <strong>工程占位 · 随机病例池演示</strong>
+        <strong>工程占位 · 早期夜班切片</strong>
         <span>
-          当前内容包只含开发用占位病例、占位数值与占位结局，用于验证抽取、队列、变体与跨夜存档，不是正式剧情，也不构成任何医学结论。
+          下方试玩暂时只接入旧占位内容包：仍以夜班为场景验证抽取、队列、变体与跨夜存档。它不是完整规培流程；所有数值、病例与结局均为合成占位，不是正式剧情或医学结论。
         </span>
       </div>
 
@@ -180,7 +184,7 @@ function TitleScreen(props: {
           <small>种子与选择序列会写入存档；读档后沿用存档中的随机进度。</small>
         </label>
         <button type="button" className="btn btn--primary" onClick={props.onStart}>
-          {props.hasSave ? '用新种子从第一夜重新开始' : '开始占位流程'}
+          {props.hasSave ? '用新种子重启占位切片' : '进入占位切片'}
           <span aria-hidden="true">→</span>
         </button>
         <button
@@ -204,22 +208,45 @@ function TitleScreen(props: {
       <div className="title-features">
         <article>
           <span className="feature-index">01</span>
-          <h2>跨夜持续状态</h2>
-          <p>声誉、恐惧、疲劳、关系与长期线索随存档保留；夜班结束不清空。</p>
+          <h2>多科室职业轨道</h2>
+          <p>{demoCareerCatalog.stages.length} 个成长阶段、{demoCareerCatalog.departments.length} 个科室、{careerPreview.length} 个班次；休息、教学、门诊与日班同属职业主线。</p>
         </article>
         <article>
           <span className="feature-index">02</span>
-          <h2>病例池与固定拍点</h2>
-          <p>每天夜里按权重抽 2–4 例占位病例，固定简报与交班穿插其间；同夜队列与随机状态都会存档。</p>
+          <h2>多种班次，而非单一夜班</h2>
+          <p>占位轨道中仅有 {nightShiftCount} 个夜班。白班、门诊、查房、带教、交接与轮转休息都有独立班次记录和状态。</p>
         </article>
         <article>
           <span className="feature-index">03</span>
-          <h2>内容与引擎分离</h2>
-          <p>节点、条件、效果与结局是纯数据；界面只渲染运行态与内容包声明。</p>
+          <h2>状态、证据与长线成长</h2>
+          <p>跨班次保留职业状态；病例以行动事务推进，诊断假设随证据更新，结局是阶段节点而非唯一终点。</p>
         </article>
       </div>
+      <section className="title-track" aria-label="职业轨道预览">
+        <div className="title-track__head">
+          <div>
+            <span className="kicker">CAREER TRACK PREVIEW · SYNTHETIC FIXTURE</span>
+            <h2>从轮转开始的职业时间线</h2>
+          </div>
+          <p>
+            规培职业轨道内核已就绪；下面是开发夹具的静态预览，<strong>尚未接入可玩叙事</strong>。
+          </p>
+        </div>
+        <ol className="track-preview">
+          {careerPreview.map((shift, index) => (
+            <li key={shift.index} data-kind={shift.kind}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <b>{shift.label}</b>
+              <small>{shift.departmentLabel} · {shift.kind === 'night' ? '夜班' : '非夜班'}</small>
+            </li>
+          ))}
+        </ol>
+        <p className="title-track__foot">
+          预览纯属合成占位排班，不代表真实医院制度；试玩入口仍指向早期夜班切片，职业轨道与临床事务 UI 由后续工作包接入。
+        </p>
+      </section>
       <p className="title-foot">
-        点击“重新开始”会开启新的一局，并在第一次选择时覆盖本机自动存档。
+        点击“重启占位切片”会开启新的占位试玩，并在第一次选择时覆盖本机自动存档；旧版本地存档仍按原存储键兼容读取。
       </p>
     </main>
   );
@@ -237,8 +264,8 @@ function RunHud(props: { state: GameState }) {
   const facts = Object.entries(persistent.facts ?? {});
 
   return (
-    <aside className="hud" aria-label="夜班状态">
-      <Section title="夜班体征" aside="跨夜保留">
+    <aside className="hud" aria-label="医生状态">
+      <Section title="医生体征" aside="跨班次保留">
         <div className="meters">
           {numericVariables.map((definition) => (
             <Meter
@@ -607,7 +634,7 @@ export default function App() {
   }
   const phaseLabel =
     state.phase === 'in-night'
-      ? '夜班进行中'
+      ? '班次进行中'
       : state.phase === 'open-ended'
         ? '开放停顿'
         : '已收束';
@@ -629,15 +656,15 @@ export default function App() {
           }}
         >
           <span className="brand__mark" aria-hidden="true">
-            N/
+            R/
           </span>
           <span>
-            <strong>夜班未结束</strong>
-            <small>NIGHT SHIFT UNFINISHED · DEV BUILD</small>
+            <strong>规培医生</strong>
+            <small>RESIDENT DOCTOR SIMULATOR · DEV BUILD</small>
           </span>
         </button>
         <div className="topbar__meta">
-          <span className="dev-tag">开发占位包 · 非正式剧情</span>
+          <span className="dev-tag">早期夜班切片 · 非正式剧情</span>
           <span className="phase-pill">
             <i aria-hidden="true" />
             {phaseLabel}
@@ -647,7 +674,7 @@ export default function App() {
 
       <div className="run-strip">
         <div>
-          <span>当前 / 最近夜班</span>
+          <span>当前 / 最近班次</span>
           <strong>{currentNight?.title ?? '—'}</strong>
         </div>
         <div className="beat-indicator" aria-label="当前夜班拍点">
