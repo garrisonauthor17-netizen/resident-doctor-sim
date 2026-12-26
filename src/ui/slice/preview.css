@@ -1,0 +1,155 @@
+/* 仅用于 src/ui/slice/preview.html 的开发预览控制台，不属于游戏 UI 交付面。 */
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  background: #07110f;
+  color: #eef2ea;
+  font-family:
+    "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "PingFang SC", system-ui, sans-serif;
+  transition: padding-bottom 160ms ease;
+}
+
+body[data-preview-bar="on"] {
+  padding-bottom: 170px;
+}
+
+/* 阅读模拟：仅预览控制台切换复盘正文的字体，用于检查长文阅读观感。 */
+html[data-preview-font="serif"] .slice-debrief .slice-edu-section__body,
+html[data-preview-font="serif"] .slice-debrief .slice-edu-list,
+html[data-preview-font="serif"] .slice-debrief .slice-edu-sources {
+  font-family: var(--serif);
+}
+
+.preview-bar {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  width: min(1440px, calc(100vw - 24px));
+  max-height: 42vh;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid rgba(188, 218, 204, 0.32);
+  border-radius: 4px;
+  background: rgba(7, 17, 15, 0.96);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  color: #dbe7df;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+}
+
+.preview-bar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.preview-bar__brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: #f4c36a;
+  color: #211a0d;
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.preview-bar__label {
+  color: #9eafa6;
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.preview-bar__note {
+  color: #859a90;
+  font-size: 0.68rem;
+}
+
+.preview-bar button {
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid rgba(188, 218, 204, 0.24);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #dbe7df;
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.preview-bar button:hover {
+  border-color: #f4c36a;
+  color: #ffd98f;
+}
+
+.preview-bar button[aria-pressed="true"] {
+  border-color: #f4c36a;
+  background: rgba(244, 195, 106, 0.16);
+  color: #ffe2a9;
+}
+
+.preview-bar button:focus-visible,
+.preview-bar select:focus-visible {
+  outline: 2px solid #ffd98f;
+  outline-offset: 2px;
+}
+
+.preview-bar__select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  color: #9eafa6;
+  font-size: 0.69rem;
+}
+
+.preview-bar select {
+  min-height: 32px;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px solid rgba(188, 218, 204, 0.28);
+  border-radius: 2px;
+  background: #0c1a17;
+  color: #eef2ea;
+  font: inherit;
+  font-size: 0.72rem;
+}
+
+.preview-bar__reset {
+  margin-left: auto;
+  border-color: rgba(255, 142, 125, 0.38) !important;
+  color: #f6c6bc !important;
+}
+
+@media (max-width: 820px) {
+  body[data-preview-bar="on"] {
+    padding-bottom: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
