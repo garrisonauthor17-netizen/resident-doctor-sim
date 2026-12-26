@@ -18,6 +18,8 @@ const DIST = join(ROOT, 'dist', 'ui-slice-preview');
 const EVIDENCE = join(ROOT, 'src', 'ui', 'slice', 'evidence');
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const sleep = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
+// 默认验证未注入真实引擎时的诚实降级；整合分支构建时以 SLICE_AUDIO_EXPECT=real 跑真实音频冒烟。
+const EXPECT_REAL_AUDIO = process.env.SLICE_AUDIO_EXPECT === 'real';
 
 if (!existsSync(EDGE)) throw new Error(`找不到 Edge：${EDGE}`);
 if (!existsSync(join(DIST, 'preview.html'))) {
@@ -31,6 +33,7 @@ const report = {
   finishedAt: null,
   status: 'running',
   browser: null,
+  audioMode: EXPECT_REAL_AUDIO ? 'real-engine' : 'fallback-unavailable',
   userAgent: null,
   viewport: null,
   checks: [],
@@ -67,6 +70,8 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
 };
 const server = createServer(async (request, response) => {
   try {
@@ -223,6 +228,23 @@ await send('Page.enable');
 await send('Runtime.enable');
 await send('Log.enable');
 await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+// 观察真实音频引擎是否调用 HTMLMediaElement.play；探针不创建、不启用、不播放任何媒体。
+await send('Page.addScriptToEvaluateOnNewDocument', {
+  source: `(() => {
+    const probe = { plays: [] };
+    window.__sliceAudioProbe = probe;
+    const nativePlay = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function patchedPlay(...args) {
+      probe.plays.push({
+        src: this.currentSrc || this.src || '',
+        loop: Boolean(this.loop),
+        volume: Number(this.volume),
+        at: Date.now(),
+      });
+      return nativePlay.apply(this, args);
+    };
+  })();`,
+});
 
 let viewport = { width: 1440, height: 960 };
 async function setViewport(width, height, deviceScaleFactor = 1) {
@@ -247,11 +269,11 @@ function stateUrl(state, extra = '') {
   return `/preview.html?bar=0&state=${encodeURIComponent(JSON.stringify(state))}${extra}`;
 }
 
-async function capture(name, { fullPage = true, quality = 82 } = {}) {
+async function capture(name, { fullPage = true, quality = 82, resetScroll = true } = {}) {
   let params;
   let record;
   if (fullPage) {
-    await evaluate('window.scrollTo(0, 0)');
+    if (resetScroll) await evaluate('window.scrollTo(0, 0)');
     await sleep(80);
     const metrics = await send('Page.getLayoutMetrics');
     const content = metrics.cssContentSize ?? metrics.contentSize;
@@ -267,7 +289,7 @@ async function capture(name, { fullPage = true, quality = 82 } = {}) {
     };
     record = { name, file: `${name}.jpg`, width, height: limited, truncated: height > limited, fullPage: true };
   } else {
-    await evaluate('window.scrollTo(0, 0)');
+    if (resetScroll) await evaluate('window.scrollTo(0, 0)');
     await sleep(80);
     params = { format: 'jpeg', quality, fromSurface: true, captureBeyondViewport: false };
     record = { name, file: `${name}.jpg`, width: viewport.width, height: viewport.height, fullPage: false };
@@ -286,6 +308,8 @@ const KEYS = {
   ' ': { key: ' ', code: 'Space', vk: 32, text: ' ' },
   ArrowDown: { key: 'ArrowDown', code: 'ArrowDown', vk: 40 },
   ArrowUp: { key: 'ArrowUp', code: 'ArrowUp', vk: 38 },
+  ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', vk: 39 },
+  Home: { key: 'Home', code: 'Home', vk: 36 },
   Escape: { key: 'Escape', code: 'Escape', vk: 27 },
 };
 async function pressKey(name) {
@@ -421,6 +445,105 @@ async function snapshot(label) {
   })()`);
 }
 
+async function audioSnapshot(label = 'audio') {
+  return evaluate(`(() => {
+    const root = document.querySelector('[data-slice-audio]');
+    if (!root) return { label: ${JSON.stringify(label)}, exists: false };
+    const text = (el) => (el?.innerText ?? '').replace(/\\s+/g, ' ').trim();
+    const attr = (el, name) => el?.getAttribute(name) ?? null;
+    const toggle = root.querySelector('[data-slice-action="audio-toggle"]');
+    const unavailable = root.querySelector('[data-slice-action="audio-unavailable"]');
+    const fieldset = root.querySelector('fieldset.slice-audio__mix');
+    const summary = root.querySelector('summary');
+    const feedback = root.querySelector('[data-audio-feedback="true"]');
+    const probe = window.__sliceAudioProbe ?? { plays: [] };
+    const plays = probe.plays.map((entry) => ({
+      file: String(entry.src).split('/').slice(-2).join('/'),
+      loop: entry.loop,
+      volume: entry.volume,
+    }));
+    return {
+      label: ${JSON.stringify(label)},
+      exists: true,
+      open: root.open,
+      available: attr(root, 'data-audio-available'),
+      enabled: attr(root, 'data-audio-enabled'),
+      scene: attr(root, 'data-audio-scene'),
+      summaryText: text(summary),
+      panelText: text(root.querySelector('.slice-audio__panel')),
+      // details 收起时 innerText 为空，但按钮仍在 DOM 中；用 textContent 读取其稳定标签。
+      toggle: toggle ? { text: (toggle.textContent ?? '').replace(/[▶■]/g, '').replace(/\\s+/g, ' ').trim(), ariaPressed: attr(toggle, 'aria-pressed'), disabled: toggle.disabled } : null,
+      unavailable: unavailable ? { text: (unavailable.textContent ?? '').trim() } : null,
+      fieldsetDisabled: fieldset ? fieldset.disabled : null,
+      ranges: [...root.querySelectorAll('input[data-audio-channel]')].map((input) => ({
+        channel: input.getAttribute('data-audio-channel'),
+        value: input.value,
+        ariaLabel: input.getAttribute('aria-label'),
+        ariaValueText: input.getAttribute('aria-valuetext'),
+        disabled: input.disabled,
+        min: input.min,
+        max: input.max,
+        step: input.step,
+        labelText: text(input.closest('label')),
+      })),
+      feedback: feedback
+        ? {
+            role: attr(feedback, 'role'),
+            ariaLive: attr(feedback, 'aria-live'),
+            ariaAtomic: attr(feedback, 'aria-atomic'),
+            text: text(feedback),
+            errorClass: feedback.className.includes('--error'),
+          }
+        : null,
+      plays,
+      probeAvailable: Array.isArray(probe.plays),
+    };
+  })()`);
+}
+
+async function clickSelector(selector) {
+  const rect = await evaluate(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return null;
+    el.scrollIntoView({ block: 'center', inline: 'center' });
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  })()`);
+  if (!rect || rect.width <= 0 || rect.height <= 0) throw new Error(`无法点击不可见元素：${selector}`);
+  const x = Math.round((rect.left + rect.right) / 2);
+  const y = Math.round((rect.top + rect.bottom) / 2);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  await sleep(180);
+}
+
+async function clickPreviewButton(groupLabel, buttonText) {
+  const rect = await evaluate(`(() => {
+    const group = [...document.querySelectorAll('.preview-bar [role="group"]')].find(
+      (node) => node.getAttribute('aria-label') === ${JSON.stringify(groupLabel)},
+    );
+    const button = group
+      ? [...group.querySelectorAll('button')].find((node) => node.innerText.includes(${JSON.stringify(buttonText)}))
+      : null;
+    if (!button) return null;
+    const r = button.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  })()`);
+  if (!rect || rect.width <= 0 || rect.height <= 0) {
+    throw new Error(`找不到预览控制台按钮：${groupLabel} / ${buttonText}`);
+  }
+  const x = Math.round((rect.left + rect.right) / 2);
+  const y = Math.round((rect.top + rect.bottom) / 2);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  await sleep(180);
+}
+
+const AUDIO_SUMMARY = '[data-slice-audio] > summary';
+const AUDIO_TOGGLE = '[data-slice-audio] [data-slice-action="audio-toggle"]';
+
 let edgeCleanedUp = false;
 async function cleanup() {
   if (edgeCleanedUp) return;
@@ -466,9 +589,255 @@ try {
   checkOverflow('桌面初始遭遇', await evaluate(OVERFLOW));
   await capture('01-encounter-night-desktop');
 
+  // ───────────────────────── 1b. 音频设置入口：默认静音 / 真实手势开启 / 三通道 / 场景同步 / SFX / 降级 ─────────────────────────
+  const countPlays = (audioState, suffix) => audioState.plays.filter((entry) => entry.file.endsWith(suffix)).length;
+  let active = null;
+  let a = await audioSnapshot('initial-muted');
+  check(
+    '音频入口：HUD 内入口存在、默认静音、初始场景=风险收紧、无任何自动播放请求',
+    a.exists &&
+      a.open === false &&
+      a.available === String(EXPECT_REAL_AUDIO) &&
+      a.enabled === 'false' &&
+      a.scene === 'risk-tightening' &&
+      a.summaryText.includes('音频设置') &&
+      a.summaryText.includes(EXPECT_REAL_AUDIO ? '默认静音' : '音频未接入') &&
+      a.ranges.length === 3 &&
+      a.ranges.every((range) => range.disabled === !EXPECT_REAL_AUDIO) &&
+      a.plays.length === 0 &&
+      (EXPECT_REAL_AUDIO
+        ? a.toggle?.text === '开启声音' && a.toggle?.ariaPressed === 'false' && a.toggle?.disabled === false
+        : a.toggle === null && a.unavailable?.text.includes('音频引擎未接入')),
+    { audioMode: report.audioMode, available: a.available, enabled: a.enabled, scene: a.scene, summary: a.summaryText, toggle: a.toggle, unavailable: a.unavailable, ranges: a.ranges.map((range) => ({ channel: range.channel, disabled: range.disabled })), plays: a.plays },
+  );
+  await clickSelector(AUDIO_SUMMARY);
+  a = await audioSnapshot('expanded-muted');
+  check(
+    '音频入口：原生 details 通过真实指针点击展开，首屏可操作且不占满屏、不是 modal',
+    a.exists && a.open === true && a.feedback?.role === 'status' && a.feedback?.ariaLive === 'polite' && a.feedback?.ariaAtomic === 'true',
+    { open: a.open, feedback: a.feedback },
+  );
+  checkOverflow('桌面音频设置面板（展开）', await evaluate(OVERFLOW));
+
+  if (!EXPECT_REAL_AUDIO) {
+    check(
+      '音频降级（当前构建未含引擎）：明确显示“音频未接入 / 不会播放”，无开启按钮、fieldset 与三滑块全部禁用',
+      a.available === 'false' &&
+        a.enabled === 'false' &&
+        a.toggle === null &&
+        a.unavailable?.text.includes('音频引擎未接入 · 不会播放') &&
+        a.fieldsetDisabled === true &&
+        a.ranges.length === 3 &&
+        a.ranges.every((range) => range.disabled === true) &&
+        a.panelText.includes('本构建未包含音频引擎，所以不会播放声音') &&
+        a.feedback?.text === '音频引擎尚未接入当前构建，本预览保持静音。' &&
+        a.plays.length === 0,
+      { unavailable: a.unavailable, fieldsetDisabled: a.fieldsetDisabled, feedback: a.feedback?.text },
+    );
+    await capture('audio-01-fallback-desktop', { fullPage: false, resetScroll: false });
+  } else {
+    check(
+      '音频真实绑定：引擎可用、默认静音、按钮 aria-pressed=false、三通道启用且默认 0.6 / 0.5 / 0.75、滑块语义齐全',
+      a.available === 'true' &&
+        a.toggle?.text === '开启声音' &&
+        a.toggle?.ariaPressed === 'false' &&
+        a.toggle?.disabled === false &&
+        a.fieldsetDisabled === false &&
+        a.feedback?.text === '默认静音：点击“开启声音”后才会播放。' &&
+        a.ranges.length === 3 &&
+        JSON.stringify(a.ranges.map((range) => [range.channel, range.value, range.ariaValueText, range.min, range.max, range.step])) ===
+          JSON.stringify([
+            ['music', '0.6', '60%', '0', '1', '0.01'],
+            ['ambience', '0.5', '50%', '0', '1', '0.01'],
+            ['sfx', '0.75', '75%', '0', '1', '0.01'],
+          ]) &&
+        a.ranges.map((range) => range.ariaLabel).join('|') === '音乐音量|环境声音量|提示音音量' &&
+        a.plays.length === 0,
+      { toggle: a.toggle, ranges: a.ranges, feedback: a.feedback?.text, plays: a.plays },
+    );
+    await capture('audio-02-muted-expanded-desktop', { fullPage: false, resetScroll: false });
+
+    // 只有真实指针点击（受信用户手势）才 enable；静默期间不创建/播放媒体。
+    await clickSelector(AUDIO_TOGGLE);
+    await waitFor(
+      "document.querySelector('[data-slice-audio]')?.getAttribute('data-audio-enabled') === 'true' && window.__sliceAudioProbe.plays.some((p) => p.src.includes('bgm-risk-tightening.ogg'))",
+      8000,
+      '用户手势开启真实音频',
+    );
+    await sleep(260);
+    a = await audioSnapshot('enabled-risk');
+    check(
+      '音频开启（真实点击）：enabled=true、按钮变“关闭声音” aria-pressed=true、文本/ARIA 反馈当前场景=风险收紧',
+      a.enabled === 'true' &&
+        a.toggle?.text === '关闭声音' &&
+        a.toggle?.ariaPressed === 'true' &&
+        a.summaryText.includes('声音已开启') &&
+        a.feedback?.text.includes('声音已开启，当前场景：风险收紧') &&
+        a.feedback?.errorClass === false,
+      { toggle: a.toggle, feedback: a.feedback, summary: a.summaryText },
+    );
+    check(
+      '音频场景 setScene：开启后实际播放 risk-tightening 音乐与等待/时间层环境声，未播放白班或复盘曲目',
+      countPlays(a, 'bgm/bgm-risk-tightening.ogg') >= 1 &&
+        countPlays(a, 'ambience/amb-waiting-time-bed.ogg') >= 1 &&
+        countPlays(a, 'bgm-day-shift.ogg') === 0 &&
+        countPlays(a, 'bgm-review-warmth.ogg') === 0,
+      a.plays,
+    );
+    await capture('audio-03-enabled-risk-desktop', { fullPage: false, resetScroll: false });
+
+    // 三通道之一：真实键盘调整音乐音量，验证受控值、ARIA 百分比与真实控制器持久化。
+    await evaluate("document.querySelector('input[data-audio-channel=\"music\"]').focus()");
+    await pressKey('ArrowRight');
+    await waitFor("document.querySelector('input[data-audio-channel=\"music\"]').value === '0.61'", 4000, '音乐音量滑块键盘 +1 步');
+    a = await audioSnapshot('music-volume-61');
+    const musicRange = a.ranges.find((range) => range.channel === 'music');
+    const storedVolumes = await evaluate(`(() => {
+      try { return JSON.parse(localStorage.getItem('resident-doctor.audio.slice01.v1') || 'null'); } catch { return null; }
+    })()`);
+    check(
+      '三通道音量：真实键盘 ArrowRight 调整音乐 0.60→0.61，受控值/aria-valuetext/可见百分比同步，并写入真实音频存储',
+      musicRange?.value === '0.61' &&
+        musicRange?.ariaValueText === '61%' &&
+        musicRange?.labelText.includes('61%') &&
+        a.ranges.find((range) => range.channel === 'ambience')?.value === '0.5' &&
+        a.ranges.find((range) => range.channel === 'sfx')?.value === '0.75' &&
+        storedVolumes?.version === 1 &&
+        storedVolumes?.volumes?.music === 0.61 &&
+        storedVolumes?.volumes?.ambience === 0.5 &&
+        storedVolumes?.volumes?.sfx === 0.75,
+      { musicRange, storedVolumes },
+    );
+
+    // 关闭 / 再开启：关闭即停止（不再发出 play 请求），偏好保留，重新开启恢复。
+    const playsBeforeMute = a.plays.length;
+    await clickSelector(AUDIO_TOGGLE);
+    await waitFor("document.querySelector('[data-slice-audio]')?.getAttribute('data-audio-enabled') === 'false'", 6000, '关闭音频');
+    await sleep(180);
+    a = await audioSnapshot('muted-again');
+    check(
+      '音频关闭：按钮恢复“开启声音” aria-pressed=false、反馈“声音已关闭，音量偏好已保留”，静音后不再新增 play 请求',
+      a.enabled === 'false' &&
+        a.toggle?.text === '开启声音' &&
+        a.toggle?.ariaPressed === 'false' &&
+        a.feedback?.text === '声音已关闭，音量偏好已保留。' &&
+        a.ranges.find((range) => range.channel === 'music')?.value === '0.61' &&
+        a.plays.length === playsBeforeMute,
+      { toggle: a.toggle, feedback: a.feedback?.text, before: playsBeforeMute, after: a.plays.length },
+    );
+    const playsBeforeResume = a.plays.length;
+    await clickSelector(AUDIO_TOGGLE);
+    await waitFor("document.querySelector('[data-slice-audio]')?.getAttribute('data-audio-enabled') === 'true'", 6000, '重新开启音频');
+    await sleep(240);
+    a = await audioSnapshot('resumed');
+    check(
+      '音频重新开启：沿用已调音量，反馈恢复“声音已开启，当前场景：风险收紧”，再次请求播放 risk-tightening 场景音乐',
+      a.enabled === 'true' &&
+        a.feedback?.text.includes('声音已开启，当前场景：风险收紧') &&
+        a.feedback?.errorClass === false &&
+        a.ranges.find((range) => range.channel === 'music')?.value === '0.61' &&
+        a.plays.length > playsBeforeResume &&
+        a.plays.slice(playsBeforeResume).some((entry) => entry.file.endsWith('bgm/bgm-risk-tightening.ogg')),
+      { feedback: a.feedback, after: a.plays.slice(playsBeforeResume) },
+    );
+
+    // 真实 SFX 事件链：请示→检查/进入复盘→提示→翻页→结束/收束。全部用真实键盘操作，探针统计真实媒体 play 请求。
+    await clickSelector(AUDIO_SUMMARY);
+    a = await audioSnapshot('collapsed-before-sfx-flow');
+    check('音频面板可再次收起，开启状态保留', a.open === false && a.enabled === 'true', { open: a.open, enabled: a.enabled });
+    await clickSelector('.slice-case__title');
+    await sleep(100);
+    await pressKey('Tab');
+    active = await evaluate(ACTIVE);
+    check('真实音频流程：从正文标题起 Tab 到首个选项', active?.optionId === 'first-line', active);
+    await pressKey('ArrowDown');
+    active = await evaluate(ACTIVE);
+    check('真实音频流程：方向键移至请示审签', active?.optionId === 'escalation', active);
+    await pressKey('Enter');
+    await waitFor("!!document.querySelector('[data-selected-option=\"escalation\"]')", 5000, '真实音频流程选择请示');
+    await sleep(240);
+    a = await audioSnapshot('after-escalation-sfx');
+    check(
+      'SFX 请示/审签：选择请示触发 consult-request 一次，未重复、未误播一线确认音',
+      countPlays(a, 'sfx/sfx-08-consult-request.wav') === 1 &&
+        countPlays(a, 'sfx/sfx-02-confirm.wav') === 0 &&
+        a.feedback?.errorClass === false,
+      a.plays,
+    );
+    await capture('audio-04-escalation-sfx-desktop', { fullPage: false });
+    await pressKey('Tab');
+    active = await evaluate(ACTIVE);
+    check('真实音频流程：选择后 Tab 到结束本例按钮', active?.action === 'finish-case', active);
+    await pressKey('Enter');
+    await waitFor("!!document.querySelector('.slice-debrief')", 6000, '真实音频流程进入科普复盘');
+    await waitFor("window.__sliceAudioProbe.plays.some((p) => p.src.includes('bgm-review-warmth.ogg'))", 7000, '真实音频切换到复盘场景');
+    await sleep(260);
+    a = await audioSnapshot('after-enter-debrief');
+    check(
+      'SFX + 场景：结束本例进入复盘触发 review-enter 一次，场景切到 debrief 并实际播放复盘音乐',
+      countPlays(a, 'sfx/sfx-15-review-enter.wav') === 1 &&
+        a.scene === 'debrief' &&
+        countPlays(a, 'bgm/bgm-review-warmth.ogg') >= 1 &&
+        a.feedback?.errorClass === false,
+      { plays: a.plays, scene: a.scene, feedback: a.feedback?.text },
+    );
+    await pressKey('Tab');
+    await pressKey('Tab');
+    await pressKey('Tab');
+    active = await evaluate(ACTIVE);
+    check('真实音频流程：Tab×3 到首次提示“知道了”', active?.action === 'dismiss-intro', active);
+    await pressKey('Enter');
+    await waitFor("document.querySelector('.slice-debrief')?.getAttribute('data-intro-visible') === 'false'", 4000, '真实音频流程关闭首次提示');
+    await sleep(220);
+    a = await audioSnapshot('after-dismiss-intro');
+    check('SFX 提示：关闭首次提示触发中性提示 notice 一次', countPlays(a, 'sfx/sfx-04-neutral-notice.wav') === 1, a.plays);
+    await pressKey('Enter');
+    await waitFor("document.querySelector('[data-slice-field=\"diagnosis_plain\"]')?.getAttribute('data-expanded') === 'false'", 4000, '真实音频流程折叠字段');
+    await sleep(160);
+    await pressKey(' ');
+    await waitFor("document.querySelector('[data-slice-field=\"diagnosis_plain\"]')?.getAttribute('data-expanded') === 'true'", 4000, '真实音频流程展开字段');
+    await sleep(240);
+    a = await audioSnapshot('after-field-toggles');
+    check(
+      'SFX 翻页：折叠/展开科普字段各触发 page-turn 一次（共 2 次，未重复触发）',
+      countPlays(a, 'sfx/sfx-05-page-turn.wav') === 2,
+      a.plays,
+    );
+    for (let index = 1; index <= 7; index += 1) await pressKey('Tab');
+    await pressKey('Tab');
+    active = await evaluate(ACTIVE);
+    check('真实音频流程：Tab×8 到“继续（不强制阅读）”', active?.action === 'skip-footer', active);
+    await pressKey('Enter');
+    await waitFor("!!document.querySelector('.slice-summary')", 5000, '真实音频流程跳过科普');
+    await sleep(260);
+    a = await audioSnapshot('after-debrief-skip');
+    check(
+      'SFX 复盘跳过/收束：触发 review-complete 一次，音频保持开启且无错误反馈',
+      countPlays(a, 'sfx/sfx-16-review-complete.wav') === 1 &&
+        a.enabled === 'true' &&
+        a.feedback?.errorClass === false &&
+        a.scene === 'ending',
+      { counts: a.plays.reduce((acc, entry) => ({ ...acc, [entry.file]: (acc[entry.file] ?? 0) + 1 }), {}), enabled: a.enabled, scene: a.scene },
+    );
+    checkOverflow('真实音频 SFX 流程结束小结', await evaluate(OVERFLOW));
+  }
+
+  // 重载到干净初始态（真实音频只持久化音量，不持久化开启状态），再跑既有无音频依赖的键盘/复盘回归。
+  await open('/preview.html?bar=0');
+  a = await audioSnapshot('fresh-after-reload');
+  check(
+    '刷新后恢复默认静音（不自动恢复播放）：无新增 play，真实构建沿用已保存的音乐音量',
+    a.enabled === 'false' &&
+      a.plays.length === 0 &&
+      (EXPECT_REAL_AUDIO
+        ? a.available === 'true' && a.toggle?.text === '开启声音' && a.ranges.find((range) => range.channel === 'music')?.value === '0.61'
+        : a.available === 'false' && a.toggle === null),
+    { audioMode: report.audioMode, enabled: a.enabled, music: a.ranges.find((range) => range.channel === 'music')?.value, plays: a.plays },
+  );
+
   // ───────────────────────── 2. 仅键盘：Tab / 方向键 / Enter 选择 · 受控反馈与 HUD 联动 ─────────────────────────
   await pressKey('Tab');
-  let active = await evaluate(ACTIVE);
+  active = await evaluate(ACTIVE);
   check('键盘：第一次 Tab 聚焦第一个可用选项（跳过被禁用项不可达）', active?.optionId === 'first-line', active);
   const focusRing = await evaluate(FOCUS_STYLE);
   check('键盘：选项 focus-visible 焦点环可见（实线轮廓）', focusRing?.outlineStyle === 'solid' && parseFloat(focusRing.outlineWidth) >= 2, focusRing);
@@ -564,7 +933,10 @@ try {
   check('小结键盘：再 Tab 到“重新开始演示”', active?.action === 'restart-demo', active);
   await pressKey('Tab');
   active = await evaluate(ACTIVE);
-  check('小结键盘：第三次 Tab 到 HUD 的再次查看入口（reopen slot）', active?.action === 'reopen', active);
+  check('小结键盘：第三次 Tab 到 HUD 的原生音频设置入口（details/summary，可键盘展开）', active?.className.includes('slice-audio__summary') === true && active?.text.includes('音频设置'), active);
+  await pressKey('Tab');
+  active = await evaluate(ACTIVE);
+  check('小结键盘：第四次 Tab 到 HUD 的再次查看入口（reopen slot）', active?.action === 'reopen', active);
   await pressKey('Enter');
   await waitFor("!!document.querySelector('.slice-debrief')", 5000, '从 HUD 再次查看复盘');
   await sleep(180);
@@ -577,9 +949,9 @@ try {
   check('Esc：从再次查看的复盘直接跳过，结果为 skipped，焦点回到小结标题', s.outcome === 'skipped' && s.active?.className.includes('slice-summary__title') === true && s.summaryText.includes('已跳过科普'), s.active);
 
   // 从这次小结再次通过 HUD 打开，验证“收起复盘”同样关闭且不重复提示。
-  for (let index = 0; index < 3; index += 1) await pressKey('Tab');
+  for (let index = 0; index < 4; index += 1) await pressKey('Tab');
   active = await evaluate(ACTIVE);
-  check('Esc 后小结：Tab×3 再次到 HUD reopen 入口', active?.action === 'reopen', active);
+  check('Esc 后小结：Tab×4 再次到 HUD reopen 入口', active?.action === 'reopen', active);
   await pressKey('Enter');
   await waitFor("!!document.querySelector('.slice-debrief')", 5000, '再次打开复盘以验证收起');
   await sleep(160);
@@ -611,9 +983,9 @@ try {
   await sleep(120);
   s = await snapshot('skip-while-intro-visible');
   check('首次提示可见时直接跳过：结果 skipped，无阻断', s.outcome === 'skipped' && s.active?.className.includes('slice-summary__title') === true, s.outcome);
-  for (let index = 0; index < 3; index += 1) await pressKey('Tab');
+  for (let index = 0; index < 4; index += 1) await pressKey('Tab');
   active = await evaluate(ACTIVE);
-  check('跳过并再次查看：Tab×3 到 HUD reopen', active?.action === 'reopen', active);
+  check('跳过并再次查看：Tab×4 到 HUD reopen', active?.action === 'reopen', active);
   await pressKey('Enter');
   await waitFor("!!document.querySelector('.slice-debrief')", 5000, '跳过后的再次查看');
   await sleep(160);
@@ -640,6 +1012,26 @@ try {
   const narrowLayout = await evaluate(`(() => { const hud = document.querySelector('.slice-hud'); const stage = document.querySelector('.slice-stage'); return { stageWidth: Math.round(stage.getBoundingClientRect().width), hudColumns: getComputedStyle(hud).gridTemplateColumns.split(' ').length, hudTop: Math.round(hud.getBoundingClientRect().top + window.scrollY), hudWidth: Math.round(hud.getBoundingClientRect().width) }; })()`);
   check('窄屏遭遇：HUD 单列堆叠在工作区之后且不超出屏幕', narrowLayout.hudColumns === 1 && narrowLayout.stageWidth <= 390 && narrowLayout.hudWidth <= 390, narrowLayout);
   await capture('08-encounter-night-390');
+
+  // 窄屏音频入口：真实指针展开，检查三通道与入口在 390px 下可操作、无横向溢出。
+  await clickSelector(AUDIO_SUMMARY);
+  a = await audioSnapshot('narrow-audio-open');
+  const narrowAudioPanel = await evaluate(`(() => { const panel = document.querySelector('[data-slice-audio] .slice-audio__panel'); const summary = document.querySelector('[data-slice-audio] > summary'); const p = panel.getBoundingClientRect(); const s = summary.getBoundingClientRect(); return { panelLeft: Math.round(p.left), panelRight: Math.round(p.right), panelWidth: Math.round(p.width), summaryHeight: Math.round(s.height), panelHeight: Math.round(p.height) }; })()`);
+  check(
+    '窄屏 390px 音频面板：真实指针展开成功、三通道与 entry 完整、面板在视口内且 summary 触控高度≥44px',
+    a.exists &&
+      a.open === true &&
+      a.ranges.length === 3 &&
+      a.ranges.every((range) => range.disabled === !EXPECT_REAL_AUDIO) &&
+      a.plays.length === 0 &&
+      narrowAudioPanel.panelLeft >= 0 &&
+      narrowAudioPanel.panelRight <= 390 &&
+      narrowAudioPanel.panelWidth > 240 &&
+      narrowAudioPanel.summaryHeight >= 44,
+    { audioMode: report.audioMode, ...narrowAudioPanel, summary: a.summaryText },
+  );
+  checkOverflow('窄屏 390px 音频面板（展开）', await evaluate(OVERFLOW));
+  await capture('audio-05-narrow-390', { fullPage: false, resetScroll: false });
 
   await open(stateUrl({ phase: 'debrief', shift: 'night' }));
   s = await snapshot('narrow-debrief');
@@ -668,6 +1060,19 @@ try {
   check('字号放大 200%：遭遇选项完整、无横向溢出', s.optionCount === 5 && s.disabledOptionCount === 1, { optionCount: s.optionCount });
   checkOverflow('字号 200% 遭遇', await evaluate(OVERFLOW));
   await capture('11-encounter-zoom200', { quality: 80 });
+
+  await clickSelector(AUDIO_SUMMARY);
+  a = await audioSnapshot('zoom200-audio-open');
+  check(
+    '字号 200% 音频面板：真实指针展开，三通道与开关仍完整渲染（降级模式明确禁用）',
+    a.open === true &&
+      a.ranges.length === 3 &&
+      a.ranges.every((range) => range.disabled === !EXPECT_REAL_AUDIO) &&
+      a.fieldsetDisabled === !EXPECT_REAL_AUDIO,
+    { audioMode: report.audioMode, open: a.open, ranges: a.ranges.length, fieldsetDisabled: a.fieldsetDisabled },
+  );
+  checkOverflow('字号 200% 音频面板（展开）', await evaluate(OVERFLOW));
+  await capture('audio-06-zoom200', { fullPage: false, resetScroll: false, quality: 80 });
 
   await open(stateUrl({ phase: 'debrief', shift: 'night', fontScale: 2 }));
   s = await snapshot('zoom200-debrief');
@@ -718,14 +1123,96 @@ try {
   await open('/preview.html');
   const previewBar = await evaluate(`(() => { const bar = document.querySelector('.preview-bar'); return { exists: !!bar, label: bar?.getAttribute('aria-label') ?? '', buttons: bar ? bar.querySelectorAll('button').length : 0, selects: bar ? bar.querySelectorAll('select').length : 0 }; })()`);
   check('预览控制台：可见、可访问命名、包含夹具/阶段/缩放/阅读开关', previewBar.exists && previewBar.buttons >= 10 && previewBar.selects === 1 && previewBar.label.includes('原型预览控制台'), previewBar);
-  await evaluate(`(() => { const group = [...document.querySelectorAll('.preview-bar [role="group"]')].find((node) => node.getAttribute('aria-label') === '夹具班次'); const button = [...group.querySelectorAll('button')].find((node) => node.innerText.includes('白班')); button.click(); return true; })()`);
-  await waitFor("document.querySelector('.slice-shell')?.getAttribute('data-shift-kind') === 'day'", 4000, '预览控制台切换白班');
+  a = await audioSnapshot('preview-initial');
+  check(
+    '预览控制台初始：音频入口默认静音、场景=风险收紧、尚未发出播放请求',
+    a.exists && a.enabled === 'false' && a.scene === 'risk-tightening' && a.plays.length === 0,
+    { enabled: a.enabled, scene: a.scene, plays: a.plays },
+  );
+  if (EXPECT_REAL_AUDIO) {
+    await clickSelector(AUDIO_SUMMARY);
+    await clickSelector(AUDIO_TOGGLE);
+    await waitFor(
+      "document.querySelector('[data-slice-audio]')?.getAttribute('data-audio-enabled') === 'true' && window.__sliceAudioProbe.plays.some((p) => p.src.includes('bgm-risk-tightening.ogg'))",
+      8000,
+      '预览控制台真实开启音频',
+    );
+  }
+  await clickPreviewButton('夹具班次', '白班');
+  await waitFor(
+    "document.querySelector('.slice-shell')?.getAttribute('data-shift-kind') === 'day' && document.querySelector('[data-slice-audio]')?.getAttribute('data-audio-scene') === 'day-shift'",
+    5000,
+    '预览控制台切换白班并同步音频场景',
+  );
+  if (EXPECT_REAL_AUDIO) {
+    await waitFor("window.__sliceAudioProbe.plays.some((p) => p.src.includes('bgm-day-shift.ogg'))", 7000, '真实音频切到白班场景');
+  }
+  await sleep(260);
+  a = await audioSnapshot('preview-day');
+  check(
+    '按 UI 场景 setScene：切换白班心内后场景=day-shift，开启状态跨夹具保留；真实模式实际播放白班音乐与诊室环境声',
+    a.scene === 'day-shift' &&
+      a.enabled === String(EXPECT_REAL_AUDIO) &&
+      (EXPECT_REAL_AUDIO
+        ? a.available === 'true' &&
+          a.summaryText.includes('声音已开启') &&
+          a.toggle?.text === '关闭声音' &&
+          a.feedback?.errorClass === false &&
+          countPlays(a, 'bgm/bgm-day-shift.ogg') >= 1 &&
+          countPlays(a, 'ambience/amb-day-clinic-roomtone.ogg') >= 1
+        : a.available === 'false' && a.toggle === null && a.plays.length === 0),
+    { audioMode: report.audioMode, scene: a.scene, enabled: a.enabled, summary: a.summaryText, feedback: a.feedback?.text, plays: a.plays },
+  );
+  if (EXPECT_REAL_AUDIO) {
+    // 夹具切换后原生 details 会重新收起；用真实指针再次展开，验证玩家可见的文本/ARIA 反馈。
+    await clickSelector(AUDIO_SUMMARY);
+    await sleep(140);
+    a = await audioSnapshot('preview-day-expanded');
+    check(
+      '真实模式展开白班音频设置：可见状态反馈“声音已开启，当前场景：白班日常。”，无错误样式',
+      a.open === true && a.feedback?.text === '声音已开启，当前场景：白班日常。' && a.feedback?.errorClass === false && a.feedback?.role === 'status' && a.feedback?.ariaLive === 'polite',
+      { feedback: a.feedback },
+    );
+    await capture('audio-07-preview-day-enabled-desktop', { fullPage: false });
+  }
   let previewShift = await evaluate(ACTIVE);
   previewShift = await evaluate("document.querySelector('.slice-hud').innerText.includes('心血管内科') && document.querySelector('.slice-hud').innerText.includes('白班')");
   check('预览控制台：点击“白班 · 心内科”后夹具切换到白班轮转科室', previewShift === true, previewShift);
-  await evaluate(`(() => { const group = [...document.querySelectorAll('.preview-bar [role="group"]')].find((node) => node.getAttribute('aria-label') === '起始阶段'); const button = [...group.querySelectorAll('button')].find((node) => node.innerText.includes('科普复盘')); button.click(); return true; })()`);
-  await waitFor("!!document.querySelector('.slice-debrief')", 4000, '预览控制台切换科普复盘');
-  await sleep(140);
+  await clickPreviewButton('起始阶段', '科普复盘');
+  await waitFor(
+    "!!document.querySelector('.slice-debrief') && document.querySelector('[data-slice-audio]')?.getAttribute('data-audio-scene') === 'debrief'",
+    5000,
+    '预览控制台切换科普复盘并同步音频场景',
+  );
+  if (EXPECT_REAL_AUDIO) {
+    await waitFor("window.__sliceAudioProbe.plays.some((p) => p.src.includes('bgm-review-warmth.ogg'))", 7000, '真实音频切到复盘场景');
+  }
+  await sleep(220);
+  a = await audioSnapshot('preview-debrief');
+  check(
+    '按 UI 阶段 setScene：进入科普复盘后场景=debrief；真实模式实际播放复盘曲目，开启状态与无错误反馈保持',
+    a.scene === 'debrief' &&
+      a.enabled === String(EXPECT_REAL_AUDIO) &&
+      (EXPECT_REAL_AUDIO
+        ? a.available === 'true' &&
+          a.summaryText.includes('声音已开启') &&
+          a.toggle?.text === '关闭声音' &&
+          a.feedback?.errorClass === false &&
+          countPlays(a, 'bgm/bgm-review-warmth.ogg') >= 1
+        : a.available === 'false' && a.toggle === null && a.plays.length === 0),
+    { audioMode: report.audioMode, scene: a.scene, enabled: a.enabled, summary: a.summaryText, feedback: a.feedback?.text, plays: a.plays },
+  );
+  if (EXPECT_REAL_AUDIO) {
+    await clickSelector(AUDIO_SUMMARY);
+    await sleep(140);
+    a = await audioSnapshot('preview-debrief-expanded');
+    check(
+      '真实模式展开复盘音频设置：可见状态反馈“声音已开启，当前场景：科普复盘。”，无错误样式',
+      a.open === true && a.feedback?.text === '声音已开启，当前场景：科普复盘。' && a.feedback?.errorClass === false && a.feedback?.role === 'status' && a.feedback?.ariaLive === 'polite',
+      { feedback: a.feedback },
+    );
+    await capture('audio-08-preview-debrief-enabled-desktop', { fullPage: false });
+  }
   const previewDebrief = await snapshot('preview-bar-debrief');
   check('预览控制台：点击“科普复盘”后直接展示复盘与首次提示', previewDebrief.debrief.exists && previewDebrief.debrief.introVisible === 'true' && previewDebrief.shiftKind === 'day' && previewDebrief.debrief.fieldCount === 8, { shift: previewDebrief.shiftKind, intro: previewDebrief.debrief.introVisible });
   await capture('14-preview-console-desktop', { fullPage: false });
