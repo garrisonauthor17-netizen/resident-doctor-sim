@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import {
   GameRuleError,
+  acknowledgeCaseEducation,
   applyChoice,
   buildCareerTimeline,
-  casePoolDemoPack,
+  caseEducationDemoPack,
   compileContentPack,
   continueFromOpenEnding,
   createBrowserSaveStore,
@@ -16,6 +17,7 @@ import {
   getChoiceAvailability,
   getCurrentNode,
   getDisplayNightNumber,
+  getPendingCaseEducation,
   parseSave,
   serializeSave,
   type EndingDefinition,
@@ -25,8 +27,9 @@ import {
   type SaveStore,
   type ShiftKind,
 } from '../index';
+import { EducationView } from './EducationView';
 
-const compiled = compileContentPack(casePoolDemoPack);
+const compiled = compileContentPack(caseEducationDemoPack);
 const careerPreview = buildCareerTimeline(demoCareerCatalog);
 function requireCareerPractice() {
   const practice = getCareerPracticeOverview(demoCareerCatalog);
@@ -176,9 +179,9 @@ function TitleScreen(props: {
       </div>
 
       <div className="phase-note" role="note">
-        <strong>工程占位 · 早期夜班切片</strong>
+        <strong>工程占位 · 早期夜班切片 + 必读科普复盘</strong>
         <span>
-          下方试玩暂时只接入早期合成的夜班占位内容包，用来验证抽取、队列、变体与跨夜存档。它不是规培最后一周或多科室主线的正式内容；所有数值、病例与结局均为合成占位，不是正式剧情或医学结论。
+          下方试玩暂时只接入早期合成的夜班占位内容包，用来验证抽取、队列、变体、跨夜存档与必读复盘。现在每个病例结束时会展示“病例科普与复盘”的占位页，确认读完才继续；它不是规培最后一周或多科室主线的正式内容，所有数值、病例、复盘与结局均为合成占位，不是正式剧情或医学结论。
         </span>
       </div>
 
@@ -601,7 +604,9 @@ export default function App() {
     if (!state) return;
     try {
       const next = applyChoice(state, compiled, choiceId);
-      if (next.phase === 'in-night' && next.night) {
+      if (getPendingCaseEducation(next, compiled)) {
+        commit(next, '本例处置已结算；请先读完“病例科普与复盘”并确认继续。');
+      } else if (next.phase === 'in-night' && next.night) {
         const node = getCurrentNode(next, compiled);
         commit(next, node ? `已进入「${node.title ?? node.id}」。` : '已记录选择。');
       } else if (next.phase === 'in-night') {
@@ -609,6 +614,21 @@ export default function App() {
       } else {
         commit(next, '本夜已结算，跨夜状态保留。');
       }
+    } catch (error) {
+      setErrors([errorText(error)]);
+    }
+  }
+
+  function acknowledgeEducation(): void {
+    if (!state) return;
+    try {
+      const next = acknowledgeCaseEducation(state, compiled);
+      commit(
+        next,
+        next.phase === 'in-night'
+          ? '已确认读完病例科普与复盘，继续当前占位流程。'
+          : '已确认读完病例科普与复盘，本段夜班已结算。',
+      );
     } catch (error) {
       setErrors([errorText(error)]);
     }
@@ -645,19 +665,23 @@ export default function App() {
   let choices: ReturnType<typeof getChoiceAvailability> = [];
   let activeBeat: ReturnType<typeof getActiveBeat> = null;
   let activeCaseContext: ReturnType<typeof getActiveCaseContext> = null;
+  let pendingEducation: ReturnType<typeof getPendingCaseEducation> = null;
   if (active) {
     try {
       currentNode = getCurrentNode(state, compiled);
       choices = getChoiceAvailability(state, compiled);
       activeBeat = getActiveBeat(state, compiled);
       activeCaseContext = getActiveCaseContext(state, compiled);
+      pendingEducation = getPendingCaseEducation(state, compiled);
     } catch (error) {
       choices = [];
       currentNode = null;
     }
   }
   const phaseLabel =
-    state.phase === 'in-night'
+    pendingEducation
+      ? '科普复盘待确认'
+      : state.phase === 'in-night'
       ? '班次进行中'
       : state.phase === 'open-ended'
         ? '开放停顿'
@@ -688,7 +712,7 @@ export default function App() {
           </span>
         </button>
         <div className="topbar__meta">
-          <span className="dev-tag">早期夜班切片 · 非正式剧情</span>
+          <span className="dev-tag">早期夜班切片 · 科普复盘占位</span>
           <span className="phase-pill">
             <i aria-hidden="true" />
             {phaseLabel}
@@ -768,7 +792,9 @@ export default function App() {
 
       <main className="play-layout">
         <div className="stage">
-          {active && currentNode ? (
+          {active && pendingEducation ? (
+            <EducationView pending={pendingEducation} onAcknowledge={acknowledgeEducation} />
+          ) : active && currentNode ? (
             <article className="event-card">
               {activeCaseContext ? (
                 <section className="case-card" aria-label="当前病例遭遇">

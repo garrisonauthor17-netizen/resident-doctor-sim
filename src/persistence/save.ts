@@ -1,5 +1,6 @@
 import type { CompiledContentPack } from '../content/compile';
 import {
+  CASE_ENCOUNTER_STAGES,
   RNG_ALGORITHM,
   SAVE_SCHEMA_VERSION,
   cloneState,
@@ -165,6 +166,23 @@ export function validateStoredState(
     if (!isIntegerAtLeast(raw.decisionsMade, 0)) {
       add('INVALID_CASE_ENCOUNTER', `${path}.decisionsMade`, 'decisionsMade 必须是非负整数。');
       valid = false;
+    }
+    if (raw.stage !== undefined) {
+      if (!isOneOf(raw.stage, CASE_ENCOUNTER_STAGES)) {
+        add(
+          'INVALID_CASE_ENCOUNTER',
+          `${path}.stage`,
+          `stage 必须是 ${CASE_ENCOUNTER_STAGES.join(' / ')}。`,
+        );
+        valid = false;
+      } else if (raw.stage === 'awaiting-education' && caseDefinition?.education === undefined) {
+        add(
+          'INVALID_CASE_ENCOUNTER',
+          `${path}.stage`,
+          'awaiting-education 只能用于声明了 education 的病例。',
+        );
+        valid = false;
+      }
     }
     return valid;
   };

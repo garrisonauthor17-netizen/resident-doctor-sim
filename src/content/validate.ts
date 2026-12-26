@@ -88,6 +88,89 @@ function valueMatchesType(value: unknown, type: ValueType): boolean {
   }
 }
 
+type AddIssue = (
+  code: string,
+  path: string,
+  message: string,
+  severity?: IssueSeverity,
+) => void;
+
+/**
+ * D-022 科普与复盘的结构校验。只在病例声明 education 时调用；
+ * 缺省保持旧内容包/旧夹具兼容，不在这里判断文本的医学正确性。
+ */
+function validateCaseEducation(value: unknown, path: string, add: AddIssue): void {
+  if (!isRecord(value)) {
+    add('INVALID_CASE_EDUCATION', path, 'education 必须是对象。');
+    return;
+  }
+  if (value.title !== undefined && !isNonEmptyString(value.title)) {
+    add('INVALID_CASE_EDUCATION', `${path}.title`, 'title 若提供必须是非空字符串。');
+  }
+  for (const field of ['diagnosis_plain', 'seek_care_now', 'scope_disclaimer'] as const) {
+    if (!isNonEmptyString(value[field])) {
+      add('INVALID_CASE_EDUCATION', `${path}.${field}`, `${field} 必须是非空字符串。`);
+    }
+  }
+  const validateTextList = (field: string, required: boolean): void => {
+    const list = value[field];
+    if (list === undefined && !required) return;
+    if (!Array.isArray(list) || (required && list.length === 0)) {
+      add(
+        'INVALID_CASE_EDUCATION',
+        `${path}.${field}`,
+        `${field} 必须是${required ? '至少一条' : ''}非空文本数组${required ? '' : '（可省略）'}。`,
+      );
+      return;
+    }
+    list.forEach((item, index) => {
+      if (!isNonEmptyString(item)) {
+        add('INVALID_CASE_EDUCATION', `${path}.${field}[${index}]`, `${field} 的每一项都必须是非空字符串。`);
+      }
+    });
+  };
+  validateTextList('red_flags', true);
+  validateTextList('reasoning', true);
+  validateTextList('pitfalls', true);
+  validateTextList('curiosities', false);
+
+  const sources = value.source_refs;
+  if (!Array.isArray(sources)) {
+    add('INVALID_CASE_EDUCATION', `${path}.source_refs`, 'source_refs 必须是来源条目数组。');
+  } else {
+    const sourceIds = new Set<string>();
+    sources.forEach((source, index) => {
+      const sourcePath = `${path}.source_refs[${index}]`;
+      if (!isRecord(source)) {
+        add('INVALID_CASE_EDUCATION', sourcePath, '来源条目必须是对象。');
+        return;
+      }
+      if (!isNonEmptyString(source.id)) {
+        add('INVALID_CASE_EDUCATION', `${sourcePath}.id`, '来源 id 必须是非空字符串。');
+      } else if (sourceIds.has(source.id)) {
+        add('INVALID_CASE_EDUCATION', `${sourcePath}.id`, `来源 id "${source.id}" 在同一段 education 内重复。`);
+      } else {
+        sourceIds.add(source.id);
+      }
+      if (!isNonEmptyString(source.citation)) {
+        add('INVALID_CASE_EDUCATION', `${sourcePath}.citation`, 'citation 必须是非空字符串。');
+      }
+      if (source.locator !== undefined && !isNonEmptyString(source.locator)) {
+        add('INVALID_CASE_EDUCATION', `${sourcePath}.locator`, 'locator 若提供必须是非空字符串。');
+      }
+    });
+  }
+  if (!isOneOf(value.review_status, REVIEW_STATUSES)) {
+    add(
+      'INVALID_EDUCATION_REVIEW_STATUS',
+      `${path}.review_status`,
+      `review_status 必须是 ${REVIEW_STATUSES.join(' / ')}。`,
+    );
+  } else if (value.review_status === 'approved' && Array.isArray(sources) && sources.length === 0) {
+    add('EDUCATION_SOURCES_REQUIRED', `${path}.source_refs`, 'review_status=approved 的科普复盘至少需要一条来源。');
+  }
+}
+
 /**
  * 纯数据校验：返回全部问题，不抛异常，不修改输入。
  * compileContentPack 会将任何 error 聚合为 ContentPackValidationError。
@@ -937,6 +1020,9 @@ export function validateContentPack(input: unknown): ValidationResult {
         `${casePath}.reviewStatus`,
         `reviewStatus 必须是 ${REVIEW_STATUSES.join(' / ')}。`,
       );
+    }
+    if (raw.education !== undefined) {
+      validateCaseEducation(raw.education, `${casePath}.education`, add);
     }
 
     const variants = Array.isArray(raw.variants) ? raw.variants : [];

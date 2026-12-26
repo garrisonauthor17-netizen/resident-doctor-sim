@@ -1,6 +1,6 @@
 # 文件所有权与并行协作约定
 
-> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层）→ 第 0.8 波 D-021 难度分层最小实现（v0.8.0：可选三档标签、池筛选、配置倍率），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019 / D-020 / D-021](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
+> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层）→ 第 0.8 波 D-021 难度分层最小实现（v0.8.0：可选三档标签、池筛选、配置倍率）→ 第 0.9 波 D-022 病例后必读科普复盘（v0.9.0：科普/审校来源契约、待读状态机、占位演示与界面），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019 / D-020 / D-021 / D-022](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
 
 ## 1. 总原则
 
@@ -329,7 +329,7 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 2. 现行“一线授权”只指职业阶段权限，不等于不受约束或无限执业；具体动作继续按角色∩阶段∩岗位、临床/工作站规则与 MED 审校。UI/示例/文档不得把最后一周写成第一年，也不得把演示 16 班结束写成唯一终局。
 3. 主试玩入口在 v0.7 仍是早期合成夜班占位切片；职业轨道/标题预览与正式主线未接线。任何 UI、汇报或派工不得声称“最后一周主线已可玩/多科室已接入/转正后流程已实现”，直到 ENG-501/UI-501B/QA-501 验收。
 4. 所有名称、科室、班次、职位与数值仍为原创合成占位；不引入第三方素材/商标/真实医院制度原文/真实患者或员工数据。新增现实医学或制度主张交 MED-501，工程测试只证明机制。
-5. 公共契约（`career.ts` 类型、`src/index.ts`、主存档/ContentPack/GameState）变更先过 ARCH；`App.tsx`/全局 CSS 只能由主智能体指定的单一写入者修改。提交前跑范围相关测试，集成由 ARCH 跑 `npm run check`、`git diff --check`，报告以实际输出为准。
+5. 公共契约（`career.ts` 类型、`src/index.ts`、主存档/ContentPack/GameState）变更先过 ARCH；`App.tsx`/全局 CSS 只能由主智能体指定的单一写入者修改。提交前跑范围相关测试，集成由 ARCH 跑 `npm run check`、`git diff --check`，报告以实际输出为准。v0.9 的 D-022 科普入口也遵循这一单写入者规则，具体路径见 §10。
 
 ## 9. v0.8 病例难度分层扩展（D-021；在 §3/§7/§8 路径隔离之上叠加）
 
@@ -352,3 +352,26 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 2. 公共字段/校验/倍率已被 `tests/difficulty.test.ts` 固定：旧字段必填且不改语义，新增可选字段默认不限/倍率 1，RNG 算法与候选顺序不改。发现边界 bug 给最小复现/建议补丁，由 ARCH 集中修改并跑全量。
 3. 任何“整体调难”只能由已审校内容与显式调度配置驱动，不是随机惩罚。工程测试/统计只证明配置生效，不证明病例更难、医学正确或最终平衡；NAR/MED 对难度来源与正式标准另行把关。
 4. 共享文件（`schema.ts`、`validate.ts`、`engine.ts`、`demoPoolPack.ts`、`src/index.ts`、`App.tsx`、全局 CSS、根配置/锁/文档）禁止并发抢写；原型/黑盒测试先在自有子目录完成。提交前跑范围内测试并报实际输出；最终集成由 ARCH 执行 `npm run check`、`git diff --check`、git/远端核验。
+
+## 10. v0.9 病例后必读科普复盘扩展（D-022；在 §3/§7/§8/§9 路径隔离之上叠加）
+
+> 主人追加“冷门知识可以少量加入，但【病例结束要加上科普】”。D-020 定位与 D-021 难度规则均继续有效；本节分配 D-022 的科普契约、必读流程、占位界面及后续正式内容/审校/编辑/UI/QA 的路径。原则：工程只承载文本、审校元数据与状态机，不编造医学知识或冷知识、不把结构合法当作已审校；NAR 与 MED 分属各自路径，不并发写共享实现。
+
+| 路径 / 路径模式 | 唯一所有者 | v0.9 说明与边界 |
+| --- | --- | --- |
+| `src/content/schema.ts`、`src/content/validate.ts`、`src/domain/state.ts`、`src/engine/errors.ts`、`src/engine/engine.ts`、`src/persistence/save.ts`、`src/index.ts`、`tests/education.test.ts` | ARCH（本波直接落盘公共契约与实现；日常按 §3 维护，其他 Worker 不并发改） | 已增 `EducationSourceReference`/`CaseEducationDefinition`、`CaseDefinition.education?`、`CaseEncounterStage`/`ActiveCaseEncounter.stage?`、科普校验与错误码、`awaiting-education` 拦截、`getPendingCaseEducation`/`acknowledgeCaseEducation`、存档严格校验与公共导出；本文件 43 项测试归 ARCH，其他 Worker 的独立验证放 QA/各自目录。任何 schema/校验/状态机扩展先给 ARCH 提最小契约变更请求 |
+| `src/content/demoEducationPack.ts`、`src/ui/EducationView.tsx`、`src/ui/App.tsx`、`src/styles/base.css`、`src/engine/engine.ts` 中的 UI 提示文案 | ARCH（v0.9 基线直接落盘；UI 正式改版须由主智能体指定唯一写入者并与 ARCH 协调） | 新演示包仅给六个既有占位病例补明确未审校的占位科普；主试玩挂 `caseEducationDemoPack`、待读用 `EducationView`、确认后走 `acknowledgeCaseEducation`。正式内容不得直接塞进 `demoEducationPack.ts`；UI 原型先写自己的 `src/ui/education/**`，不得抢写共享视图/App/全局 CSS，更不得给待读态加跳过、自动确认、计时强迫或奖励 |
+| `README.md`、`docs/architecture.md`、`docs/decisions.md`、`docs/task-board.md`、`docs/ownership.md`、`package.json`、`package-lock.json`、根入口/构建配置 | ARCH（本波直接同步；其他 Worker 不并发修改） | 版本 `0.9.0`、D-022、架构 §21、任务板 §12、所有权 §10 与验证基线；`ContentPack.schemaVersion`/存档 schemaVersion 保持 1，无新依赖或运行期外链。任何脚本依赖由 ARCH 集成，不私有改锁文件 |
+| `content/guides/education/**`、`content/drafts/education/**` | NAR（科普作者子线，仅一个写入者） | 写作者指南、面向非专业玩家的通俗表达与原创合成/脱敏示范草稿；少量冷知识由 NAR 供稿并标注来源需求，不自标 approved、不伪造文献/术语、不写真实患者/个体化建议、不改源码或演示包。正式内容目录与审校标签入库流程待主智能体/ARCH/MED 约定，不把草稿自动当正式内容 |
+| `content/reviews/education/**`、`docs/medical/education/**`、`scripts/medical/education/**`、`tests/medical/education/**` | MED（医学科普审校子线） | 建立并执行科普/冷知识审校规范：事实与来源可追溯、危险信号/求助/边界是否误导、可读性与术语解释；输出审校意见与未决缺口并记录核验范围。未经核验不标 approved，不发布真实患者数据，不伪造专家/指南背书，不直接改共享代码/占位演示。`validateCaseEducation` 只做结构判定，不等同 MED 审校 |
+| `src/editor/education/**`、`tests/editor/education*`、`docs/editor/education.md` | EDITOR（科普编辑子线） | 独立纯模块原型：必填科普字段、可选 `curiosities`、`review_status` 与来源列表、复用 `validateContentPack` 定位错误、保真未知字段。不得修改共享 schema/校验规则、不得自动补写医学科普或自动升 approved、不新增第三方依赖；正式挂载/命令行入口等 ARCH 集成 |
+| `src/ui/education/**`、`tests/ui/education/**`、`docs/ui/education.md` | UI（科普阅读体验子线，一个写入者） | 可立即做排版、长文层级、键盘焦点、非仅颜色状态提示、缩放/对比/替代语义原型；仍须保持科普主体不可跳过且唯一显式确认。不得改 `EducationView.tsx`/`App.tsx`/全局 CSS 或内核；正式集成由 ARCH 或无冲突的指定写入者完成。原型阶段不宣称已通过浏览器/无障碍验收 |
+| `tests/qa/education/**`、`tests/e2e/education/**`、`docs/qa/education.md`、`scripts/qa/education/**` | QA（科普流程黑盒与端到端子线） | 可立即写独立黑盒/静态渲染测试，真实浏览器 E2E 待可用环境与根入口协调。验证只结算一次、待读不可绕过、确认后各推进路径、RNG/队列/奖励/旧档兼容、恶意改档拒绝、键盘/焦点/缩放与占位披露；不改实现/共享测试或放宽断言，不把单测当 E2E/医学证据，不私自新增根依赖/脚本 |
+| “新病例必须有 education、正式发布必须 approved+有来源”的统一编辑器/入库/CLI 门禁路径（尚未创建） | 提案归 ARCH 接缝 + NAR/MED 政策，主智能体定优先级 | 先由 NAR-EDU-701/MED-EDU-701 给标准与审校流程，再由 ARCH 提兼容方案/ADR；不得偷改旧包校验使既有 115 项/旧夹具失败，不得以字数/自动化标签冒充审校。正式内容、审校状态记录、可读性工具与统一接线的目录另立后分配 |
+
+**v0.9 开工守则**
+
+1. 先读 [decisions.md](./decisions.md) D-022、[architecture.md](./architecture.md) §21、[task-board.md](./task-board.md) §12 与本节；D-020/D-021 仍生效。科普内容、冷知识示例与审校材料全部原创、脱敏/合成，不引入真实患者、专有指南全文、他人素材、真实商标或医疗软件内容。第三方文献只输出规范来源信息，不擅改许可证/素材权利。
+2. 公共字段/状态机已由 `tests/education.test.ts` 固定：`education?` 省略保持旧行为、声明后终局先进入待读、效果只结算一次、确认前不推进、确认后不重抽/不消耗 RNG、旧档无 `stage` 合法。发现边界 bug 给最小复现/建议补丁，由 ARCH 集中修改并跑全量。
+3. 科普 `review_status` 与病例抽取 `reviewStatus` 独立；`placeholder/draft/in-review/approved` 的界面提示不得弱化。不得为了消除提示或通过审核擅自把占位改成 approved，也不得把工程测试通过报告成医学正确性或正式上线。
+4. 共享代码/演示包/UI/全局 CSS/根配置/文档禁止并发抢写；各工作包只写自己的路径，试验脚本/依赖先争取 ARCH 集成。提交前跑范围内验证并报告真实输出；最终集成由 ARCH 执行 `npm run check`、`git diff --check`、git/远端核验与 report.py 交付。

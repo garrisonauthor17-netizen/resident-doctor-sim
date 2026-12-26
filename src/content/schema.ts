@@ -66,6 +66,52 @@ export const REVIEW_STATUSES = [
 ] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
+/**
+ * D-022 科普复盘的来源条目。与病例 sidecar 一样只存在于内容包，
+ * 不触发网络访问；审校者可据此回查。占位内容不得冒充正式文献。
+ */
+export interface EducationSourceReference {
+  /** 在同一段 education 内唯一。 */
+  id: string;
+  /** 可读的出处描述；未审校占位须明确写“占位/无外部来源”。 */
+  citation: string;
+  /** 可选的定位：章节、页码、内部资料编号或规范链接。 */
+  locator?: string;
+}
+
+/**
+ * D-022 病例科普与复盘（病例遭遇结束后的必读旁白）。
+ * 本契约只承载叙事/编辑内容与审校元数据；不执行诊断，不生成医学结论。
+ * 字段使用 snake_case 以对齐内容/审校侧车；所有文本与来源都只是数据。
+ *
+ * 审核状态复用 REVIEW_STATUSES，与病例是否可被抽取的 reviewStatus 独立：
+ * placeholder / draft / in-review / approved。approved 必须至少有一条 source_refs。
+ * 即使尚未通过审校，已标注 education 的病例结束后也必须展示该复盘并明确标出状态，
+ * 不允许用“未审核”为由静默跳过。
+ */
+export interface CaseEducationDefinition {
+  /** 可选的小标题；UI 的固定栏目名始终为“病例科普与复盘”。 */
+  title?: string;
+  /** 用通俗语言说明本例机制/结论；不写成诊断或处方。 */
+  diagnosis_plain: string;
+  /** 需要留意、及时求助的表现（由 NAR/MED 编写与审校）。 */
+  red_flags: string[];
+  /** 分步复盘推理，至少一步。 */
+  reasoning: string[];
+  /** 常见误区、认知偏差或易忽略的环节；至少一条。 */
+  pitfalls: string[];
+  /** 明确的求助/就医提示，不替代专业诊疗。 */
+  seek_care_now: string;
+  /** 适用范围与免责声明，必读正文的一部分。 */
+  scope_disclaimer: string;
+  /** 可选：少量冷知识，由内容与医学审核决定是否加入。 */
+  curiosities?: string[];
+  /** 审校可追溯的来源；占位/草稿可为空，approved 不得为空。 */
+  source_refs: EducationSourceReference[];
+  /** 科普/复盘自身的审校状态。 */
+  review_status: ReviewStatus;
+}
+
 /** 病例素材的来源类别；`licensed` / `public-domain` 必须给出可审计的出处。 */
 export const CASE_SOURCE_KINDS = ['original', 'licensed', 'public-domain'] as const;
 export type CaseSourceKind = (typeof CASE_SOURCE_KINDS)[number];
@@ -273,6 +319,12 @@ export interface CaseDefinition {
   reviewStatus: ReviewStatus;
   /** 来源与许可声明；`reviewStatus` 只是技术门槛，不代替真实审校。 */
   source: CaseSourceDefinition;
+  /**
+   * D-022 可选：病例结束后的“病例科普与复盘”。
+   * 为兼容 v0.1–v0.8 的旧夹具而保留可选；新投稿与正式/试玩内容须为每个病例填写。
+   * 有该字段时，最后一次处置落定后先进入必读复盘，玩家确认读完才完成遭遇。
+   */
+  education?: CaseEducationDefinition;
   /**
    * 可选：绑定到同一内容包 clinical.clinicalCases 里的临床模拟病例。
    * 病例池仍按既有规则抽取；绑定只建立数据引用，不自动推进临床时钟。

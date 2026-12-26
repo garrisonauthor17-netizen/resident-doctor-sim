@@ -9,6 +9,7 @@ export * from './content/validate';
 export * from './content/compile';
 export * from './content/demoPack';
 export * from './content/demoPoolPack';
+export * from './content/demoEducationPack';
 export * from './content/clinicalSchema';
 export * from './content/clinicalValidate';
 export * from './content/trainingSchema';

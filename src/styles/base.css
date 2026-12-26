@@ -1516,3 +1516,303 @@ summary:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ── D-022 病例科普与复盘（必读门控，仅渲染内容包数据） ───────────── */
+
+.education-card {
+  overflow: hidden;
+  padding: clamp(22px, 3.2vw, 46px);
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--accent);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 94% 2%, rgba(123, 216, 182, 0.09), transparent 32%),
+    linear-gradient(155deg, rgba(15, 34, 30, 0.98), rgba(8, 20, 17, 0.98));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
+
+.education-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.education-card__head .kicker {
+  margin: 0 0 12px;
+}
+
+.education-card h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.8vw, 3.15rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: 0.02em;
+}
+
+.education-card__subtitle {
+  margin: 12px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.education-status {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid rgba(244, 195, 106, 0.42);
+  border-radius: 999px;
+  background: rgba(244, 195, 106, 0.08);
+  color: var(--accent-strong);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+.education-card[data-review-status="approved"] .education-status {
+  border-color: rgba(123, 216, 182, 0.45);
+  background: rgba(123, 216, 182, 0.08);
+  color: var(--mint);
+}
+
+.education-review-note {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 22px;
+  padding: 15px 18px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: rgba(244, 195, 106, 0.07);
+  line-height: 1.65;
+}
+
+.education-review-note strong {
+  color: var(--accent-strong);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.education-review-note span {
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+}
+
+.education-source-case {
+  margin: 14px 0 0;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.education-scope {
+  margin: 16px 0 0;
+  padding: 12px 15px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  color: #d6dfd8;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.education-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.education-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.education-section {
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(4, 14, 11, 0.38);
+}
+
+.education-section--lead {
+  border-color: rgba(244, 195, 106, 0.25);
+}
+
+.education-section--seek {
+  border-left: 3px solid var(--mint);
+  background: rgba(123, 216, 182, 0.055);
+}
+
+.education-section--curiosity {
+  border-style: dashed;
+}
+
+.education-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.education-section h2 small {
+  color: var(--ink-faint);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.education-section p {
+  margin: 0;
+  color: #d6dfd8;
+  font-size: 0.94rem;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+.education-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding-left: 1.35em;
+  color: #d6dfd8;
+  font-size: 0.93rem;
+  line-height: 1.85;
+}
+
+.education-list li::marker {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.8em;
+}
+
+.education-list--signals li::marker {
+  color: var(--accent);
+}
+
+.education-list--ordered li::marker {
+  color: var(--mint);
+}
+
+.education-sources {
+  margin-top: 24px;
+  padding: 17px 20px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.education-sources h2 {
+  margin: 0 0 9px;
+  color: var(--ink-muted);
+  font-family: var(--serif);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+.education-sources p,
+.education-sources li {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.75;
+}
+
+.education-sources p {
+  margin: 0;
+}
+
+.education-sources ol {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.35em;
+}
+
+.education-sources li {
+  padding-left: 3px;
+}
+
+.education-sources li span,
+.education-sources li small {
+  display: block;
+}
+
+.education-sources li small {
+  margin-top: 2px;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  overflow-wrap: anywhere;
+}
+
+.education-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.education-footer strong {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.education-footer p {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  line-height: 1.75;
+}
+
+.education-footer .btn {
+  min-width: 208px;
+  min-height: 52px;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .education-card {
+    padding: 18px;
+    border-radius: 16px;
+  }
+
+  .education-card__head {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .education-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .education-section {
+    padding: 17px;
+  }
+
+  .education-footer {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .education-footer .btn {
+    width: 100%;
+  }
+}

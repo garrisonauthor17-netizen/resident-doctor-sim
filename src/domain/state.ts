@@ -58,10 +58,20 @@ export interface ScheduledCaseEncounter {
   phase: string;
 }
 
+/**
+ * 病例遭遇的阅读阶段（D-022）。
+ * - 省略或 in-progress：正常处置中；省略也是 v0.1–v0.8 旧存档的兼容形态。
+ * - awaiting-education：最后一次处置的效果已结算，但科普复盘尚未读完确认；
+ *   此时队列、跨夜状态与随机数保持冻结，必须由 acknowledgeCaseEducation 继续。
+ */
+export const CASE_ENCOUNTER_STAGES = ['in-progress', 'awaiting-education'] as const;
+export type CaseEncounterStage = (typeof CASE_ENCOUNTER_STAGES)[number];
+
 export interface ActiveCaseEncounter extends ScheduledCaseEncounter {
   nodeId: string;
   visitedNodeIds: string[];
   decisionsMade: number;
+  stage?: CaseEncounterStage;
 }
 
 /**

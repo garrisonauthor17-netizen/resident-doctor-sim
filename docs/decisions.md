@@ -1,6 +1,6 @@
 # 决策记录（Decision Log）
 
-> 记录日期：2026-12-26（第 0 波；第 0.1 波追加 D-015；第 0.2 波追加 D-016；第 0.3 波追加 D-017；第 0.4 波追加 D-018；第 0.5 波追加 D-019；第 0.6 波追加 D-020，按主人 15:40 最终口径更新现行定位；第 0.8 波追加 D-021，承载主人 15:42 的难度配置要求）。状态分为：**主人决策**（来自项目主人/任务说明，不可由工作包擅改）、**已采纳**（已体现在代码，可由主智能体审阅后调整）、**待议**（尚未决定，不应假装已经完成）。修改已采纳决策时追加新条目并说明取代关系，不静默改写历史。
+> 记录日期：2026-12-26（第 0 波；第 0.1 波追加 D-015；第 0.2 波追加 D-016；第 0.3 波追加 D-017；第 0.4 波追加 D-018；第 0.5 波追加 D-019；第 0.6 波追加 D-020，按主人 15:40 最终口径更新现行定位；第 0.8 波追加 D-021，承载主人 15:42 的难度配置要求；第 0.9 波追加 D-022，承载病例结束必读科普复盘与少量冷知识要求）。状态分为：**主人决策**（来自项目主人/任务说明，不可由工作包擅改）、**已采纳**（已体现在代码，可由主智能体审阅后调整）、**待议**（尚未决定，不应假装已经完成）。修改已采纳决策时追加新条目并说明取代关系，不静默改写历史。
 
 ## 快速索引
 
@@ -27,6 +27,7 @@
 | D-019 | 产品定位改为《规培医生》：多科室、多班次、多阶段的职业模拟；夜班降为班次类型之一；独立职业轨道内核与标题页静态预览落地 | 主人新增定位 → 架构决策 | 核心轨/目录已落地（第 0.5 波）；**现行主角/成长阶段与演示口径已由 D-020 取代**，主流程/存档/UI 接线未完成 |
 | D-020 | 最终定位修订：主角规培最后一周、即将转正；白夜同等重要、多科室轮换且急诊为主轴；仅初期规培受监督（前史/对照），当前末期在授权内承担一线工作；v0.7 契约/演示/UI/文档同步 | 主人最终口径 → 架构决策 | 契约/校验/演示/预览已更新并测试；正式内容、转正后阶段、主流程/存档接线未完成 |
 | D-021 | 整体难度可配置：五档旧数值兼容，新增 standard/hard/expert 作者标签、池筛选与独立倍率；只调度与标注，不随机惩罚、不定医学难度 | 主人追加要求 → 架构决策 | v0.8 最小实现、演示标签与测试已落地；正式分层标准、UI 展示与编辑器表单待后续 |
+| D-022 | 病例结束后的必读科普复盘：可选少量冷知识，通俗解释疾病/治疗理由/误区/何时求助；新病例须供稿，旧包与旧档兼容；审校状态显式呈现 | 主人追加要求 → 架构决策 | v0.9 契约、必读流程、占位演示、界面与测试已落地；正式内容、医学审校、编辑器与统一门禁待后续 |
 
 ---
 
@@ -371,6 +372,27 @@
 **影响/迁移**：修改 `src/content/schema.ts`（tier 联合类型、窗口/推导读取函数、可选 CaseDefinition/Filter/Weights 字段）、`src/content/validate.ts`（新增校验错误）、`src/engine/engine.ts`（准入、独立倍率乘积）、`src/content/demoPoolPack.ts`（仅元数据标签）、`tests/difficulty.test.ts`（新增 10 项）；同步 `README.md`、`docs/architecture.md`（§4.6/4.7、§10–§12、§20）、`docs/task-board.md` §11、`docs/ownership.md` §9 与 `package.json`/lock 的版本 `0.8.0`。`src/index.ts` 已有通配导出覆盖新增公共声明，无须修改；`manifest.webmanifest` 与 `index.html` 没有版本字段，本波不改 UI 资源。元数据/版本同步不改行为。无需迁移旧内容或存档；旧测试完整保留。验证以实际 `npm run typecheck`、`npm test`、全量 `npm run check`、`git diff --check` 与远端核验为准。
 
 **取代/关联**：补充 D-015 的随机池权重与可选兼容扩展；不改变 D-004/D-005/D-006/D-009/D-010 的技术、数据契约、纯函数、存档与离线原则；不改变 D-012 医学审校责任、D-020 规培末期定位或既有临床/培训/工作站内核。若未来需要新的层级名称、自动调难机制、跨局动态难度、结局加权或医学校准量表，须另行提出并由内容/医学审校定标准，不修改本 ADR 的历史。架构细节见 [architecture.md](./architecture.md) §20，工作包见 [task-board.md](./task-board.md) §11，路径归属见 [ownership.md](./ownership.md) §9。
+
+---
+
+## D-022 病例结束后的必读科普复盘与少量冷知识【主人追加要求（2026-12-26）→ 架构决策 · v0.9 契约与占位流程已落地，正式内容/医学审校/编辑器待后续】
+
+**日期/背景**：2026-12-26。主人在 v0.9 追加：“冷门知识可以少量加入，但【病例结束要加上科普】。”目标是让病例不只考验选择和结算，也在结束后用低难度、通俗的语言帮助玩家理解该疾病、为何这样处理、常见误区与何时应及时求助，让非专业玩家也能读懂，不靠堆术语提高门槛。主人与本项目不设人类医学顾问；工程不凭空编写医学知识、诊断或治疗建议，所有正式科普由 NAR 依据可信资料供稿、MED 审校并记录来源，工程只提供承载、呈现与流程约束。
+
+**决定**：
+
+1. **新病例必填、旧契约可选以兼容**：`CaseDefinition.education?: CaseEducationDefinition`。产品规则是新投稿病例、演示包与正式发布流程均须包含 `education`；但 TypeScript 字段与静态校验保留可选，让旧内容包、旧夹具与旧存档无需迁移即可运行。未声明 `education` 的旧包继续原来的结案推进方式，这是兼容路径，不是新病例可以省略科普的许可。后续编辑器、内容入库与发布门禁应落实必填与审校要求；现有 `validateContentPack` 只校验“提供了就必须合法”，不把旧包一刀切判错。
+2. **内容结构以通俗可读为先**：`CaseEducationDefinition` 包含 `title?`、`diagnosis_plain: string`（用大白话解释疾病或问题）、`red_flags: string[]`（需要留意的信号）、`reasoning: string[]`（复盘思路与为何这样处理）、`pitfalls: string[]`（常见误区）、`seek_care_now: string`（何时应及时求助）、`scope_disclaimer: string`（适用范围与边界）、`curiosities?: string[]`（可选少量冷知识）、`source_refs: Array<{ id; citation; locator? }>`、`review_status: ReviewStatus`。字段名用于工程承载，不规定正式医学术语、病种或处理结论；UI 使用固定中文栏目“通俗解读 / 需要留意的信号 / 常见误区 / 复盘思路 / 何时应及时求助 / 延伸一点（可选冷知识）/ 参考来源”，纯文本渲染。
+3. **冷知识是可选延伸，不是门槛或奖励外挂**：`curiosities` 可省略或为空；出现时须为内容合法的非空字符串列表，界面仅在有内容时附在科普主体之后，不打断主线、不要求玩家额外作答，也不与分数、抽题或随机奖励绑定。工程不设硬性条数上限，但“少量、与病例有解释关联、不喧宾夺主、不得增加术语负担”是作者与内容/医学审校的编辑标准；不写正式冷知识或术语，后续可增加编辑提示与审校清单。
+4. **审校与来源显式、不得冒充已审校**：复用 `ReviewStatus = 'placeholder' | 'draft' | 'in-review' | 'approved'` 与 `source_refs`。静态规则：字段存在时逐项检查类型、非空字符串、数组与对象结构；`review_status` 非法报 `INVALID_EDUCATION_REVIEW_STATUS`；`approved` 必须至少有一条合法 `source_refs`，否则报 `EDUCATION_SOURCES_REQUIRED`；其他状态允许空来源以支持未完成草稿。错误统一为 `INVALID_CASE_EDUCATION`（审校与来源错误另用上述专用码）。界面始终显示状态与提示：placeholder→“开发占位”，draft→“草稿”，in-review→“审校中”，approved→“已标记审校通过”，并提示虚构故事中的复盘不能替代合格医疗专业人员的面诊、诊断或治疗建议；来源为空也明确提示不可视为已审校。该结构校验与标签不是 MED 的实质审校，`approved` 仍须走内容与医学审校并保留可追溯来源。
+5. **结算一次，复盘必读，确认后才推进**：`ActiveCaseEncounter.stage?: 'in-progress' | 'awaiting-education'`（省略等同旧档 `in-progress`）。当前病例的最终选择先照常克隆状态、应用该选项效果并增加决策计数，然后进入结算：若病例声明了 `education`，不立即完成该病例，也不让同夜的下一例、下一拍点或夜结算继续，而是把 `activeCase.stage` 设为 `awaiting-education` 并返回；此时 `getCurrentNode` 返回 `null`，可用选项为空，若直接调用 `applyChoice` 则以 `EDUCATION_NOT_ACKNOWLEDGED` 拒绝且不产生部分变更，`getAvailableChoices` 与 `getChoiceAvailability` 也不暴露旁路。`getPendingCaseEducation` 只在该状态返回 `education`、当前遭遇上下文、`nightId`、`nightNumber` 等只读投影；若状态损坏缺少对应内容则拒绝。玩家只能调用 `acknowledgeCaseEducation(state, compiled)`（界面唯一按钮“我已读完，继续”）离开待读态，之后才执行原 `completeActiveCase`：清除当前遭遇并启动同夜下一例或推进到下一拍点，可能进入夜结算；没有待读时调用以 `NO_PENDING_EDUCATION` 拒绝。确认不消耗随机数、不重新抽取、不改队列与已结算效果。未声明 `education` 的旧包行为不变。
+6. **可恢复、不可刷新绕过**：新存档仍是 `schemaVersion: 1`、同一存储键；`awaiting-education` 写入既有 `GameState`，读档校验枚举、且在待读状态必须能查到当前病例的 `education`。刷新、返回标题或读档后仍停留在该病例的科普复盘，直到显式确认。旧的没有 `stage` 的存档与夹具按进行中处理，不需要迁移文件。当前职业轨道与其他参考内核未接入该主循环，不能据此声称全游戏所有流程已统一。
+
+**理由**：病例的价值不应止于“选对或扣血”，可读的复盘让失败也有学习，让医学惊悚不只制造恐惧；冷知识只作轻量延伸更不打断节奏。把结案拆成“效果已结算的待读态”可确保科普是流程的一部分而非可关闭弹窗，同时保持单一纯函数状态机、确定性与可恢复性。契约兼容可选是为了不破坏既有 115 项测试与旧包；新内容必须带科普由产品规则和后续门禁落实，而不是偷改旧数据。
+
+**影响/迁移**：修改 `src/content/schema.ts`（公共 `CaseEducationDefinition`、`CaseDefinition.education?`）、`src/content/validate.ts`（`validateCaseEducation` 及错误码）、`src/domain/state.ts`（`CaseEncounterStage` / `ActiveCaseEncounter.stage?`）、`src/engine/errors.ts`、`src/engine/engine.ts`（待读拦截、结案条件分支、`getPendingCaseEducation`、`acknowledgeCaseEducation`）、`src/persistence/save.ts`（阶段与科普存在性校验）、`src/index.ts`（导出公共类型与函数）；新增 `src/content/demoEducationPack.ts`（在旧演示包上仅补六个明确标注的开发占位复盘，不改原包、节点、数值与种子）、`src/ui/EducationView.tsx`、`tests/education.test.ts`（43 项）；`src/ui/App.tsx` 主试玩改挂 `caseEducationDemoPack` 并接入待读态与确认推进，`src/styles/base.css` 增复盘版式。`ContentPack.schemaVersion` 与存档 schemaVersion 保持 1，无新依赖、无第三方素材或真实医疗数据；旧包、旧夹具与旧存档不迁移且语义保持，声明了 `education` 的新包按必读流程执行。版本、README、architecture §21、task-board §12、ownership §10 同步到 `0.9.0`。验证以实际 `git diff --check`、全量检查与远端核验为准。
+
+**取代/关联**：本决策追加而非取代任何既有 ADR。补充 D-005/D-006 的内容契约与纯函数状态机、D-009 的严格版本化存档、D-012 的医学审校边界（科普来源与审校状态是审校承载，不是架构员背书）；保留 D-015/D-021 的确定性抽取、权重与难度元数据不变（结案前先复盘，不重抽、不随机惩罚）；保留 D-020 的规培最后一周、白夜同权、急诊主轴定位和既有参考内核。正式科普标准、作者指南、术语/可读性与医学审校由 NAR/MED 负责，工程不编造医学事实；编辑表单、术语一致性检查、多内容入口接入与端到端验收列后续工作包。架构细节见 [architecture.md](./architecture.md) §21，工作包见 [task-board.md](./task-board.md) §12，路径归属见 [ownership.md](./ownership.md) §10。
 
 ---
 

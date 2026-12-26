@@ -1,8 +1,8 @@
-# 架构说明（第 0 波 → 第 0.8 波增量）
+# 架构说明（第 0 波 → 第 0.9 波增量）
 
-> 状态：v0.8.0（2026-12-26 第 0.8 波增量，D-020 定位 + D-021 难度分层），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约，以及规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核**，不规定正式剧情、病例、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.9.0（2026-12-26 第 0.9 波增量，D-020 定位 + D-021 难度分层 + D-022 病例后必读科普复盘），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核，以及病例结案后的必读科普复盘流程**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
-> **v0.8 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置。D-019 的早期职业成长口径仅作历史记录，以 D-020 与本节为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站与职业轨道内核仍是**已测试的机制/契约基座**；主试玩 UI 仍是早期合成夜班占位切片，未接入职业轨道与完整临床/医嘱事务，也没有正式病例、规培方案或正式医嘱目录。
+> **v0.9 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`、`schedule.activeCase.stage?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置；**§21 病例结束后的必读科普复盘（D-022）**为 v0.9 新增：可选少量冷知识、审校状态显式呈现、结案待读态与确认推进。D-019 的早期职业成长口径仅作历史记录，以 D-020 与本节为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站与职业轨道内核仍是**已测试的机制/契约基座**；主试玩 UI 仍是早期合成夜班占位切片（现已接入必读科普占位），未接入职业轨道与完整临床/医嘱事务，也没有正式病例、正式科普文本、规培方案或正式医嘱目录。
 
 ## 1. 目标与非目标
 
@@ -267,7 +267,7 @@ GameState
 
 - 基线命令：`npm run check` = `typecheck`（`tsc --noEmit`）→ `vitest run` → `tsc --noEmit && vite build` → `verify:dist`（`scripts/check-dist.mjs`）。CI 模板待授权接入，远端实际结果不凭模板宣称。
 - 测试层次：`tests/smoke.test.ts`（3 例）、`tests/engine.test.ts`（旧式规则/状态/结局 11 例）、`tests/content-validation.test.ts`（包、条件、效果、结局校验 12 例）、`tests/persistence.test.ts`（严格存档/浏览器适配器 14 例）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）、`tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）；v0.5 的 `tests/workstation-kernel.test.ts`（独立工作站参考内核 11 例，见 §18.4）；`tests/career.test.ts`（职业轨道纯内核、D-020 授权/定位校验、演示目录与逻辑时钟 13 例，见 §19）；v0.8 的 `tests/difficulty.test.ts`（难度分层、旧包兼容、筛选与倍率 10 例，见 §20）。
-- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝；v0.5 的独立 `WorkstationCatalog` 静态校验与 `WorkstationState` 参考内核事务流转、权限/上级审核、安全告警确认、审计/修订/取消替代、按优先级时间盒推进与跨夜时钟、异步结果显式确认、危急值提醒和派生待办/逾期；v0.6 的职业目录静态校验、阶段/科室/班次模板/轮转校验、确定性排班展开、逻辑时钟与班次状态机；v0.7（D-020）的当前末期一线授权、初期受监督前史、白班/夜班各 5 班的同权占位轨道、急诊科 6 班次严格主轴与跨科推进；v0.8（D-021）的层级推导/显式标注校验、旧包不迁移等效、难度层级过滤与倍率的独立/组合效果、确定性加权抽样对照。当前 `npm run check` 为 **10 个测试文件、115 个测试通过**，并产出静态构建与产物检查通过。
+- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝；v0.5 的独立 `WorkstationCatalog` 静态校验与 `WorkstationState` 参考内核事务流转、权限/上级审核、安全告警确认、审计/修订/取消替代、按优先级时间盒推进与跨夜时钟、异步结果显式确认、危急值提醒和派生待办/逾期；v0.6 的职业目录静态校验、阶段/科室/班次模板/轮转校验、确定性排班展开、逻辑时钟与班次状态机；v0.7（D-020）的当前末期一线授权、初期受监督前史、白班/夜班各 5 班的同权占位轨道、急诊科 6 班次严格主轴与跨科推进；v0.8（D-021）的层级推导/显式标注校验、旧包不迁移等效、难度层级过滤与倍率的独立/组合效果、确定性加权抽样对照。v0.9（D-022）的科普复盘契约/审校来源校验、必读待确认状态机、效果只结算一次、存档恢复与占位界面亦已覆盖。当前 `npm run check` 为 **11 个测试文件、158 个测试通过**，并产出静态构建与产物检查通过。
 - 已知缺口：无正式病例/编辑器/审校发布门禁/真实浏览器 E2E/多个随机算法版本迁移/多槽与导入导出；仅 demo 包可玩且示例文本是占位；**临床、规培、工作站与职业轨道均尚未接入可玩主流程的 UI；工作站未接入 `GameState`/`ContentPack`/存档/病例调度或临床内核；职业轨道作为独立纯内核尚未嵌入 `GameState` 或存档，亦未驱动随机池、临床/培训结果、长期能力/多结局**；标题页仅只读预览演示时间线，试玩仍是早期夜班占位切片。临床内容正确性未评估；`npm` 依赖和锁文件只由 ARCH 维护。
 
 ## 13. 变更纪律
@@ -612,7 +612,7 @@ DRAFT ──提交──► PENDING_REVIEW ──批准──► PENDING_EXECUTI
 - 草稿/提交/审核/取消：`createWorkstationState`、`createWorkstationDraft`、`updateWorkstationDraft`、`submitWorkstationTransaction`、`reviewWorkstationTransaction`、`cancelWorkstationTransaction`；审阅与权限细节以实际函数签名为准。`WorkstationActor` 的 `clinician`/`supervisor`/`service`/`system` 是粗粒度流程角色，**不是身份认证**；可信桥接必须从会话/规培权限层构造，不能让 UI 传 `role: 'supervisor'` 自批。提交人不能批准自己的事务；已要求审核的事务重提不自动取消审核要求；每次批准/退回/提交签章/执行/回传/确认/取消按序写 `audit[]`，草稿修订保留 `revisions[]`，替换只保存 `replacesTransactionId`。
 - 调度/结果/危急值：`advanceWorkstationTime` 按逻辑分钟推进并不可回拨；同分钟到期事件按固定顺序（先执行到期、再长期到期、再回传到期，同类型按事务序号）反复结算以支持零延迟级联，跨多夜保持。`acknowledgeWorkstationResult` 只在 `RESULTED` 且 `atMinute === clockMinute` 时完成并记确认人/备注；`raiseWorkstationCriticalAlert` 只允许 service/system 角色；`acknowledgeWorkstationCriticalAlert` 确认提醒；`getWorkstationTasks` / `getWorkstationReadModel` 纯派生待办、排序与逾期，不往状态写第二份派生表。
 - 结果内容边界：`WorkstationResult` 仅证明回传时点已到，可带 `resultRef`，不携带检验数值、诊断或会诊意见正文；这些属于临床状态或桥接适配器。参考内核不实现假阴性/不确定结果/复检/恶化时间窗——对应机制在 §15 的临床内核，由桥接关联，见 §18.5。
-- 错误与不可变性：所有命令先校验后克隆，失败抛带 `code` 的独立 `WorkstationRuleError`（`WORKSTATION_*`，不复用叙事引擎的 `GameRuleError`），不部分提交；`tests/workstation-kernel.test.ts` 的 11 例使用完全合成的原创测试目录，覆盖上述流转、审核/权限、告警、取消/替代、同分钟级联、回传确认、待办派生。v0.5 引入时为 8 个测试文件、92 项测试；当前 v0.8 全仓为 10 个测试文件、115 项测试通过（详见 §20）。
+- 错误与不可变性：所有命令先校验后克隆，失败抛带 `code` 的独立 `WorkstationRuleError`（`WORKSTATION_*`，不复用叙事引擎的 `GameRuleError`），不部分提交；`tests/workstation-kernel.test.ts` 的 11 例使用完全合成的原创测试目录，覆盖上述流转、审核/权限、告警、取消/替代、同分钟级联、回传确认、待办派生。v0.5 引入时为 8 个测试文件、92 项测试；v0.9 全仓为 11 个测试文件、158 项测试通过（新增 D-022 科普契约与流程 43 项，详见 §21）。
 
 ### 18.5 与病例池、诊断状态机、跨夜存档/回放和事件调度的桥接契约（待实现）
 
@@ -760,7 +760,7 @@ interface CareerState {
 ### 19.6 可测验收与当前测试
 
 - 目录：通用无 `practice` 夹具合法（含无夜班目录）；坏引用/重复/错配/空列表被定位；D-020 演示目录为 2 阶段/6 科室/12 模板/16 班次，显式白班 5、夜班 5，急诊 6 班次最多，当前轨道全部属于 `final-week`，初期受监督阶段仅保留为前史。声明 `practice` 后校验并拒绝：当前阶段不是一线授权、缺前史受监督阶段、缺授权标注或非法 mode、把前史阶段排入当前轨道、少于两个科室、白夜一类缺席或数量不等、主轴不存在/非急诊/非严格最多、政策不完整。
-- 运行态：开始/未到点拒绝完成/到点显式完成/重复开始拒绝/末尾拒绝/累计计数与轮转重复推导/时钟不可回拨/坏存档严格拒绝/JSON 往返；D-020 演示轨道可完整走过 16 班，累计白班 5、夜班 5、急诊 6，完工后当前阶段仍是 `final-week` 且授权仍为 `first-line-authorized`。`tests/career.test.ts` 共 13 项（原 10 项机制/夹具测试 + 3 项 D-020 授权、定位、白夜/主轴验收）；当前 v0.8 全仓 10 个测试文件、115 项通过（新增难度 10 项见 §20），仍以实际 `npm run check` 输出为准。
+- 运行态：开始/未到点拒绝完成/到点显式完成/重复开始拒绝/末尾拒绝/累计计数与轮转重复推导/时钟不可回拨/坏存档严格拒绝/JSON 往返；D-020 演示轨道可完整走过 16 班，累计白班 5、夜班 5、急诊 6，完工后当前阶段仍是 `final-week` 且授权仍为 `first-line-authorized`。`tests/career.test.ts` 共 13 项（原 10 项机制/夹具测试 + 3 项 D-020 授权、定位、白夜/主轴验收）；v0.9 全仓 11 个测试文件、158 项通过（D-021 难度 10 项见 §20，D-022 科普契约与流程 43 项见 §21），仍以实际 `npm run check` 输出为准。
 - 真实感/长线扩展验收归后续工作包：跨班次随机池、转正后的阶段推进、能力门槛、职业多结局、跨夜存档接线、真实浏览器预览与可访问性见 [task-board.md](./task-board.md) §10（D-020 增补）；历史 v0.6 计划见 §9。
 
 ## 20. 病例难度分层与可配置调度（v0.8 新增，D-021）
@@ -802,6 +802,94 @@ interface SchedulerWeights {
 ### 20.3 演示、测试、UI 只读接口与未做项
 
 - `src/content/demoPoolPack.ts`（合成开发夹具，非正式病例）显式标出四个 standard 与一个 hard（`case-urgent-call`），无 expert 示范病例；原 `scheduler.weights.difficulty` 五档倍率表不变，新增层级倍率默认全 1，因此不改变可玩占位抽取。`tests/difficulty.test.ts` 用内存内派生/修改的测试夹具验证三档权重/筛选，不向演示包新增正式内容。
-- 当前测试已实际通过：`npm run typecheck`；`npx vitest run tests/difficulty.test.ts tests/smoke.test.ts`（13 项：新 10 + 冒烟 3）。全量 `npm run check` 结果以本轮交付报告/CI 可复现输出为准，文档中的 115 项为全量通过后的基线。
+- v0.8 落地时已实际通过：`npm run typecheck`；`npx vitest run tests/difficulty.test.ts tests/smoke.test.ts`（13 项：新 10 + 冒烟 3）。当时的全仓基线为 10 个测试文件、115 项测试；该 10 项已保留在 v0.9 的 11 个测试文件、158 项全量结果中，当前验证记录见 §21.6 与 README。
 - 后续 UI/编辑器可只读调用公共导出的 `getCaseDifficultyTier(caseDefinition)` 取有效标签，并读取 `CASE_DIFFICULTY_TIERS` / `CASE_DIFFICULTY_TIER_BANDS` 做标签显示、图例或编辑选项；建议中文展示文案由 UI/内容负责人确定，例如“标准 / 进阶 / 高复杂度”只是可选占位译法，不是医学分级。本波**未**在可玩 HUD 显示标签、未提供难度切换开关/预设、未给编辑器加专用表单、未统计实际抽取分布，也未改动任何正式病例、剧情、数值平衡或医学审校入口。调度只影响抽中概率/准入，不强制整包在同夜全部覆盖各 tier；按池配额、冷却、互斥、回退等旧规则执行。
 - 后续工作包：`EDITOR-DIFFICULTY` 提供编辑器字段/层级可视化与 pool filters/weights 表单，复用 `validateContentPack` 错误；`NAR/MED-DIFFICULTY` 定义正式难度分层标准与专家/困难夹具（需审校、不做真实患者数据或既定医学评分）；`UI-DIFFICULTY` 显示标签及“概率配置，不是随机惩罚”的规则说明；`QA-DIFFICULTY` 做内容分布观察/配置预设的可复现统计；`ARCH` 仅在需要新增层级语义（例如预设原型、跨层升级、结局加权）时再立 ADR。
+
+## 21. 病例结束后的必读科普复盘（v0.9 新增，D-022）
+
+> 2026-12-26 主人追加：“冷门知识可以少量加入，但【病例结束要加上科普】。”本章只定义**内容承载、审校元数据、结案后的必读状态机与界面契约**，不写正式科普、不新增医学术语，也不把占位文本当作医学结论。正式内容由 NAR 依据可信资料供稿、MED 审校；工程不设置人类医学顾问，不自行生成或认证医学知识。决策与兼容取舍见 [decisions.md](./decisions.md) D-022。
+
+### 21.1 目标与范围
+
+- **玩家体验目标**：每个声明了科普的病例在处置结果落定后，以一段可读的“病例科普与复盘”解释发生了什么、治疗或处置的理由、常见误区与何时应及时求助；文字面向非专业玩家，避免用术语堆砌提高门槛。可附少量与病例相关的冷知识作为延伸。
+- **工程范围**：扩展内容 schema/校验、活动病例阶段、存档严格校验、纯函数引擎、公共导出、主试玩 UI 与合成演示；不改职业轨道/随机池抽取/结算数值/难度倍率，不改其他参考内核接线状态，不引入第三方素材或真实医疗数据。
+- **当前已落盘与未落盘**：已落盘的是契约、`awaiting-education` 必读流程、占位演示包、主试玩入口、纯静态 UI 组件与 43 项测试。未落盘的是正式科普内容/真实来源、MED 审校结论、编辑器表单、术语/可读性自动化检查、统一投稿/发布门禁、职业主线接入与真实浏览器 E2E；不得把占位通过测试写成科普已审校或已正式发布。
+
+### 21.2 内容契约
+
+`src/content/schema.ts` 公共类型（`src/index.ts` 通配导出）：
+
+```ts
+interface EducationSourceReference {
+  id: string;        // 同一段 education 内唯一
+  citation: string;  // 可读出处；未审校占位须明确“占位/无外部来源”
+  locator?: string;  // 可选章节/页码/内部编号或规范链接，仅作文本
+}
+
+interface CaseEducationDefinition {
+  title?: string;                // 可选小标题；固定主标题仍为“病例科普与复盘”
+  diagnosis_plain: string;       // 用白话解释疾病/问题与本例结论
+  red_flags: string[];           // 需要留意的信号
+  reasoning: string[];           // 复盘思路：分步解释与理由
+  pitfalls: string[];            // 常见误区/认知偏差/易忽略环节
+  seek_care_now: string;         // 何时应及时求助
+  scope_disclaimer: string;      // 适用范围与边界
+  curiosities?: string[];        // 可选、少量延伸冷知识
+  source_refs: EducationSourceReference[];
+  review_status: ReviewStatus;   // placeholder | draft | in-review | approved
+}
+
+interface CaseDefinition {
+  // …既有字段不变
+  education?: CaseEducationDefinition;
+}
+```
+
+- **可选是为兼容，不是新内容可省略**：`CaseDefinition.education?` 让 v0.1–v0.8 旧包、旧夹具与旧存档照常运行；产品规则要求新投稿病例、试玩/正式内容均为每个病例提供 `education`。当前 `validateContentPack` 只在字段存在时校验其合法性；编辑器、入库与正式审校门禁的必填策略是后续工作，不在本波把旧包判错。
+- **文本即数据**：所有科普字段为纯文本/字符串列表，不执行 HTML/Markdown，不在运行期发起外部请求；`source_refs` 只用于展示和追溯，不自动验证文献真实性。UI 使用固定栏目并对 React 文本转义。原病例的 `title`、`reviewStatus`、`difficultyTier` 等含义不变；科普的 `review_status` 与病例能否被抽取的 `reviewStatus` 独立。
+- **少量冷知识**：`curiosities?` 省略或空数组时界面不渲染该栏目；有内容时以独立可选栏目显示在主体之后。它不影响作答、分数、结算、抽取或奖励；工程不设强制数量上限，数量克制、相关性与可读性由 NAR/MED 编辑审校。类别/字段本身不含任何具体医学名词。
+
+### 21.3 静态校验、审校状态与来源
+
+- `validateCaseEducation` 在 `validate.ts` 中由病例校验调用；字段存在时检查对象/数组/必填非空字符串等形态，错误路径定位到 `cases[i].education…`。结构错误用 `INVALID_CASE_EDUCATION`；`review_status` 非法用 `INVALID_EDUCATION_REVIEW_STATUS`；`approved` 但 `source_refs` 为空用 `EDUCATION_SOURCES_REQUIRED`。`placeholder / draft / in-review` 允许暂无来源，占位来源也必须诚实写明不是外部医学依据。
+- `approved` 仅表示元数据声明通过审校且至少有来源条目；工程不核验来源质量、证据等级、医学正确性或审校者身份。正式内容须走 MED 审校台账并保留证据；当前演示全为 `placeholder`，只有一个诚实标注的内部编辑占位来源。
+- UI 的只读映射在 `EducationView.tsx`：`placeholder` → “开发占位”，`draft` → “草稿”，`in-review` → “审校中”，`approved` → “已标记审校通过”；根元素带 `data-review-status`，附 `role="note"` 的提示，空来源也有“尚未登记来源；当前内容不得视为已审校”提示。`approved` 的提示仍说明是虚构故事中的复盘，不能替代合格医疗专业人员的面诊、诊断或治疗建议。标签文案是工程呈现，不替代内容负责人最终定稿。
+
+### 21.4 状态机：结算一次 → 待读 → 确认 → 原流程继续
+
+`src/domain/state.ts` 新增 `CASE_ENCOUNTER_STAGES = ['in-progress', 'awaiting-education']`、`CaseEncounterStage`，活动病例 `ActiveCaseEncounter.stage?: CaseEncounterStage`；省略等同于旧档 `in-progress`。规范流程：
+
+```text
+病例进行中（可选普通拍点/病例内选项）
+  └─ 当前病例最后一个选项 applyChoice：结算该选项效果、decisionsMade +1
+       ├─ 病例无 education（旧包兼容）→ completeActiveCase → 同夜下一例/下一拍点/夜结算（旧行为）
+       └─ 病例有 education → activeCase.stage = 'awaiting-education' → 返回 state（冻结）
+                         → 玩家阅读 → acknowledgeCaseEducation → completeActiveCase → 原队列/拍点/夜结算
+```
+
+1. **进入待读之前**：普通非末尾选项行为完全不变；当拍点/病例的选择链走到 `nextNodeId === null` 时，`applyChoice` 调内部 `settleEndOfCase`。它只读取活动病例定义：有 `education` 时仅设置 `stage='awaiting-education'` 并返回，不调用 `completeActiveCase`、不推进 schedule 指针、不抽下一例、不推进夜或拍点、不再次结算效果。效果先于复盘生效是明确契约：复盘解释已发生的处置，不是可回退选择的其他分支。
+2. **待读期间**：`getCurrentNode(state, compiled)` 返回 `null`；`getAvailableChoices` 与 `getChoiceAvailability` 返回空/无可用项；`applyChoice` 首先检查待读态并以 `GameRuleError('EDUCATION_NOT_ACKNOWLEDGED')` 拒绝，保证不会重复应用效果或跳过。`getPendingCaseEducation(state, compiled)` 仅在 `stage === 'awaiting-education'` 时返回 `PendingCaseEducation`（含活动病例只读上下文、`education`、`nightId`、`nightNumber`），其他状态返回 `null`；待读但找不到活动病例科普的坏状态抛 `INVALID_CASE_ENCOUNTER`。该投影不修改状态、不耗随机数。
+3. **确认读完**：`acknowledgeCaseEducation(state, compiled)` 纯函数；无待读时抛 `GameRuleError('NO_PENDING_EDUCATION')`；有则先以同一读取校验，再 `completeActiveCase(cloneState(state), compiled)`。它清除活动病例并严格复用旧结案路径：声明 `nextCase` 时启动下一例，否则按调度回到同夜下一拍点/下一天/进入既有夜结算。确认不重新结算效果、不改队列或已抽变体、不消耗 RNG/种子，不增加决策数；确认后可继续的普通选择照常产生效果。
+4. **结束形态不变**：如果确认后进入夜结算/结局评估，沿用 D-008/D-015 的原有规则；科普不会抢先完成病例，也不会改变结算条件或结局优先级。没有 `education` 的旧包/旧夹具不进入待读态，原行为、种子、队列与奖励保持。
+5. **多条退出路径都受约束**：因为 `stage` 是 `GameState` 的唯一事实来源，UI 的“返回标题/继续自动存档/刷新页面”只能保存或恢复待读态，不能把活动病例当完成；重新读档时 `getCurrentNode` 仍隐藏且需确认。损坏的存档（非法 stage 或待读时缺 education）应被读档校验拒绝，不能静默降级。
+
+### 21.5 存档、版本与兼容
+
+- `GameState` 仍为既有封套内同一形状增量，存档 `schemaVersion` 保持 1，存储键仍是历史兼容名 `night-shift-unfinished`；无新存档槽或文件。`src/persistence/save.ts` 校验 `schedule.activeCase.stage` 若出现必须是枚举值，`awaiting-education` 时必须能解析对应病例且声明 `education`，否则 `INVALID_CASE_ENCOUNTER`。旧档没有 `stage` 不迁移，按 `in-progress` 解析。
+- 内容包 `schemaVersion` 保持 1；`education` 省略是合法旧包形态。`casePoolDemoPack` 原对象完全不变；新 `caseEducationDemoPack` 为独立导出、只是浅拷贝旧包并给六例补占位科普元数据，不覆盖旧包、不改节点/选项/种子/权重/difficulty。原 `casePoolDemoPack` 仍可用于旧行为回归测试。
+- 若要强制“所有入库内容必须带已审校科普”，后续应通过编辑器/CLI 入库策略或独立发布校验标志实施，不应直接改旧 schema 必填而破坏已发布包与旧测试；若未来要新增可验证的 reviewedAt/reviewer、教程完成度分析或隐藏冷知识等，须另立 ADR。
+
+### 21.6 主试玩 UI 接入与只读接口
+
+- `src/ui/EducationView.tsx` 是纯展示组件，不读写存档、不直接调引擎；props 为 `pending: PendingCaseEducation` 与 `onAcknowledge: () => void`。固定标题 `h1`“病例科普与复盘”，展示审校标签/提示、对应病例标题/变体/夜数、适用范围、诊断通俗解读、需要留意的信号、常见误区、复盘思路（有序列表）、何时应及时求助、可选冷知识、来源列表与唯一按钮“我已读完，继续”。没有跳过、关闭或进入下一例的点击旁路；键盘可达依赖原生 `button`/语义列表；真实浏览器视觉/屏幕阅读器验收仍由 UI/QA 后续实施。
+- `App.tsx` 的主可玩 `compiled` 改为 `caseEducationDemoPack`；`pendingEducation = getPendingCaseEducation(state, compiled)`，当非空时渲染 `EducationView` 替代事件卡，状态栏显示“科普复盘待确认”，提示条与工程占位说明同步。`applyChoice` 之后若得到待读态，commit 状态并提示处置已结算、读完确认再继续；`acknowledgeEducation` 调引擎确认后 commit，由原流程返回下一节点/下一例/夜结算/结局界面。标题页与静态职业预览不读取科普状态，也不宣称已接职业主线。
+- `tests/education.test.ts` 43 项覆盖：契约结构、四档审校状态与来源规则、可选冷知识/来源等边界；终局效果只结算一次、待读隐藏节点选项、拒绝直接选择、特殊固定节点与旧包返回 `null`；待读状态拒绝后状态不可变；多夜每例必读且不改变抽取结果/队列/夜计数；待读存档 JSON 往返、旧档省略 stage、非法 stage 或待读却无 education 拒绝；`EducationView` 的静态服务器渲染标题、四状态中文标签/提示、唯一继续按钮、可选栏目显示与空来源提示。它证明工程契约和流程，不证明任何医学知识正确。
+- **验证记录**：2026-12-26 v0.9 参数化全量实测见 README“验证状态”；截至本版 `npm run check` 为 **11 个测试文件、158 项测试通过**，Vite 构建与 `verify:dist` 通过。旧 10 文件/115 项全部保留，新增 43 项。真实浏览器交互、正式内容编辑、审校、知识质量与可访问性验收未包含在单测内，明确留待 §12 工作包。
+
+### 21.7 扩展点与后续边界
+
+- **新病例作者**：每例填写完整 `education`，正文用通俗语言，来源可回溯；审校未完成时如实标 `placeholder/draft/in-review`，不要为了通过校验标 `approved` 或编造 citation。`curiosities` 只放少量、有教学意义且不抢主线的延伸，宁缺毋滥。
+- **编辑器/入库**：在独立 `src/editor/education/**` 子目录做分字段表单、审校状态与来源列表、实时调用 `validateContentPack` 错误定位；NAR 供稿与 MED 审校分别写自有草稿/审校目录，不并发改共享演示包、App、全局 CSS 或引擎。
+- **术语/可读性 QA**：后续由内容/医学与 QA 定义作者清单和低门槛可读性检查（例如术语首次解释、避免未定义缩写、面向非专业玩家）；可做文本统计/敏感词/占位扫描，但不能把自动脚本当医学正确性或审校通过。当前工程不内置医学词典、不编造术语规则。
+- **其他内容入口与统一接线**：`caseEducationDemoPack` 仅接主试玩；职业轨道、多科室班次、临床/工作站内核和未来正式编辑器仍须经 ARCH 设计统一桥接，不在本波伪装完成。
