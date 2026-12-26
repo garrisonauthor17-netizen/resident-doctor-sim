@@ -1,4 +1,6 @@
 import { useId } from 'react';
+import { SliceAudioControls } from './SliceAudioControls';
+import { SliceAudioSceneSync } from './SliceAudioSceneSync';
 import {
   SLICE_AUTHORIZATION_LEGEND,
   SLICE_TODO_STATUS_LABELS,
@@ -30,6 +32,8 @@ export function SliceWorkbench({
   onExit,
   exitLabel,
   devNotice,
+  audio,
+  audioScene,
   className,
 }: SliceWorkbenchProps) {
   const shiftHeadingId = useId();
@@ -66,6 +70,7 @@ export function SliceWorkbench({
       data-anchor-department={shift.isAnchorDepartment ? 'true' : 'false'}
       data-authorization-scope={authorization.scope}
     >
+      {audio && audioScene ? <SliceAudioSceneSync audio={audio} scene={audioScene} /> : null}
       <header className="slice-topbar">
         <div className="slice-brand">
           <span className="slice-brand__mark" aria-hidden="true">
@@ -130,6 +135,7 @@ export function SliceWorkbench({
         </section>
 
         <aside className="slice-hud" aria-label="规培工作台 HUD">
+          {audio ? <SliceAudioControls audio={audio} scene={audioScene} /> : null}
           <section className="slice-hud__card slice-hud__card--identity">
             <div className="slice-hud__head">
               <span className="slice-kicker">身份轨迹</span>

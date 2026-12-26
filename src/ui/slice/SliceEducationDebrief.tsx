@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type {
   SliceEducationContent,
   SliceEducationDebriefProps,
+  SliceEducationFieldId,
   SliceEducationSourceRef,
   SliceReviewStatus,
 } from './types';
@@ -43,18 +44,8 @@ export const SLICE_REVIEW_PRESENTATION: Readonly<Record<SliceReviewStatus, Slice
   },
 };
 
-type EducationFieldId =
-  | 'diagnosis_plain'
-  | 'red_flags'
-  | 'pitfalls'
-  | 'reasoning'
-  | 'seek_care_now'
-  | 'curiosities'
-  | 'source_refs'
-  | 'scope_disclaimer';
-
 interface EducationFieldMeta {
-  id: EducationFieldId;
+  id: SliceEducationFieldId;
   no: string;
   label: string;
   en: string;
@@ -115,7 +106,7 @@ function renderSources(sources: readonly SliceEducationSourceRef[]): ReactNode {
   );
 }
 
-function renderFieldBody(fieldId: EducationFieldId, education: SliceEducationContent): ReactNode {
+function renderFieldBody(fieldId: SliceEducationFieldId, education: SliceEducationContent): ReactNode {
   switch (fieldId) {
     case 'diagnosis_plain':
       return renderText(education.diagnosis_plain, '尚未提供“通俗解读”文案。');
@@ -150,6 +141,8 @@ export function SliceEducationDebrief({
   contextLabel,
   introSeen = false,
   onIntroSeen,
+  onIntroDismiss,
+  onFieldToggle,
   onSkip,
   skipLabel,
   onCollapse,
@@ -162,7 +155,7 @@ export function SliceEducationDebrief({
   const rootRef = useRef<HTMLElement>(null);
   const firstFieldToggleRef = useRef<HTMLButtonElement>(null);
 
-  const [collapsedFields, setCollapsedFields] = useState<ReadonlySet<EducationFieldId>>(() => new Set<EducationFieldId>());
+  const [collapsedFields, setCollapsedFields] = useState<ReadonlySet<SliceEducationFieldId>>(() => new Set<SliceEducationFieldId>());
   const [introDismissedLocally, setIntroDismissedLocally] = useState(false);
   const introVisible = !introSeen && !introDismissedLocally;
 
@@ -195,6 +188,7 @@ export function SliceEducationDebrief({
 
   function handleDismissIntro() {
     markIntroSeen();
+    onIntroDismiss?.();
     // 提示条移除后不让焦点掉回 body：直接交给第一个科普字段，键盘可继续操作。
     firstFieldToggleRef.current?.focus();
   }
@@ -209,13 +203,15 @@ export function SliceEducationDebrief({
     onCollapse?.();
   }
 
-  function toggleField(fieldId: EducationFieldId) {
+  function toggleField(fieldId: SliceEducationFieldId) {
+    const nextExpanded = collapsedFields.has(fieldId);
     setCollapsedFields((previous) => {
       const next = new Set(previous);
       if (next.has(fieldId)) next.delete(fieldId);
       else next.add(fieldId);
       return next;
     });
+    onFieldToggle?.(fieldId, nextExpanded);
   }
 
   return (

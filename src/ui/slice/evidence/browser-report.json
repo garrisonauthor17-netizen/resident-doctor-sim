@@ -1,9 +1,10 @@
 {
   "title": "《规培医生》首波垂直切片 UI · 真实浏览器验证报告",
-  "startedAt": "2026-12-26T09:17:20.889Z",
-  "finishedAt": "2026-12-26T09:17:34.894Z",
+  "startedAt": "2026-12-26T10:12:00.333Z",
+  "finishedAt": "2026-12-26T10:12:42.151Z",
   "status": "passed",
   "browser": "Edg/159.0.4402.78",
+  "audioMode": "fallback-unavailable",
   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
   "viewport": {
     "width": 1440,
@@ -24,7 +25,7 @@
     {
       "name": "HUD：规培最后一周 + 急诊科 + 夜班 + 急诊主轴",
       "pass": true,
-      "detail": "身份轨迹 SLICE · 01 规培最后一周 → 即将转正 · 正式医师 一线住院医师 · 工号占位 R-07 VERTICAL SLICE 01 · FIXTURE ONLY 当前班次 夜班 急诊科 急诊一线夜班（占位） 急诊主轴 班次 06 / 16 20:00 — 08:00（占位） 白班与夜班同为正式班次，权重与叙事机会同等。 授权状态 授权内一线 "
+      "detail": "声音 音频设置 音频未接入 ⌄ 身份轨迹 SLICE · 01 规培最后一周 → 即将转正 · 正式医师 一线住院医师 · 工号占位 R-07 VERTICAL SLICE 01 · FIXTURE ONLY 当前班次 夜班 急诊科 急诊一线夜班（占位） 急诊主轴 班次 06 / 16 20:00 — 08:00（占位） 白班与夜班同为正式班次，权重与叙事机"
     },
     {
       "name": "HUD：双授权状态与当前高亮（授权内一线）",
@@ -63,6 +64,82 @@
         "docScrollWidth": 1440,
         "bodyScrollWidth": 1440,
         "offenders": []
+      }
+    },
+    {
+      "name": "音频入口：HUD 内入口存在、默认静音、初始场景=风险收紧、无任何自动播放请求",
+      "pass": true,
+      "detail": {
+        "audioMode": "fallback-unavailable",
+        "available": "false",
+        "enabled": "false",
+        "scene": "risk-tightening",
+        "summary": "声音 音频设置 音频未接入 ⌄",
+        "toggle": null,
+        "unavailable": {
+          "text": "音频引擎未接入 · 不会播放"
+        },
+        "ranges": [
+          {
+            "channel": "music",
+            "disabled": true
+          },
+          {
+            "channel": "ambience",
+            "disabled": true
+          },
+          {
+            "channel": "sfx",
+            "disabled": true
+          }
+        ],
+        "plays": []
+      }
+    },
+    {
+      "name": "音频入口：原生 details 通过真实指针点击展开，首屏可操作且不占满屏、不是 modal",
+      "pass": true,
+      "detail": {
+        "open": true,
+        "feedback": {
+          "role": "status",
+          "ariaLive": "polite",
+          "ariaAtomic": "true",
+          "text": "音频引擎尚未接入当前构建，本预览保持静音。",
+          "errorClass": false
+        }
+      }
+    },
+    {
+      "name": "桌面音频设置面板（展开）：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "音频降级（当前构建未含引擎）：明确显示“音频未接入 / 不会播放”，无开启按钮、fieldset 与三滑块全部禁用",
+      "pass": true,
+      "detail": {
+        "unavailable": {
+          "text": "音频引擎未接入 · 不会播放"
+        },
+        "fieldsetDisabled": true,
+        "feedback": "音频引擎尚未接入当前构建，本预览保持静音。"
+      }
+    },
+    {
+      "name": "刷新后恢复默认静音（不自动恢复播放）：无新增 play，真实构建沿用已保存的音乐音量",
+      "pass": true,
+      "detail": {
+        "audioMode": "fallback-unavailable",
+        "enabled": "false",
+        "music": "0.6",
+        "plays": []
       }
     },
     {
@@ -413,7 +490,19 @@
       }
     },
     {
-      "name": "小结键盘：第三次 Tab 到 HUD 的再次查看入口（reopen slot）",
+      "name": "小结键盘：第三次 Tab 到 HUD 的原生音频设置入口（details/summary，可键盘展开）",
+      "pass": true,
+      "detail": {
+        "tag": "SUMMARY",
+        "className": "slice-audio__summary",
+        "action": null,
+        "optionId": null,
+        "field": null,
+        "text": "声音 音频设置 音频未接入 ⌄"
+      }
+    },
+    {
+      "name": "小结键盘：第四次 Tab 到 HUD 的再次查看入口（reopen slot）",
       "pass": true,
       "detail": {
         "tag": "BUTTON",
@@ -445,7 +534,7 @@
       }
     },
     {
-      "name": "Esc 后小结：Tab×3 再次到 HUD reopen 入口",
+      "name": "Esc 后小结：Tab×4 再次到 HUD reopen 入口",
       "pass": true,
       "detail": {
         "tag": "BUTTON",
@@ -526,7 +615,7 @@
       "detail": "skipped"
     },
     {
-      "name": "跳过并再次查看：Tab×3 到 HUD reopen",
+      "name": "跳过并再次查看：Tab×4 到 HUD reopen",
       "pass": true,
       "detail": {
         "tag": "BUTTON",
@@ -548,7 +637,7 @@
     {
       "name": "白班轮转：同一外壳展示白班、心血管内科、轮转科室（占位）与 T+03:25",
       "pass": true,
-      "detail": "身份轨迹 SLICE · 01 规培最后一周 → 即将转正 · 正式医师 一线住院医师 · 工号占位 R-07 VERTICAL SLICE 01 · FIXTURE ONLY 当前班次 白班 心血管内科 心内科一线白班（占位） 轮转科室（占位） 班次 03 / 16 08:00 — 16:00（占位） 白班与夜班同为正式班次，权重与叙事机会同等。 授权状态 授权内一线 当前 需请示审签 当前：授"
+      "detail": "声音 音频设置 音频未接入 ⌄ 身份轨迹 SLICE · 01 规培最后一周 → 即将转正 · 正式医师 一线住院医师 · 工号占位 R-07 VERTICAL SLICE 01 · FIXTURE ONLY 当前班次 白班 心血管内科 心内科一线白班（占位） 轮转科室（占位） 班次 03 / 16 08:00 — 16:00（占位） 白班与夜班同为正式班次，权重与叙事机会同等。 授权状态 授权内"
     },
     {
       "name": "白班 HUD：不显示急诊主轴标签，授权内一线初始高亮",
@@ -592,6 +681,30 @@
         "hudColumns": 1,
         "hudTop": 2887,
         "hudWidth": 370
+      }
+    },
+    {
+      "name": "窄屏 390px 音频面板：真实指针展开成功、三通道与 entry 完整、面板在视口内且 summary 触控高度≥44px",
+      "pass": true,
+      "detail": {
+        "audioMode": "fallback-unavailable",
+        "panelLeft": 11,
+        "panelRight": 379,
+        "panelWidth": 368,
+        "summaryHeight": 63,
+        "panelHeight": 398,
+        "summary": "声音 音频设置 音频未接入 ⌄"
+      }
+    },
+    {
+      "name": "窄屏 390px 音频面板（展开）：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "clientWidth": 390,
+        "docScrollWidth": 390,
+        "bodyScrollWidth": 390,
+        "offenders": []
       }
     },
     {
@@ -660,6 +773,27 @@
     },
     {
       "name": "字号 200% 遭遇：无横向溢出",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "clientWidth": 1440,
+        "docScrollWidth": 1440,
+        "bodyScrollWidth": 1440,
+        "offenders": []
+      }
+    },
+    {
+      "name": "字号 200% 音频面板：真实指针展开，三通道与开关仍完整渲染（降级模式明确禁用）",
+      "pass": true,
+      "detail": {
+        "audioMode": "fallback-unavailable",
+        "open": true,
+        "ranges": 3,
+        "fieldsetDisabled": true
+      }
+    },
+    {
+      "name": "字号 200% 音频面板（展开）：无横向溢出",
       "pass": true,
       "detail": {
         "innerWidth": 1440,
@@ -778,9 +912,42 @@
       }
     },
     {
+      "name": "预览控制台初始：音频入口默认静音、场景=风险收紧、尚未发出播放请求",
+      "pass": true,
+      "detail": {
+        "enabled": "false",
+        "scene": "risk-tightening",
+        "plays": []
+      }
+    },
+    {
+      "name": "按 UI 场景 setScene：切换白班心内后场景=day-shift，开启状态跨夹具保留；真实模式实际播放白班音乐与诊室环境声",
+      "pass": true,
+      "detail": {
+        "audioMode": "fallback-unavailable",
+        "scene": "day-shift",
+        "enabled": "false",
+        "summary": "声音 音频设置 音频未接入 ⌄",
+        "feedback": "",
+        "plays": []
+      }
+    },
+    {
       "name": "预览控制台：点击“白班 · 心内科”后夹具切换到白班轮转科室",
       "pass": true,
       "detail": true
+    },
+    {
+      "name": "按 UI 阶段 setScene：进入科普复盘后场景=debrief；真实模式实际播放复盘曲目，开启状态与无错误反馈保持",
+      "pass": true,
+      "detail": {
+        "audioMode": "fallback-unavailable",
+        "scene": "debrief",
+        "enabled": "false",
+        "summary": "声音 音频设置 音频未接入 ⌄",
+        "feedback": "",
+        "plays": []
+      }
     },
     {
       "name": "预览控制台：点击“科普复盘”后直接展示复盘与首次提示",
@@ -804,7 +971,15 @@
       "height": 1954,
       "truncated": false,
       "fullPage": true,
-      "bytes": 284553
+      "bytes": 281627
+    },
+    {
+      "name": "audio-01-fallback-desktop",
+      "file": "audio-01-fallback-desktop.jpg",
+      "width": 1440,
+      "height": 960,
+      "fullPage": false,
+      "bytes": 153710
     },
     {
       "name": "02-encounter-escalation-desktop",
@@ -813,7 +988,7 @@
       "height": 2350,
       "truncated": false,
       "fullPage": true,
-      "bytes": 335410
+      "bytes": 334731
     },
     {
       "name": "03-debrief-first-visit-desktop",
@@ -822,7 +997,7 @@
       "height": 1622,
       "truncated": false,
       "fullPage": true,
-      "bytes": 263088
+      "bytes": 262653
     },
     {
       "name": "04-debrief-skip-focus-desktop",
@@ -830,7 +1005,7 @@
       "width": 1440,
       "height": 960,
       "fullPage": false,
-      "bytes": 167496
+      "bytes": 167264
     },
     {
       "name": "05-summary-skipped-desktop",
@@ -839,7 +1014,7 @@
       "height": 1198,
       "truncated": false,
       "fullPage": true,
-      "bytes": 140980
+      "bytes": 140500
     },
     {
       "name": "06-summary-collapsed-desktop",
@@ -848,7 +1023,7 @@
       "height": 1198,
       "truncated": false,
       "fullPage": true,
-      "bytes": 146240
+      "bytes": 146952
     },
     {
       "name": "07-encounter-day-desktop",
@@ -857,25 +1032,33 @@
       "height": 1954,
       "truncated": false,
       "fullPage": true,
-      "bytes": 286190
+      "bytes": 283068
     },
     {
       "name": "08-encounter-night-390",
       "file": "08-encounter-night-390.jpg",
       "width": 390,
-      "height": 3921,
+      "height": 3998,
       "truncated": false,
       "fullPage": true,
-      "bytes": 253676
+      "bytes": 256356
+    },
+    {
+      "name": "audio-05-narrow-390",
+      "file": "audio-05-narrow-390.jpg",
+      "width": 390,
+      "height": 844,
+      "fullPage": false,
+      "bytes": 45226
     },
     {
       "name": "09-debrief-first-visit-390",
       "file": "09-debrief-first-visit-390.jpg",
       "width": 390,
-      "height": 3664,
+      "height": 3741,
       "truncated": false,
       "fullPage": true,
-      "bytes": 245296
+      "bytes": 245404
     },
     {
       "name": "10-summary-390",
@@ -883,7 +1066,7 @@
       "width": 390,
       "height": 844,
       "fullPage": false,
-      "bytes": 54019
+      "bytes": 53992
     },
     {
       "name": "11-encounter-zoom200",
@@ -892,7 +1075,15 @@
       "height": 3691,
       "truncated": false,
       "fullPage": true,
-      "bytes": 531847
+      "bytes": 530329
+    },
+    {
+      "name": "audio-06-zoom200",
+      "file": "audio-06-zoom200.jpg",
+      "width": 1440,
+      "height": 960,
+      "fullPage": false,
+      "bytes": 164516
     },
     {
       "name": "12-debrief-zoom200",
@@ -901,16 +1092,16 @@
       "height": 3331,
       "truncated": false,
       "fullPage": true,
-      "bytes": 513830
+      "bytes": 512570
     },
     {
       "name": "13-encounter-browserzoom200",
       "file": "13-encounter-browserzoom200.jpg",
       "width": 720,
-      "height": 2961,
+      "height": 2940,
       "truncated": false,
       "fullPage": true,
-      "bytes": 657938
+      "bytes": 666030
     },
     {
       "name": "14-preview-console-desktop",
@@ -918,16 +1109,16 @@
       "width": 1440,
       "height": 960,
       "fullPage": false,
-      "bytes": 173381
+      "bytes": 172305
     }
   ],
   "consoleErrors": [],
   "notes": [],
   "error": null,
   "summary": {
-    "passed": 79,
+    "passed": 92,
     "failed": 0,
-    "total": 79,
-    "screenshots": 14
+    "total": 92,
+    "screenshots": 17
   }
 }

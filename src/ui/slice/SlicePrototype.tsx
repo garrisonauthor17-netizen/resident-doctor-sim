@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useReducer, useRef } from 'react';
+import { SLICE_OPTION_AUDIO_EVENT, deriveSliceAudioScene } from './audioContract';
+import { useSliceSfx } from './audioEvents';
 import { formatSliceLogicalMinute } from './labels';
 import { buildSliceFixture } from './fixtures';
 import { SliceCaseEncounter } from './SliceCaseEncounter';
@@ -103,6 +105,7 @@ export function SlicePrototype({
   initialPhase = 'encounter',
   initialShiftKind = 'night',
   initialSelectedOptionId,
+  audio,
   className,
 }: SlicePrototypeProps) {
   const fixture = useMemo(() => buildSliceFixture(initialShiftKind), [initialShiftKind]);
@@ -116,6 +119,7 @@ export function SlicePrototype({
     { initialPhase, initialSelectedOptionId, firstEnabledId },
     (init) => createSlicePrototypeState(init.initialPhase, init.initialSelectedOptionId, init.firstEnabledId),
   );
+  const playSfx = useSliceSfx(audio);
   const summaryTitleId = useId();
   const summaryTitleRef = useRef<HTMLHeadingElement>(null);
   const previousPhaseRef = useRef(phase);
@@ -133,6 +137,7 @@ export function SlicePrototype({
     fixture.clock.elapsedMinutes + (fixture.clock.nextCheckInMinutes ?? 0),
   );
   const todos = deriveTodos(fixture.todos, selectedOption, nextReviewLabel);
+  const audioScene = deriveSliceAudioScene({ phase, shift: fixture.shift, authorization });
 
   const showReopenSlot = introSeen && phase !== 'debrief';
   const isNight = initialShiftKind === 'night';
@@ -146,6 +151,8 @@ export function SlicePrototype({
       clock={fixture.clock}
       todos={todos}
       devNotice={fixture.devNotice}
+      audio={audio}
+      audioScene={audioScene}
       reopenSlot={
         showReopenSlot ? (
           <button
@@ -153,7 +160,10 @@ export function SlicePrototype({
             className="slice-reopen"
             data-slice-action="reopen"
             aria-label="再次查看病例科普与复盘"
-            onClick={() => dispatch({ type: 'reopen' })}
+            onClick={() => {
+              playSfx('debrief.reopen');
+              dispatch({ type: 'reopen' });
+            }}
           >
             <span className="slice-reopen__icon" aria-hidden="true">
               ↺
@@ -182,7 +192,9 @@ export function SlicePrototype({
             options={fixture.options}
             selectedOptionId={selectedId}
             onSelect={(option) => {
-              if (canSelectSliceOption(option, selectedId)) dispatch({ type: 'select', optionId: option.id });
+              if (!canSelectSliceOption(option, selectedId)) return;
+              playSfx(SLICE_OPTION_AUDIO_EVENT[option.kind]);
+              dispatch({ type: 'select', optionId: option.id });
             }}
             locked={selectedId !== null}
             lockedReason="本轮选择已记录，等待下一步流程。"
@@ -200,7 +212,10 @@ export function SlicePrototype({
                 type="button"
                 className="slice-btn slice-btn--primary slice-btn--lg"
                 data-slice-action="finish-case"
-                onClick={() => dispatch({ type: 'finish-case' })}
+                onClick={() => {
+                  playSfx('encounter.finish');
+                  dispatch({ type: 'finish-case' });
+                }}
               >
                 结束本例，查看科普复盘
                 <span aria-hidden="true"> →</span>
@@ -217,8 +232,16 @@ export function SlicePrototype({
           contextLabel={isNight ? '夜班复盘 · 占位病例 01' : '日间轮转复盘 · 占位病例 03'}
           introSeen={introSeen}
           onIntroSeen={() => dispatch({ type: 'dismiss-intro' })}
-          onSkip={() => dispatch({ type: 'skip' })}
-          onCollapse={() => dispatch({ type: 'collapse' })}
+          onIntroDismiss={() => playSfx('debrief.intro-dismiss')}
+          onFieldToggle={() => playSfx('debrief.field-toggle')}
+          onSkip={() => {
+            playSfx('debrief.skip');
+            dispatch({ type: 'skip' });
+          }}
+          onCollapse={() => {
+            playSfx('debrief.collapse');
+            dispatch({ type: 'collapse' });
+          }}
         />
       ) : null}
 
@@ -271,7 +294,10 @@ export function SlicePrototype({
               type="button"
               className="slice-btn slice-btn--primary"
               data-slice-action="reopen-inline"
-              onClick={() => dispatch({ type: 'reopen' })}
+              onClick={() => {
+                playSfx('debrief.reopen');
+                dispatch({ type: 'reopen' });
+              }}
             >
               再次查看科普复盘
             </button>
@@ -279,7 +305,10 @@ export function SlicePrototype({
               type="button"
               className="slice-btn slice-btn--ghost"
               data-slice-action="restart-demo"
-              onClick={() => dispatch({ type: 'reset' })}
+              onClick={() => {
+                playSfx('prototype.restart');
+                dispatch({ type: 'reset' });
+              }}
             >
               重新开始演示
             </button>

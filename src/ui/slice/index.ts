@@ -10,6 +10,31 @@ export {
   SLICE_REVIEW_PRESENTATION,
 } from './SliceEducationDebrief';
 export { SlicePrototype } from './SlicePrototype';
+export { SliceAudioControls } from './SliceAudioControls';
+export type { SliceAudioControlsProps } from './SliceAudioControls';
+export { SliceAudioSceneSync } from './SliceAudioSceneSync';
+export type { SliceAudioSceneSyncProps } from './SliceAudioSceneSync';
+export {
+  clampSliceVolume,
+  deriveSliceAudioScene,
+  SLICE_AUDIO_CHANNELS,
+  SLICE_AUDIO_CHANNEL_LABELS,
+  SLICE_AUDIO_SCENE_LABELS,
+  SLICE_DEFAULT_VOLUMES,
+  SLICE_OPTION_AUDIO_EVENT,
+  SLICE_SFX_BY_EVENT,
+  SLICE_SFX_IDS,
+} from './audioContract';
+export type {
+  SliceAudioBinding,
+  SliceAudioChannel,
+  SliceAudioScene,
+  SliceAudioSceneInput,
+  SliceSfxId,
+  SliceUiAudioEvent,
+} from './audioContract';
+export { createSliceSfxPlayer, useSliceSfx } from './audioEvents';
+export type { SliceSfxPlayer, SliceSfxPlayerOptions } from './audioEvents';
 export {
   buildSliceFixture,
   SLICE_FIXTURE_NOTICE,
@@ -40,6 +65,7 @@ export type {
   SliceCaseUpdate,
   SliceEducationContent,
   SliceEducationDebriefProps,
+  SliceEducationFieldId,
   SliceEducationSourceRef,
   SliceIdentity,
   SliceLogicalClock,

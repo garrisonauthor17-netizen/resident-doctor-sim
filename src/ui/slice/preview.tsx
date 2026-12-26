@@ -1,5 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { useSliceAudio } from '@slice-audio-runtime';
 import '../../styles/slice.css';
 import './preview.css';
 import { SlicePrototype } from './SlicePrototype';
@@ -93,6 +94,7 @@ function optionIdFor(selection: PreviewSelection): string | undefined {
 
 function PreviewApp() {
   const showBar = new URLSearchParams(window.location.search).get('bar') !== '0';
+  const audio = useSliceAudio();
   const [state, setState] = useState<PreviewState>(() => {
     const hash = readHashLaunch();
     return hash ? { ...readFullState(), ...hash } : readFullState();
@@ -153,6 +155,7 @@ function PreviewApp() {
         initialPhase={state.phase}
         initialShiftKind={state.shift === 'day' ? 'day' : 'night'}
         initialSelectedOptionId={optionIdFor(state.selection)}
+        audio={audio}
       />
 
       {showBar ? (

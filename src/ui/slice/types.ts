@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { SliceAudioBinding, SliceAudioScene } from './audioContract';
 
 /**
  * 首波可玩垂直切片 UI 的纯展示契约（独立子目录，不接入 App.tsx）。
@@ -102,6 +103,10 @@ export interface SliceWorkbenchProps {
   exitLabel?: string;
   /** 可选：顶部占位/审校提示文案。 */
   devNotice?: string;
+  /** 可选：音频绑定（真实 useSliceAudio() 或降级实现）；省略时不渲染音频入口。 */
+  audio?: SliceAudioBinding | null;
+  /** 可选：当前 UI 场景，用于音频绑定场景同步与入口展示。 */
+  audioScene?: SliceAudioScene;
   className?: string;
 }
 
@@ -209,6 +214,17 @@ export interface SliceCaseEncounterProps {
 /** 与现有 CaseEducationDefinition.review_status 对齐的只读状态。 */
 export type SliceReviewStatus = 'placeholder' | 'draft' | 'in-review' | 'approved';
 
+/** 科普复盘的八个字段标识（顺序与 SLICE_EDUCATION_FIELDS 一致）。 */
+export type SliceEducationFieldId =
+  | 'diagnosis_plain'
+  | 'red_flags'
+  | 'pitfalls'
+  | 'reasoning'
+  | 'seek_care_now'
+  | 'curiosities'
+  | 'source_refs'
+  | 'scope_disclaimer';
+
 export interface SliceEducationSourceRef {
   id: string;
   citation: string;
@@ -253,6 +269,10 @@ export interface SliceEducationDebriefProps {
    */
   introSeen?: boolean;
   onIntroSeen?: () => void;
+  /** 可选：用户单独点“知道了”关闭首次提示时触发（跳过/收起不会触发）。 */
+  onIntroDismiss?: () => void;
+  /** 可选：用户展开或收起某个科普字段后触发；expanded 为该字段切换后的状态。 */
+  onFieldToggle?: (fieldId: SliceEducationFieldId, expanded: boolean) => void;
   /** 跳过科普并继续。父层负责推进流程；组件不自行推进。 */
   onSkip: () => void;
   /** 可选：跳过按钮文案，默认“跳过科普，继续”。 */
@@ -272,5 +292,7 @@ export interface SlicePrototypeProps {
   initialShiftKind?: 'day' | 'night';
   /** 原型可直接指定已选项，用于截图/调试；默认未选择。 */
   initialSelectedOptionId?: string | null;
+  /** 可选：音频绑定；预览由 useSliceAudio() 注入，缺省时原型不显示音频入口。 */
+  audio?: SliceAudioBinding | null;
   className?: string;
 }
