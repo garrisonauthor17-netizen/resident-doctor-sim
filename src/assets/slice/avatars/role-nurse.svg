@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title-role-nurse desc-role-nurse">
+  <title id="title-role-nurse">护理角色标识</title>
+  <desc id="desc-role-nurse">原创抽象几何角色徽章，无五官、无真人肖像；右下角“护”为角色字标。对应 nurse。</desc>
+  <rect x="6" y="8" width="244" height="242" rx="52" fill="#0B6664" opacity=".13"/>
+  <rect x="6" y="4" width="244" height="242" rx="52" fill="#D9EBE4" stroke="#0B6664" stroke-width="2.5"/>
+  <g clip-path="url(#clip-role-nurse)">
+    <rect x="6" y="4" width="244" height="242" fill="#D9EBE4"/>
+    <circle cx="128" cy="112" r="95" fill="#0B6664" opacity=".055"/>
+    <path d="M30 82 88 24" stroke="#2E9A8F" stroke-width="3" opacity=".3"/>
+    <path d="M46 84 100 30" stroke="#2E9A8F" stroke-width="2" opacity=".3"/>
+    <circle cx="128" cy="102" r="31" fill="#0B6664"/>
+    <path d="M72 194c2-38 24-58 56-58s54 20 56 58" fill="none" stroke="#0B6664" stroke-width="24" stroke-linecap="round"/>
+    <path d="M96 193c13-31 40-45 77-40" fill="none" stroke="#D9EBE4" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="174" cy="153" r="6" fill="#2E9A8F" stroke="#D9EBE4" stroke-width="3"/>
+  </g>
+  <clipPath id="clip-role-nurse"><rect x="6" y="4" width="244" height="242" rx="52"/></clipPath>
+  <rect x="26" y="28" width="38" height="9" rx="4.5" fill="#2E9A8F"/>
+  <rect x="164" y="184" width="68" height="52" rx="16" fill="#0B6664"/>
+  <rect x="164" y="184" width="68" height="52" rx="16" fill="none" stroke="#D9EBE4" stroke-width="3" opacity=".28"/>
+  <text x="198" y="222" text-anchor="middle" font-family="'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif" font-size="35" font-weight="800" fill="#D9EBE4">护</text>
+</svg>

@@ -1,0 +1,281 @@
+{
+  "renderedAt": "2026-12-26T09:33:54.354Z",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "exceptions": [],
+  "desktop": {
+    "title": "规培医生 · A 档视觉规范预览 · Slice 01",
+    "clientWidth": 1440,
+    "scrollWidth": 1440,
+    "scrollHeight": 5931,
+    "horizontalOverflow": false,
+    "fontsStatus": "loaded",
+    "svgCount": 64,
+    "imageCount": 17,
+    "brokenImages": [],
+    "images": [
+      {
+        "src": "../../src/assets/slice/brand/mark.svg",
+        "ok": true,
+        "naturalWidth": 128,
+        "naturalHeight": 128,
+        "renderedWidth": 46
+      },
+      {
+        "src": "../../src/assets/slice/illustrations/hero-title-1440.webp",
+        "ok": true,
+        "naturalWidth": 1440,
+        "naturalHeight": 810,
+        "renderedWidth": 1342
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-horizontal.svg",
+        "ok": true,
+        "naturalWidth": 560,
+        "naturalHeight": 144,
+        "renderedWidth": 500
+      },
+      {
+        "src": "../../src/assets/slice/brand/mark.svg",
+        "ok": true,
+        "naturalWidth": 128,
+        "naturalHeight": 128,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-stacked.svg",
+        "ok": true,
+        "naturalWidth": 232,
+        "naturalHeight": 400,
+        "renderedWidth": 108
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-horizontal-reversed.svg",
+        "ok": true,
+        "naturalWidth": 560,
+        "naturalHeight": 144,
+        "renderedWidth": 468
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-stacked-reversed.svg",
+        "ok": true,
+        "naturalWidth": 232,
+        "naturalHeight": 400,
+        "renderedWidth": 104
+      },
+      {
+        "src": "../../src/assets/slice/brand/mark-mono.svg",
+        "ok": true,
+        "naturalWidth": 128,
+        "naturalHeight": 128,
+        "renderedWidth": 36
+      },
+      {
+        "src": "../../src/assets/slice/illustrations/ed-day-scene-1920.webp",
+        "ok": true,
+        "naturalWidth": 1920,
+        "naturalHeight": 768,
+        "renderedWidth": 1342
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-primary-patient-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-companion-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-nurse-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-senior-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-primary-patient-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-companion-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-nurse-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-senior-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      }
+    ],
+    "iconCells": 28,
+    "iconCellsWithSvg": 28,
+    "iconCellsWithTitle": 28,
+    "iconCellsWithLabel": 28,
+    "iconMinCssPx": 28,
+    "h1": "《规培医生》A 档首切片视觉规范与最小美术包预览"
+  },
+  "mobile": {
+    "title": "规培医生 · A 档视觉规范预览 · Slice 01",
+    "clientWidth": 390,
+    "scrollWidth": 390,
+    "scrollHeight": 11094,
+    "horizontalOverflow": false,
+    "fontsStatus": "loaded",
+    "svgCount": 64,
+    "imageCount": 17,
+    "brokenImages": [],
+    "images": [
+      {
+        "src": "../../src/assets/slice/brand/mark.svg",
+        "ok": true,
+        "naturalWidth": 128,
+        "naturalHeight": 128,
+        "renderedWidth": 46
+      },
+      {
+        "src": "../../src/assets/slice/illustrations/hero-title-1440.webp",
+        "ok": true,
+        "naturalWidth": 1440,
+        "naturalHeight": 810,
+        "renderedWidth": 356
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-horizontal.svg",
+        "ok": true,
+        "naturalWidth": 560,
+        "naturalHeight": 144,
+        "renderedWidth": 316
+      },
+      {
+        "src": "../../src/assets/slice/brand/mark.svg",
+        "ok": true,
+        "naturalWidth": 128,
+        "naturalHeight": 128,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-stacked.svg",
+        "ok": true,
+        "naturalWidth": 232,
+        "naturalHeight": 400,
+        "renderedWidth": 108
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-horizontal-reversed.svg",
+        "ok": true,
+        "naturalWidth": 560,
+        "naturalHeight": 144,
+        "renderedWidth": 316
+      },
+      {
+        "src": "../../src/assets/slice/brand/logo-stacked-reversed.svg",
+        "ok": true,
+        "naturalWidth": 232,
+        "naturalHeight": 400,
+        "renderedWidth": 104
+      },
+      {
+        "src": "../../src/assets/slice/brand/mark-mono.svg",
+        "ok": true,
+        "naturalWidth": 128,
+        "naturalHeight": 128,
+        "renderedWidth": 36
+      },
+      {
+        "src": "../../src/assets/slice/illustrations/ed-day-scene-1920.webp",
+        "ok": true,
+        "naturalWidth": 1920,
+        "naturalHeight": 768,
+        "renderedWidth": 356
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-primary-patient-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-companion-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-nurse-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-senior-256.webp",
+        "ok": true,
+        "naturalWidth": 256,
+        "naturalHeight": 256,
+        "renderedWidth": 98
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-primary-patient-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-companion-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-nurse-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      },
+      {
+        "src": "../../src/assets/slice/avatars/role-senior-64.webp",
+        "ok": true,
+        "naturalWidth": 64,
+        "naturalHeight": 64,
+        "renderedWidth": 64
+      }
+    ],
+    "iconCells": 28,
+    "iconCellsWithSvg": 28,
+    "iconCellsWithTitle": 28,
+    "iconCellsWithLabel": 28,
+    "iconMinCssPx": 28,
+    "h1": "《规培医生》A 档首切片视觉规范与最小美术包预览"
+  }
+}

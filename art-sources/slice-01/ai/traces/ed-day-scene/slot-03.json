@@ -1,0 +1,52 @@
+{
+  "slug": "ed-day-scene",
+  "variation": 3,
+  "startedAt": "2026-12-26T09:20:17.703Z",
+  "completedAt": "2026-12-26T09:20:37.724Z",
+  "model": "gemini-3-pro-image",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent",
+  "promptFile": "art-sources/slice-01/ai/prompts/ed-day-scene.txt",
+  "promptSha256": "df82bf2f5b1c537c3e3fc1a0a0bf5d68b58fad126c6f597dcd0c4c52ea230a2e",
+  "prompt": "Wide cinematic editorial illustration in 21:9 of the front reception and triage corner of a fictional hospital emergency department on an ordinary busy weekday morning, empty of people so the space itself carries the story. View from slightly above standing eye level. A clean, humane modern clinic with warm off-white plaster walls, pale muted teal wainscoting, deep teal door frames, rounded glass partition and sliding entrance doors; a curved light-oak reception counter with neatly stacked blank clipboards, a blank paper handover sheet, a pen, a simple desk lamp, a small potted plant, hand-sanitizer dispenser. Behind the counter a large matte off-white scheduling board shows a grid of blank cells only, no writing. A quiet waiting area with four simple wooden benches, a wall clock with no numerals and hands only, broad windows with soft morning daylight and abstract blurred green exterior. Thin geometric floor guides lead toward the reception. One open doorway reveals a softly lit corridor, suggesting depth. The scene feels orderly and everyday, quietly busy, never sterile-corporate or frightening. No people, no faces, no patients, no doctors, no blood, no monitors, no brand-name medical equipment, no X-rays, no anatomy, no readable text, no letters, no numbers, no logos, no red cross, no watermarks, no UI overlays. Style: premium editorial gouache, cut-paper collage and fine ink lines, large flat colors, subtle paper grain, mid-century picture-book clarity with contemporary restraint, not photorealistic, not 3D, not anime, not glossy corporate vector. Palette: warm ivory #F7F3EA, pale clinic mint #DDEBE4, deep ink teal #172A35, calm teal #0B6664, light oak #D9B987, muted amber #E8B25A, small brick accent #A73525. Calm, bright, humane, literary, strong spatial hierarchy, no more than 6 main shapes.",
+  "generationConfig": {
+    "responseModalities": [
+      "TEXT",
+      "IMAGE"
+    ],
+    "imageConfig": {
+      "aspectRatio": "21:9",
+      "imageSize": "2K"
+    }
+  },
+  "response": {
+    "modelVersion": "gemini-3-pro-image",
+    "responseId": "z4Yva-3SE_PYm9cPzNj0iQs",
+    "finishReason": "STOP",
+    "usageMetadata": {
+      "promptTokenCount": 419,
+      "candidatesTokenCount": 1639,
+      "totalTokenCount": 2371,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 419
+        }
+      ],
+      "candidatesTokensDetails": [
+        {
+          "modality": "IMAGE",
+          "tokenCount": 1120
+        }
+      ],
+      "thoughtsTokenCount": 313,
+      "serviceTier": "standard"
+    },
+    "text": "",
+    "image": {
+      "file": "art-sources/slice-01/ai/raw/ed-day-scene/slot-03.jpg",
+      "mimeType": "image/jpeg",
+      "bytes": 2759151,
+      "sha256": "76d7c7695380d9bf747a7a906f7b1c9b4f13fd8d31a9a03231e0b9059ceb2a9e"
+    }
+  }
+}

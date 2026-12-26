@@ -1,0 +1,37 @@
+{
+  "schema": "resident-doctor.slice01.ai-selection/v1",
+  "reviewed_on": "2026-12-26",
+  "reviewer": "resident-art-dev (AI visual review of every raw candidate; close crops retained under art-sources/slice-01/renders/review)",
+  "model": "gemini-3-pro-image",
+  "endpoint": "generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-image:generateContent",
+  "generation_config": {
+    "responseModalities": ["TEXT", "IMAGE"],
+    "hero-title": {"aspectRatio": "16:9", "imageSize": "2K"},
+    "ed-day-scene": {"aspectRatio": "21:9", "imageSize": "2K"}
+  },
+  "hero": {
+    "slug": "hero-title",
+    "selected_slot": 3,
+    "raw": "art-sources/slice-01/ai/raw/hero-title/slot-03.jpg",
+    "master": "art-sources/slice-01/ai/raw/hero-title/slot-03.jpg",
+    "prompt": "art-sources/slice-01/ai/prompts/hero-title.txt",
+    "trace": "art-sources/slice-01/ai/traces/hero-title/slot-03.json",
+    "candidates": [
+      {"slot": 1, "file": "slot-01.jpg", "verdict": "rejected", "note": "Clean desk and blank paper, but the left dark area contains conspicuous geometric block artifacts and the cropped stethoscope is less coherent. Palette reads slightly more grey-teal."},
+      {"slot": 2, "file": "slot-02.jpg", "verdict": "rejected", "note": "Warm overhead still life with good objects, but right side is busy, paper warm tone is flatter, and left square mosaic is less deliberate for a large title."},
+      {"slot": 3, "file": "slot-03.jpg", "verdict": "selected", "note": "Editorial paper-cut style and palette closest to the A-tier guide; deep clean left negative space; uncapped pen touching a blank signature line gives the intended handover / about-to-sign motif. No readable text, human, hand, brand, blood, injection or anatomical diagram. Blank badge, unmarked mug. Folder and stethoscope are stylised; stethoscope is partly cropped for composition and must not be read as clinical instruction."}
+    ]
+  },
+  "scene": {
+    "slug": "ed-day-scene",
+    "selected_slot": 1,
+    "raw": "art-sources/slice-01/ai/raw/ed-day-scene/slot-01.jpg",
+    "prompt": "art-sources/slice-01/ai/prompts/ed-day-scene.txt",
+    "trace": "art-sources/slice-01/ai/traces/ed-day-scene/slot-01.json",
+    "candidates": [
+      {"slot": 1, "file": "slot-01.jpg", "verdict": "selected", "note": "Best match for a fictional day-shift ED reception / triage corner: curved light-oak counter, blank schedule grid, blank handover sheets, lamp and potted plant, teal-framed glass sliding entrance and waiting benches. Daylit warm paper palette with clear cool teal framing. No people, readable text, numbers, brands, blood or medical device UI. Lamp arm, pump dispenser and stylised bench legs are simplified but plausible on close crop; schedule grid and clock are decorative only."},
+      {"slot": 2, "file": "slot-02.jpg", "verdict": "rejected", "note": "Pleasant consultation-room still life with three waiting chairs and blank board, but reads more like a quiet office than a day-shift ED touchpoint; lamp/plant placement is flatter."},
+      {"slot": 3, "file": "slot-03.jpg", "verdict": "rejected", "note": "Polished glass-enclosed station, but dark floor markings dominate and the composition feels cooler and more administrative; less welcoming than slot 1 for the day-shift key illustration."}
+    ]
+  }
+}

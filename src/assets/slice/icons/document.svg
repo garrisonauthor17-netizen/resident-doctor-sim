@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="文书">
+  <title>文书</title>
+  <path d="M6.5 3.8h7.3l4.7 4.7v10.7c0 .55-.45 1-1 1h-11c-.55 0-1-.45-1-1V4.8c0-.55.45-1 1-1Z"/>
+  <path d="M13.8 3.8v4.7h4.7M8.5 12.5h7M8.5 16h5"/>
+</svg>
