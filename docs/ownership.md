@@ -406,7 +406,7 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 
 ## 12. v0.10.1 UI 首切片整合、B 案与内容闸门（D-025；优先于前文冲突归属）
 
-> 2026-12-26 晚。PR #1（`feat/slice-ui-01` / `aafe851`）已由 ARCH 合入 `main`（merge `6db698d`），并由 ARCH 将展示组件接入真实职业切片引擎。以下路径现为**已合入共享基线**，不再允许其他 Worker 以“我的 PR 分支/原型”为由并行改写；表中“所有”指整个后续工作包的排他写入范围，只读/提案不受限。
+> 2026-12-26 晚。ARCH 已将 PR #1 初版（`feat/slice-ui-01` / `aafe851`）本地集成为 `main` 的交叉合并 `6db698d`，并接入真实职业切片引擎；该合并未被 GitHub 当时识别为 PR merge。PR 随后追加到 `3eaa736`，最终由 v0.11.0 `cb2e27a` 实际合入；现行范围与新增音频契约归属以 §13 / D-026 为准。以下路径为**已合入共享基线**，不再允许其他 Worker 以“我的 PR 分支/原型”为由并行改写；表中“所有”指整个后续工作包的排他写入范围，只读/提案不受限。
 
 | 路径 | 当前唯一写入/维护者 | 规则 |
 | --- | --- | --- |
@@ -429,3 +429,28 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 2. B 案属验收不变量：首次说明只出现一次且已读状态跨刷新保留；非模态、不锁焦点/滚动、可无需阅读即跳过并完成本班且只结算一次；归档可再次打开、关闭回到原阶段、不重播说明、不改三状态/历史/时钟。修改 UI 元数据结构必须版本兼容、拒绝坏形状并有回归测试。
 3. 三状态/选择/门槛/历史仍是 `src/career/slice.ts` 唯一权威，React/适配器/测试 fixture 不复制结算规则；运行数据按不可信输入校验，不输出/收集密钥或真实个人健康信息。
 4. 所有截图/报告为证据：更新需能复现命令，且不得修改旧证据。仅由 ARCH/主智能体完成最终 `npm run check`、浏览器复验、`git diff --check`、远端核验和上报；其他 Workers 返回自己的命令、结果、修改列表与未决项。
+
+## 13. v0.11.0 PR #1 最终头、可选音频展示契约与证据归属（D-026；优先于 §12 旧快照）
+
+> 2026-12-26 晚，ARCH 将 `resident-ui-dev` 的 PR #1 最新头 `3eaa736644c55fb30e5ba7ec3d173ea722fe850e` 合入 `main`，交叉合并 `cb2e27ade05bfefee2dd1949d781c57424c96d68`（父 `eb600e8`、`3eaa736`）。§12 的 B 案、内容闸门、原型隔离仍有效；“30 项 UI 单测 / 17 文件 217 项 / merge 6db698d 已被 GitHub 标记”等是 v0.10.1 快照，以本节现行基线为准。以下为**已合入共享基线**，不是开放并行编辑区。
+
+| 路径 | 当前唯一写入/维护者 | 规则 |
+| --- | --- | --- |
+| `src/ui/slice/audioContract.ts`、`audioEvents.ts`、`audio-runtime.d.ts`、`SliceAudioControls.tsx`、`SliceAudioSceneSync.tsx` | **UI 线提供、已合入的共享展示/契约基线**；后续由主智能体指定的 UI 单一写入者与 ARCH 协调 | 仅纯类型/UI 契约与显式绑定渲染色层；不创建真实音频对象、不导入切片内核/存储、不在渲染或副作用自动播放。改键名/绑定形状会影响未来真实引擎，须先与 ARCH 评审并更新测试；当前归属不等于授权直接改根入口或结算。 |
+| `src/ui/slice/previewAudioFallback.ts`、`src/ui/slice/vite.preview.config.ts`、`src/ui/slice/preview.{html,tsx,css}`、`tests/ui/slice/browser-check.mjs` | UI 独立预览/检查工具由 UI 维护；合入版本受基线保护 | 降级绑定只在独立预览且没有真实引擎时使用，不是产品运行时；不得把其 `available:false` 控件当正式应用有音频入口。改动不能污染 `dist`、根 Vite 配置或主入口。 |
+| `src/ui/slice/INTEGRATION.md`、`evidence` 下的原有原型/音频/真实引擎记录 | UI Worker 来源资料；**证据与历史记录冻结只读**，文档新增说明由 ARCH/指定维护者追加 | 保留 `audio-real` 是临时 worktree 合入 PR #3 的证据上下文，不视为本库有 `src/audio/**` 或 ARCH 已复跑。不得手改截图/报告或拿旧图冒充本次实测；新增/修正只追加带日期归属的说明。 |
+| `src/ui/slice/SliceEducationDebrief.tsx`、`types.ts`、`index.ts`、`SliceWorkbench.tsx`、`SliceCaseEncounter.tsx`、`SlicePrototype.tsx`、`src/styles/slice.css` | **ARCH/UI 共同审阅过的已合入共享组件基线**，与 §12 相同需指定单一写入者 | ARCH 在合并时保留 framing=`shift`/合成复盘、B 案非模态/不锁定/可跳过，同时合入可选 `onIntroDismiss`/`onFieldToggle`、`SliceEducationFieldId` 与 `audio?`。不因合入上游新 props 就默认启用折叠或音频；调用方省略仍兼容。后续增强写自有原型，不并发改共享文件。 |
+| `src/ui/CareerSliceView.tsx`、`src/ui/careerSliceAdapter.ts`、`tests/ui/careerSliceView.test.tsx`、`src/ui/App.tsx`、`src/main.tsx`、`src/styles/{base,career-slice}.css` | **ARCH 集成基线** | 唯一容器当前不传 `audio`/`audioScene`、不导入真实/降级音频实现；仅挂 base→slice→career-slice。接真实引擎的容器改动必须由主智能体指定单一集成者经 ADR/任务派发，不能由音频原型或外部 PR 自动获得该权限。 |
+| `src/career/slice.ts`、`src/domain/career.ts`、`src/content/demoCareer*`、`src/persistence/careerSliceSave.ts`、`tests/careerSlice.test.ts`、`tests/ui/slice/{slice-state,slice-encounter,slice-education,slice-workbench,slice-audio}.test.tsx` | 原核心所有者/测试基线；本波未因音频契约改核心或存档 | 音频场景/SFX 是 UI 演出，不参与三状态/门槛/结算/时间。`slice-audio` 19 项属纯绑定/呈现/事件回归，不得描述为真实播放器测试；旧核心、存档与 UI 断言不放宽。 |
+| `src/audio/**`（真实控制器、解码、调度、素材、偏好）及任何音乐/音效文件 | **尚未合入、未分配**；等待独立音频交付和主智能体另派唯一集成者 | 本仓库当前无此真实运行时/素材；不得把外部 PR 分支或 `previewAudioFallback` 当成本库授权。真实接入前审阅权利/许可/来源、依赖、降级、默认静音与手势、键盘/读屏、存储兼容，并单独更新归属。不得顺手新增外链/第三方素材。 |
+| `scripts/smoke-ui.mjs`、`evidence/v0.10/**` | **ARCH/QA 整合回归基线；历史证据冻结** | 本次合入代码的 239 检查/10 图来自 ARCH 对重建产物的复跑，临时证据与旧入库证据不混写。脚本验证无音频注入的默认流程，不验证真实音频；新 QA 写自有路径。 |
+| `package.json`、`package-lock.json`（现 `0.11.0`）、`README.md`、`docs/{architecture,decisions,task-board,ownership}.md`、根 Vite/TS/Vitest 配置 | **ARCH** | 本波无新增依赖；其他 Worker 不自改版本/根配置/全局文档，建议写自有报告或补丁。历史 D-025 与旧计数保留作快照，D-026/§15/§13 为现行补记。 |
+| 后续 `tests/qa/audio/**`、`scripts/qa/audio/**`、`docs/qa/audio.md`、`src/ui/audio-lab/**`、`docs/ui/audio-*.md` 等 | **QA / UI 各自自有原型/验证路径（尚未创建，须主智能体派发）** | 可与本基线并行，只读现行契约/实现，不改共享 `src/ui/slice/**`、`src/audio/**`、根入口、内容/存档、冻结证据或测试基线。真实引擎合入前 QA 只能证明无注入/降级/纯绑定，不能自称完成了真实音频验收。 |
+| 内容闸门路径 `content/packs/**`、`src/content/formal*/**`、外部 MED/NAR 资料 | **维持 §12 的未分配/各自所有** | 本波不接任何正式或待审病例、科普或医学音效说明，不把合成复盘/声音契约当医学结论；新的内容接入仍走 MED→NAR→ARCH→QA。 |
+
+**v0.11.0 守则**
+
+1. 开工先读 D-026、architecture §24、task-board §15、本节与 §12；对 PR #1 的最终头以 `3eaa736`/`cb2e27a` 为准，“已有音频控件代码”不等于“游戏已经有声音”。
+2. 默认入口必须保持不注入 `audio` 的零音频行为；任何真实注入需主智能体另派、素材与实现审阅、显式手势启停及失败降级，不以 UI 单测/临时证据替代。
+3. B 案与 D-025 核心不变量继续保护：framing=`shift` 的合成复盘不冒充医学，说明一次且非模态，跳过/收起只结算一次，归档重开不改数值/时钟、不重播提示；音频可选 props 不改变存档 schema 或默认流程。
+4. 只有指定单一写入者改共享集成面；自有原型/QA 路径互不重叠。提交前自检范围与测试；最终由 ARCH/主智能体完成 `npm run check`、冒烟、diff/远端与干净状态核验并 report.py 上报。证据冻结，任何新实测写新位置并注明来源、日期、范围。

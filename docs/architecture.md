@@ -1,6 +1,6 @@
-# 架构说明（第 0 波 → 第 0.10 波增量，含 UI 首切片 v0.10.1 整合补记）
+# 架构说明（第 0 波 → 第 0.10 波增量，含 UI 首切片 v0.10.1 整合与 v0.11.0 可选音频契约补记）
 
-> 状态：v0.10.1（2026-12-26；在 v0.10.0 工程基线的 D-020 定位、D-021 难度分层、D-022 科普契约及 D-023 可读可跳过、D-024 职业主线可玩垂直切片之上，完成 **D-025 UI 首切片 PR #1 整合**，见 §23），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程，以及接入主入口的职业主线合成试玩切片与 UI 首切片**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.11.0（2026-12-26；在 v0.10.1 D-025 UI 集成之上，并入 UI Worker 在 PR #1 分支后续交付的**可选音频展示/事件契约**，见 §24 与 D-026），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程，以及接入主入口的职业主线合成试玩切片与 UI 首切片**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
 > **v0.10 阅读导航**：§3–§7 为旧引擎流程与存档契约（已含 `clinical?`、`schedule.activeCase.stage?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置；**§21 科普复盘契约（D-022）**为 v0.9 新增，原“不可跳过”门控后来由 D-023 改为旧引擎内的待展示邀请、界面可读可跳过（见 §21 顶部勘误与 §22.7）；**§22 职业主线可玩垂直切片（D-024）**为 v0.10 新增：主入口可走完 16 个排班班次、选择→确定性结算→确认复盘→跨班次独立存档。D-019 的早期职业成长口径仅作历史记录，以 D-020 为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站参考内核仍未接入主流程；v0.10 主入口是职业轨道加合成遭遇切片，不含正式病例、正式科普文本、完整临床/医嘱事务、随机池或正式结局。
 
@@ -1034,10 +1034,12 @@ createCareerSliceSession
 ## 23. v0.10 UI 首切片整合：PR #1、引擎适配与 B 案持久化（v0.10.1，D-025）
 
 > 生效说明：§22.6–§22.8 记录的是 v0.10 初版手写 `CareerSliceView` 的历史架构；其“只做桌面冒烟/脚本不入库/复盘只有确认按钮”等描述已被本节取代。引擎契约、独立存档键与 16 班合成范围不变。
+>
+> **合并事实补记（v0.11.0 / D-026）**：本章保留 v0.10.1 验收基线；其中“经 GitHub 合并 PR #1”“PR 30 项即全部 UI 单测”等仅描述当时快照。`6db698d` 实际是 ARCH 本地合入 PR 初版 `aafe851` 的集成交叉合并，GitHub 当时仍显示 PR #1 OPEN；PR 最终头 `3eaa736` 随后在 v0.11.0 由 `cb2e27a` 合入 `main`。现行带可选音频契约的架构与测试数见 §24。
 
 ### 23.1 合入范围与依赖方向
 
-- **已审阅合入**：UI Worker `resident-ui-dev` 的 PR #1（分支 `feat/slice-ui-01`，提交 `aafe851979cb64d794e0baed152bed7e9d032a54`）提供 `src/ui/slice/**`、`src/styles/slice.css`、`tests/ui/slice/**`、`src/ui/slice/evidence/**`（原始 14 张截图与浏览器报告）及 `INTEGRATION.md`。它基于 v0.10 引擎提交 `e38d3dd`，由 ARCH 经 GitHub 合并，merge commit 为 `6db698d`；合并时 36 个新文件/改动，随后由 ARCH 在同一 `main` 工作区接线，不另开重复分支。
+- **已审阅集成（初版快照）**：UI Worker `resident-ui-dev` 的 PR #1（分支 `feat/slice-ui-01`，初版提交 `aafe851979cb64d794e0baed152bed7e9d032a54`）提供 `src/ui/slice/**`、`src/styles/slice.css`、`tests/ui/slice/**`、`src/ui/slice/evidence/**`（原始 14 张截图与浏览器报告）及 `INTEGRATION.md`。它基于 v0.10 引擎提交 `e38d3dd`；ARCH 当时将其在本地集成为 `main` 的交叉合并 `6db698d`（父 `e38d3dd` 与 `aafe851`），随后在同一工作区接线。GitHub 当时未将该本地合并识别为 PR merge；后续最终头与实际合并见 §24 与 D-026。
 - **三层方向**：纯核心 `src/career/slice.ts` + `src/domain/career.ts` + 合成演示目录/包（无 React、无 DOM、无存储）；纯适配 `src/ui/careerSliceAdapter.ts`（只做引擎读模型到展示 props 的投影，不持有状态、不结算、不掷骰、不写正式文案）；呈现层 `src/ui/slice/{SliceWorkbench,SliceCaseEncounter,SliceEducationDebrief,...}.tsx`（只通过 props/事件收发，不导入切片内核、不读写存档）。`src/ui/CareerSliceView.tsx` 是唯一集成容器，导入公共核心与适配器，拥有会话状态与所有状态迁移；React 只是它的渲染载体。`src/styles/career-slice.css` 只做与旧 `base.css` 隔离的集成版式，`src/main.tsx` 加载既有 `base.css`、UI 首切片 `slice.css` 与 `career-slice.css`，无外部样式/脚本/图标。
 
 ### 23.2 数据流与事件形状
@@ -1070,3 +1072,38 @@ createCareerSliceSession
 
 - 医学侧交付 `D:/night_shift_medical/docs/slice01/epilogues.json`（`approved`，内部 AI 双审；仅推荐 CS-01 急性胸痛与 CS-06 急性上消化道出血，首选 CS-01）和叙事返修候选 `v1.1-cross-review-response-draft02`（`draft / pending_medical_recheck`）均按外部只读交接处理。医学 `approved` 不传递给叙事改写文本、待审提示或工程 UI；旧“只是胃不舒服”初稿/旧根稿不是现行输入。
 - 本波没有把任何正式或待审病例文本接入可玩内容，也没有把已审胸痛/消化道出血科普绑定到合成工作情境。详细来源状态、禁止事项、接入顺序与候补工作包见 [content-gates-slice01.md](./content-gates-slice01.md)；任务板 §14 与 ownership §12 同步。正式内容接入需 MED 复核锁定 → NAR 映射 → 新版本化内容契约与单一写入者 → QA 核对，不通过修改 demo 包绕过。
+
+## 24. v0.11.0 增量：PR #1 最终头、可选音频展示/事件契约（D-026）
+
+### 24.1 来源、合并与不变式
+
+- **来源与最终合入**：`resident-ui-dev` 在初版 `aafe851` 之后向同一 PR #1 分支追加 `678d804`（可选音频控件、事件映射）与 `3eaa736`（整合说明与实证）。ARCH 审阅增量后将其并入 `main`，交叉合并提交 `cb2e27ade05bfefee2dd1949d781c57424c96d68` 的两父是 D-025 集成基线 `eb600e8` 与最新 UI 头 `3eaa736`。因此 D-025 中 `6db698d` 是本地集成交叉合并、并非当时已被 GitHub 认定的 PR merge；服务器 PR 状态以 GitHub 页面为准，`main` 树已包含最终头提交。
+- **保持的分层**：§23 的纯核心/纯适配/展示组件/唯一集成容器边界不变。新组件仍只依赖 props/回调；`src/ui/CareerSliceView.tsx` 是真实游戏状态的唯一集成容器，不把音频状态、场景推断或音效触发混入 `src/career/slice.ts`、职业目录/包、适配器或持久化 schema。旧的 `GameState`、独立切片槽、三状态、16 班和 B 案均未改规则。
+- **冲突解决**：自动合并研究/工作台/入口/样式，人工合并 `src/ui/slice/SliceEducationDebrief.tsx` 与 `src/ui/slice/INTEGRATION.md`。复盘同时保留 ARCH 的 `SliceDebriefFraming`（`case` 旧科普 / `shift` 合成班次复盘）、`framing="shift"` 投影响应、可跳过/收起、非模态与非锁定；以及上游新增的 `SliceEducationFieldId` 导出、可选 `onIntroDismiss`、`onFieldToggle` 接口（宿主未传时不启用折叠）。不恢复被 D-023/D-025 淘汰的强制阅读或医学科普假定。
+
+### 24.2 可选音频契约（仅展示层）
+
+| 模块/字段 | 职责 | 边界与当前接线 |
+| --- | --- | --- |
+| `src/ui/slice/audioContract.ts`、`audioEvents.ts`、`audio-runtime.d.ts` | `SliceAudioBinding`、三通道音量/五场景/十六 SFX 形状与纯场景/SFX 投影辅助；声明真实实现的预期返回形状 | 仅类型、常量与纯 UI 映射；没有真实控制器、`AudioContext` 创建、媒体文件或存储实现。`deriveSliceAudioScene` 只由展示状态选择演出主题，不改门槛、结算或存档 |
+| `SliceAudioControls.tsx` | 在显式提供 `audio` 时展示静音/音量/启用等界面；无绑定或 `null` 不渲染 | 默认静音；开关/音量调整只调用绑定回调，不在渲染或副作用里自动开始播放。传入 `available:false` 的降级绑定时控件禁用并说明未接入 |
+| `SliceAudioSceneSync.tsx`、`useSliceSfx` | 可选场景同步与由交互事件触发的短提示音 | 仅在宿主显式传入场景或调用交互时工作；不在 Engine 中播放，不以随机惩罚/额外计时驱动音效；用户手势与绑定实现负责真实播放权限 |
+| `types.ts`、`index.ts`、`SliceWorkbench.tsx`、`SlicePrototype.tsx`、预览入口 | `audio?: SliceAudioBinding \| null`、`audioScene?` 等可选 props 向后兼容；预览可按构建别名使用真实引擎或降级绑定 | 省略 `audio` 的原有调用合法且零音频入口。预览的 `vite.preview.config.ts`/`previewAudioFallback.ts` 是 UI 独立检查工具，不是游戏运行入口或产品构建依赖 |
+
+**正式应用的当前事实**：`main.tsx` 只挂 `base.css → slice.css → career-slice.css`；`CareerSliceView.tsx`、`App.tsx` 不传 `audio`/`audioScene`，也不导入 `src/audio/**` 或预览降级实现。因此主入口当前不显示音频控件，不创建音频对象，不播放、不请求或缓存任何音频；没有音频偏好设置键进入存档。后续若接真实引擎，须由授权集成者将绑定注入唯一容器，保持默认静音与首次手势，并另立决策/测试验证启停、音量、场景切换、失败降级、偏好兼容及无障碍。
+
+### 24.3 数据流与存档兼容
+
+- **无 D-026 数据写入**：选择仍走 `resolveCareerSliceChoice`（立即确定性更新三状态）→ `commit` 写 `career-slice-auto` → 用户确认/跳过/收起才 `completeCareerSliceShift` 一次。音频展示控件/场景同步不读写 `CareerSliceState`，不改 `debrief` 元数据或 `schemaVersion: 1`，不新增槽、包字段或服务端接口；当前 `main` 不持久化音频设置。
+- **缺省与降级**：`audio` 可选是源码兼容边界，不是存档迁移；旧 v0.10/v0.10.1 档照旧读取，坏档/非法 `debrief` 规则不变。无绑定不渲染入口；独立预览显式注入不可用绑定只用于呈现“未接入”状态。缺少真实引擎时不静默替换成假声音、不把 SFX 表当素材库。
+- **未来接入点**：`SliceWorkbench.audio`/`SlicePrototype.audio` 与场景/SFX 键为候选 DI 接口；正式接线时真实绑定应由单一音频模块提供。是否需要全局设置入口、音效素材许可/审校、后台切换/减少动态策略及本地偏好键，均属新工作包，不在 v0.11.0 预先实现。
+
+### 24.4 验证、证据与限制
+
+- **合入后实际命令**：`npm run typecheck` 通过；`npx vitest run tests/ui/slice` = **5 文件 49 项通过**（`slice-state` 10、`slice-encounter` 5、`slice-education` 6、`slice-workbench` 9、`slice-audio` 19）；`npm run check` 退出 0，**18 文件 236 项全通过**、Vite 7.2.2 生产构建 74 模块到本地相对资源、`verify:dist` 7 预缓存/6 同源通过。`package.json`/lock 同步为 `0.11.0`，无新增依赖。
+- **主入口回归**：合入后对重建产物再次以隔离 Edge 用户目录+本地 preview 用 `scripts/smoke-ui.mjs` 实测，**239 项检查、10 张截图、0 浏览器异常/console error**；完成 16 班、白/夜各 5、终点信任 83/声誉 68/疲劳 79、逻辑分钟 7230、390 宽无溢出。该冒烟只覆盖无音频注入的视觉/键盘/DOM/存档流程，**没有验证、也不证明真实音频播放/听感/音量或屏幕阅读器兼容性**。证据报告为 ARCH 本次实测（保留在临时输出并在交付说明记录），`evidence/v0.10/**` 与 `src/ui/slice/evidence/**` 的原证据不被覆盖。
+- **PR 证据归属**：新增的 `slice-audio.test.tsx` 19 项及 `src/ui/slice/evidence/**` 由 UI Worker 提供；其中标为 `audio-real` 的记录来自对方临时 worktree 合入 PR #3 的验证，不能推导本仓库有 `src/audio/**`、真实声音或 ARCH 复跑其全部浏览器检查。本仓库只有可选展示/事件契约合入。测试、截图与证据均属工程/合成范围，不构成医学验证、正式内容审阅或第三方素材授权。
+
+### 24.5 后续独立工作包
+
+后续工作包见 [task-board.md](./task-board.md) §15。真实音频控制器/素材接入（等待音频线 PR #3 的权利、素材与实现审阅，由单一集成者注入）；UI 原型进一步可访问性/音效演出设计（只写自有原型，不能直接改冻结证据或共享切片挂载）；QA 对新绑定做真实浏览器/键盘/降级与无障碍独立验收。统一临床/难度/工作站桥接、正式病例/科普和编辑器接入仍是后续独立 ADR，不由本决定完成。
