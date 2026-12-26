@@ -139,6 +139,24 @@ export function applyEffects(
         );
         break;
       }
+      case 'fact.set': {
+        if (!compiled.facts.has(effect.factId)) {
+          throw new GameRuleError(
+            'UNKNOWN_FACT',
+            `未知事实 "${effect.factId}"。`,
+          );
+        }
+        const factValue: unknown = effect.value;
+        if (typeof factValue !== 'boolean') {
+          throw new GameRuleError(
+            'EFFECT_TYPE_MISMATCH',
+            `事实 "${effect.factId}" 需要布尔值。`,
+          );
+        }
+        if (next.facts === undefined) next.facts = {};
+        next.facts[effect.factId] = factValue;
+        break;
+      }
       case 'clue.discover': {
         if (!compiled.clues.has(effect.clueId)) {
           throw new GameRuleError(

@@ -67,6 +67,14 @@ export interface ClueDefinition {
   description?: string;
 }
 
+export interface FactDefinition {
+  id: string;
+  label: string;
+  description?: string;
+  /** 初始真值，省略为 false。事实跨夜保存在 persistent.facts。 */
+  initial?: boolean;
+}
+
 /**
  * 引擎保留的核心变量。内容包不能重新声明这些 ID，但可通过
  * initialState.variables 覆盖初始值；所有数值写入都会按边界截断。

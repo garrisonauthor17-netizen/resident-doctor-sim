@@ -1,10 +1,12 @@
 import {
   CORE_VARIABLES,
   type ClueDefinition,
+  type FactDefinition,
   type RelationshipDefinition,
   type VariableDefinition,
 } from '../domain/types';
 import type {
+  CaseDefinition,
   ContentPack,
   EndingDefinition,
   EventNode,
@@ -47,6 +49,9 @@ export interface CompiledContentPack {
   readonly variables: ReadonlyMap<string, VariableDefinition>;
   readonly relationships: ReadonlyMap<string, RelationshipDefinition>;
   readonly clues: ReadonlyMap<string, ClueDefinition>;
+  readonly facts: ReadonlyMap<string, FactDefinition>;
+  /** caseId -> 病例模板（含全部随机变体）。 */
+  readonly cases: ReadonlyMap<string, CaseDefinition>;
 }
 
 /**
@@ -75,6 +80,16 @@ export function compileContentPack(pack: ContentPack): CompiledContentPack {
   const clues = new Map<string, ClueDefinition>();
   for (const definition of pack.clues ?? []) {
     clues.set(definition.id, definition);
+  }
+
+  const facts = new Map<string, FactDefinition>();
+  for (const definition of pack.facts ?? []) {
+    facts.set(definition.id, definition);
+  }
+
+  const cases = new Map<string, CaseDefinition>();
+  for (const definition of pack.cases ?? []) {
+    cases.set(definition.id, definition);
   }
 
   const nights = new Map<string, NightDefinition>();
@@ -106,5 +121,7 @@ export function compileContentPack(pack: ContentPack): CompiledContentPack {
     variables,
     relationships,
     clues,
+    facts,
+    cases,
   };
 }

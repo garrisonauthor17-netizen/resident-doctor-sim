@@ -2,12 +2,56 @@ import type {
   ClueDefinition,
   ClueStatus,
   EndingKind,
+  FactDefinition,
   RelationshipDefinition,
   VariableDefinition,
   VariableValue,
 } from '../domain/types';
 
 export const CONTENT_SCHEMA_VERSION = 1 as const;
+
+export const CASE_SEVERITIES = ['routine', 'urgent', 'critical'] as const;
+export type CaseSeverity = (typeof CASE_SEVERITIES)[number];
+
+export const CASE_RARITIES = ['common', 'uncommon', 'rare'] as const;
+export type CaseRarity = (typeof CASE_RARITIES)[number];
+
+export const CASE_DIFFICULTIES = [1, 2, 3, 4, 5] as const;
+export type CaseDifficulty = (typeof CASE_DIFFICULTIES)[number];
+
+/** 技术筛选值，不代替医学审校；默认只允许 approved。 */
+export const REVIEW_STATUSES = [
+  'placeholder',
+  'draft',
+  'in-review',
+  'approved',
+] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+
+/** 病例素材的来源类别；`licensed` / `public-domain` 必须给出可审计的出处。 */
+export const CASE_SOURCE_KINDS = ['original', 'licensed', 'public-domain'] as const;
+export type CaseSourceKind = (typeof CASE_SOURCE_KINDS)[number];
+
+/**
+ * 侧车式来源声明，只用于内容治理；不会进入玩家存档或触发网络访问。
+ * 原创病例也必须写明署名与许可，第三方来源不得只填“网上”。
+ */
+export interface CaseSourceDefinition {
+  kind: CaseSourceKind;
+  attribution: string;
+  license: string;
+  /** 原创稿件可省略；licensed / public-domain 必填，指本地来源记录或规范出处。 */
+  reference?: string;
+  notes?: string;
+}
+
+/** 有病例池的夜班，各池合计抽取数的硬边界与默认范围。 */
+export const MIN_CASES_PER_POOLED_NIGHT = 2 as const;
+export const MAX_CASES_PER_POOLED_NIGHT = 4 as const;
+export const DEFAULT_CASE_DRAW = {
+  min: MIN_CASES_PER_POOLED_NIGHT,
+  max: MAX_CASES_PER_POOLED_NIGHT,
+} as const;
 
 export const DERIVED_VALUE_IDS = [
   'nightNumber',
@@ -41,6 +85,7 @@ export type Condition =
   | { type: 'all'; conditions: Condition[] }
   | { type: 'any'; conditions: Condition[] }
   | { type: 'not'; condition: Condition }
+  | { type: 'fact'; factId: string; value?: boolean }
   | {
       type: 'compare';
       left: ValueReference;
@@ -57,6 +102,7 @@ export type Effect =
   | { type: 'variable.set'; variableId: string; value: VariableValue }
   | { type: 'variable.add'; variableId: string; amount: number }
   | { type: 'relationship.add'; relationshipId: string; amount: number }
+  | { type: 'fact.set'; factId: string; value: boolean }
   | { type: 'clue.discover'; clueId: string; note?: string }
   | {
       type: 'clue.update';
@@ -94,6 +140,108 @@ export interface NightDefinition {
   nodes: EventNode[];
   /** 本夜自然结束且未命中结局时的下一夜；省略/null 则进入开放停顿。 */
   nextNightId?: string | null;
+  /**
+   * 新增的拍点编排：固定脚本拍点与病例池拍点按顺序执行。
+   * 省略时整夜沿用旧版固定节点链；有 beats 时入口固定取 beats[0]。
+   */
+  beats?: NightBeatDefinition[];
+}
+
+export interface CaseDrawRange {
+  min: number;
+  max: number;
+}
+
+export interface CasePoolFilters {
+  /** 命中任一标签即可；省略或空数组表示不限标签。 */
+  tagsAny?: string[];
+  severities?: CaseSeverity[];
+  minDifficulty?: CaseDifficulty;
+  maxDifficulty?: CaseDifficulty;
+}
+
+/** 固定主线、教学、交接或回退节点；沿本夜 nodes 中的选项链走到 null 后进入下一拍点。 */
+export interface ScriptedBeatDefinition {
+  id: string;
+  kind: 'scripted';
+  title?: string;
+  entryNodeId: string;
+}
+
+/** 一次病例池抽取。count 省略时默认每夜合计 2–4 例；同夜多个池合计也必须是 2–4 例。 */
+export interface CasePoolBeatDefinition {
+  id: string;
+  kind: 'case-pool';
+  title?: string;
+  /** 病例 nightPhases 包含此值（或病例未限制阶段）才可进入候选。 */
+  phase: string;
+  count?: CaseDrawRange;
+  filters?: CasePoolFilters;
+  /** 零候选时的固定回退节点；省略则跳过本拍点，由后续主线拍点兜底。 */
+  fallbackNodeId?: string;
+}
+
+export type NightBeatDefinition =
+  | ScriptedBeatDefinition
+  | CasePoolBeatDefinition;
+
+export interface CaseVariantDefinition {
+  id: string;
+  label?: string;
+  /** 同病例内随机变体的相对权重，省略为 1。 */
+  weight?: number;
+  /** 仅在满足条件时进入该次遭遇的变体候选。 */
+  conditions?: Condition;
+  entryNodeId: string;
+  nodes: EventNode[];
+}
+
+/**
+ * 可复用的病例模板：内容 Worker 以纯数据/TS 模块扩展，不需要改调度引擎。
+ * 每个病例自带若干变体（节点子图）；真实病例来源与审校由内容/医学审校流程负责。
+ */
+export interface CaseDefinition {
+  id: string;
+  title: string;
+  summary?: string;
+  tags: string[];
+  severity: CaseSeverity;
+  rarity: CaseRarity;
+  difficulty: CaseDifficulty;
+  /** 允许出现的夜班阶段标签；省略表示不限阶段。 */
+  nightPhases?: string[];
+  /** 基础抽取权重，必须大于 0；组合权重由 scheduler.weights 调制。 */
+  weight: number;
+  /** 遭遇后接下来多少个夜班内不可再次出现；0 表示下一夜即可再次出现（同夜仍不重复）。 */
+  cooldownNights: number;
+  /** 互斥病例 id，调度时对称执行：任一已入选，另一方本夜不可入选。 */
+  excludes?: string[];
+  /** 这些事实全部为 true 才可进入候选。 */
+  requiresFacts?: string[];
+  /** 可选的通用条件，用于跨夜变量、线索等更细的准入门槛。 */
+  conditions?: Condition;
+  /** 技术审校门槛；运行时仅抽取 allowedReviewStatuses 内的病例。 */
+  reviewStatus: ReviewStatus;
+  /** 来源与许可声明；`reviewStatus` 只是技术门槛，不代替真实审校。 */
+  source: CaseSourceDefinition;
+  variants: CaseVariantDefinition[];
+}
+
+export interface SchedulerWeights {
+  /** 严重度倍率；未列出的取值倍率为 1。 */
+  severity?: Partial<Record<CaseSeverity, number>>;
+  /** 稀有度倍率；未列出的取值倍率为 1。 */
+  rarity?: Partial<Record<CaseRarity, number>>;
+  /** 难度 1–5 的倍率，键为字符串 "1"…"5"；未列出的难度倍率为 1。 */
+  difficulty?: Partial<Record<'1' | '2' | '3' | '4' | '5', number>>;
+}
+
+export interface SchedulerDefinition {
+  /** 未显式传入 seed 时 createRun 使用的无符号 32 位种子。 */
+  defaultSeed?: number;
+  /** 可抽取的审校状态；省略为 ['approved']。 */
+  allowedReviewStatuses?: ReviewStatus[];
+  weights?: SchedulerWeights;
 }
 
 export interface EndingDefinition {
@@ -150,6 +298,10 @@ export interface ContentPack {
   variables?: VariableDefinition[];
   relationships?: RelationshipDefinition[];
   clues?: ClueDefinition[];
+  facts?: FactDefinition[];
+  /** 随机病例库；可被任意 night 的 case-pool 拍点引用。 */
+  cases?: CaseDefinition[];
+  scheduler?: SchedulerDefinition;
   initialState?: InitialStateDefinition;
   nights: NightDefinition[];
   endings: EndingDefinition[];

@@ -160,6 +160,27 @@ export function evaluateCondition(
       if (!record) return false;
       return condition.status === undefined || record.status === condition.status;
     }
+    case 'fact': {
+      const definition = compiled.facts.get(condition.factId);
+      if (!definition) {
+        throw new GameRuleError(
+          'UNKNOWN_FACT',
+          `未知事实 "${String(condition.factId)}"。`,
+        );
+      }
+      const facts = state.persistent.facts;
+      const actual =
+        facts !== undefined && hasOwn(facts, condition.factId)
+          ? facts[condition.factId]
+          : (definition.initial ?? false);
+      if (typeof actual !== 'boolean') {
+        throw new GameRuleError(
+          'INVALID_STATE',
+          `事实 "${condition.factId}" 的值必须是布尔值。`,
+        );
+      }
+      return actual === (condition.value ?? true);
+    }
     default:
       throw new GameRuleError('INVALID_CONDITION', '未知的条件类型。');
   }

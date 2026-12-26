@@ -1,19 +1,39 @@
 import type { CompiledContentPack } from '../content/compile';
-import type { ChoiceDefinition, EventNode } from '../content/schema';
+import {
+  DEFAULT_CASE_DRAW,
+  MAX_CASES_PER_POOLED_NIGHT,
+  MIN_CASES_PER_POOLED_NIGHT,
+  type CaseDefinition,
+  type CasePoolBeatDefinition,
+  type CaseVariantDefinition,
+  type ChoiceDefinition,
+  type EventNode,
+  type NightBeatDefinition,
+} from '../content/schema';
 import {
   SAVE_SCHEMA_VERSION,
   clonePersistent,
   cloneState,
+  type ActiveCaseEncounter,
+  type CaseHistoryRecord,
   type ClueRecord,
   type EndingRecord,
   type GameState,
   type NightCompletion,
+  type NightRuntimeState,
   type PersistentState,
+  type ScheduledCaseEncounter,
 } from '../domain/state';
 import type { VariableValue } from '../domain/types';
 import { evaluateCondition } from './conditions';
 import { applyEffects } from './effects';
 import { GameRuleError } from './errors';
+import {
+  DEFAULT_RUN_SEED,
+  createRngState,
+  drawRandom,
+  weightedPickIndex,
+} from './rng';
 
 export interface ChoiceAvailability {
   choiceId: string;
@@ -21,11 +41,60 @@ export interface ChoiceAvailability {
   available: boolean;
 }
 
+export interface CreateRunOptions {
+  /** 可复现随机种子（无符号 32 位整数）；缺省取内容包 scheduler.defaultSeed 或内置常量。 */
+  seed?: number;
+}
+
+export interface ActiveCaseContext {
+  readonly definition: CaseDefinition;
+  readonly variant: CaseVariantDefinition;
+  readonly encounter: ActiveCaseEncounter;
+}
+
+interface ResolvedEvent {
+  node: EventNode;
+  caseContext: ActiveCaseContext | null;
+}
+
+interface WeightedCandidate {
+  definition: CaseDefinition;
+  weight: number;
+}
+
+function pushVisited(runtime: NightRuntimeState, nodeId: string): void {
+  runtime.visitedNodeIds.push(nodeId);
+}
+
+function resolveSeed(
+  compiled: CompiledContentPack,
+  options: number | CreateRunOptions,
+): number {
+  if (typeof options === 'number') return options;
+  return (
+    options.seed ??
+    compiled.pack.scheduler?.defaultSeed ??
+    DEFAULT_RUN_SEED
+  );
+}
+
 /**
- * 创建一夜新开局。开局固定进入 pack.entryNightId，不读取外部随机数；
- * 后续随机事件可使用存档内持久计数派生，保持测试可复现。
+ * 创建一夜新开局。开局固定进入 pack.entryNightId，并初始化可存档 RNG、
+ * 病例历史与事实表；相同 seed 与相同选择序列会完整复现。
  */
-export function createRun(compiled: CompiledContentPack): GameState {
+export function createRun(
+  compiled: CompiledContentPack,
+  options: number | CreateRunOptions = {},
+): GameState {
+  let rng: ReturnType<typeof createRngState>;
+  try {
+    rng = createRngState(resolveSeed(compiled, options));
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new GameRuleError('INVALID_SEED', error.message);
+    }
+    throw error;
+  }
   const variables: Record<string, VariableValue> = {};
   for (const definition of compiled.variables.values()) {
     variables[definition.id] = definition.initial;
@@ -57,6 +126,17 @@ export function createRun(compiled: CompiledContentPack): GameState {
     };
   }
 
+  const facts: Record<string, boolean> = {};
+  for (const definition of compiled.facts.values()) {
+    facts[definition.id] = definition.initial ?? false;
+  }
+  const usesScheduler =
+    compiled.cases.size > 0 ||
+    compiled.pack.scheduler !== undefined ||
+    [...compiled.nights.values()].some(
+      (night) => night.beats !== undefined && night.beats.length > 0,
+    );
+
   const base: GameState = {
     schemaVersion: SAVE_SCHEMA_VERSION,
     phase: 'open-ended',
@@ -66,6 +146,8 @@ export function createRun(compiled: CompiledContentPack): GameState {
       clues,
       nightsCompleted: 0,
       loops: 0,
+      ...(usesScheduler ? { rng, caseHistory: {} } : {}),
+      ...(usesScheduler || compiled.facts.size > 0 ? { facts } : {}),
     },
     night: null,
     endingHistory: [],
@@ -86,29 +168,494 @@ function beginNight(
   }
   const next = cloneState(state);
   next.phase = 'in-night';
+  next.pendingNextNightId = null;
+  if (definition.beats !== undefined && definition.beats.length > 0) {
+    next.night = {
+      nightId,
+      nodeId: definition.entryNodeId,
+      visitedNodeIds: [],
+      decisionsMade: 0,
+      schedule: {
+        beatIndex: 0,
+        caseDrawTarget: null,
+        casesDrawn: 0,
+        pendingCases: [],
+        activeCase: null,
+      },
+    };
+    return enterBeat(next, compiled, 0);
+  }
   next.night = {
     nightId,
     nodeId: definition.entryNodeId,
     visitedNodeIds: [definition.entryNodeId],
     decisionsMade: 0,
   };
-  next.pendingNextNightId = null;
   return next;
+}
+
+/** 以当前状态为草稿进入新拍点；调用方保证传入的是已克隆状态。 */
+function enterBeat(
+  state: GameState,
+  compiled: CompiledContentPack,
+  beatIndex: number,
+): GameState {
+  const runtime = state.night;
+  const definition = runtime
+    ? compiled.nights.get(runtime.nightId)
+    : undefined;
+  if (!runtime?.schedule || !definition?.beats) {
+    throw new GameRuleError('INVALID_STATE', '夜班调度运行态缺失。');
+  }
+  const beats = definition.beats;
+  if (beatIndex >= beats.length) {
+    return finishNight(state, compiled);
+  }
+  const beat = beats[beatIndex] as NightBeatDefinition;
+  const schedule = runtime.schedule;
+  schedule.beatIndex = beatIndex;
+  schedule.pendingCases = [];
+  schedule.activeCase = null;
+
+  if (beat.kind === 'scripted') {
+    runtime.nodeId = beat.entryNodeId;
+    pushVisited(runtime, beat.entryNodeId);
+    return state;
+  }
+  return enterCasePoolBeat(state, compiled, beat, beatIndex);
+}
+
+function drawValue(state: GameState, compiled: CompiledContentPack): number {
+  const rng =
+    state.persistent.rng ??
+    createRngState(compiled.pack.scheduler?.defaultSeed ?? DEFAULT_RUN_SEED);
+  const drawn = drawRandom(rng);
+  state.persistent.rng = drawn.rng;
+  return drawn.value;
+}
+
+function drawInteger(
+  state: GameState,
+  compiled: CompiledContentPack,
+  min: number,
+  max: number,
+): number {
+  return min + Math.floor(drawValue(state, compiled) * (max - min + 1));
+}
+
+function poolBounds(beat: CasePoolBeatDefinition): { min: number; max: number } {
+  return {
+    min: beat.count?.min ?? DEFAULT_CASE_DRAW.min,
+    max: beat.count?.max ?? DEFAULT_CASE_DRAW.max,
+  };
+}
+
+function factIsTrue(
+  state: GameState,
+  compiled: CompiledContentPack,
+  factId: string,
+): boolean {
+  const stored = state.persistent.facts?.[factId];
+  if (typeof stored === 'boolean') return stored;
+  return compiled.facts.get(factId)?.initial ?? false;
+}
+
+function hasEligibleVariant(
+  state: GameState,
+  variant: CaseVariantDefinition,
+  compiled: CompiledContentPack,
+): boolean {
+  return (
+    (variant.weight ?? 1) > 0 &&
+    (variant.conditions === undefined ||
+      evaluateCondition(state, variant.conditions, compiled))
+  );
+}
+
+function getWeightedPoolCandidates(
+  state: GameState,
+  compiled: CompiledContentPack,
+  beat: CasePoolBeatDefinition,
+  selectedIds: readonly string[],
+): WeightedCandidate[] {
+  const scheduler = compiled.pack.scheduler;
+  const allowedReview = new Set<string>(
+    scheduler?.allowedReviewStatuses ?? ['approved'],
+  );
+  const weights = scheduler?.weights;
+  const nightNumber = state.persistent.nightsCompleted + 1;
+  const history = state.persistent.caseHistory ?? {};
+  const selectedDefinitions = selectedIds
+    .map((id) => compiled.cases.get(id))
+    .filter((item): item is CaseDefinition => item !== undefined);
+  const filters = beat.filters;
+  const candidates: WeightedCandidate[] = [];
+
+  for (const definition of compiled.cases.values()) {
+    if (!allowedReview.has(definition.reviewStatus)) continue;
+    if (
+      definition.nightPhases !== undefined &&
+      !definition.nightPhases.includes(beat.phase)
+    ) {
+      continue;
+    }
+    if (
+      filters?.tagsAny !== undefined &&
+      filters.tagsAny.length > 0 &&
+      !filters.tagsAny.some((tag) => definition.tags.includes(tag))
+    ) {
+      continue;
+    }
+    if (
+      filters?.severities !== undefined &&
+      filters.severities.length > 0 &&
+      !filters.severities.includes(definition.severity)
+    ) {
+      continue;
+    }
+    if (
+      filters?.minDifficulty !== undefined &&
+      definition.difficulty < filters.minDifficulty
+    ) {
+      continue;
+    }
+    if (
+      filters?.maxDifficulty !== undefined &&
+      definition.difficulty > filters.maxDifficulty
+    ) {
+      continue;
+    }
+
+    const record = history[definition.id];
+    if (record !== undefined && record.timesEncountered > 0) {
+      if (record.lastNightNumber === nightNumber) continue;
+      if (
+        definition.cooldownNights > 0 &&
+        nightNumber - record.lastNightNumber <= definition.cooldownNights
+      ) {
+        continue;
+      }
+    }
+    if (
+      definition.requiresFacts !== undefined &&
+      !definition.requiresFacts.every((factId) =>
+        factIsTrue(state, compiled, factId),
+      )
+    ) {
+      continue;
+    }
+    if (
+      definition.conditions !== undefined &&
+      !evaluateCondition(state, definition.conditions, compiled)
+    ) {
+      continue;
+    }
+    const excludedBySelected = selectedDefinitions.some(
+      (selected) =>
+        selected.id === definition.id ||
+        selected.excludes?.includes(definition.id) === true,
+    );
+    if (excludedBySelected || definition.excludes?.some((id) => selectedIds.includes(id))) {
+      continue;
+    }
+    if (!definition.variants.some((variant) => hasEligibleVariant(state, variant, compiled))) {
+      continue;
+    }
+
+    const severityMultiplier = weights?.severity?.[definition.severity] ?? 1;
+    const rarityMultiplier = weights?.rarity?.[definition.rarity] ?? 1;
+    const difficultyMultiplier =
+      weights?.difficulty?.[
+        String(definition.difficulty) as keyof NonNullable<typeof weights.difficulty>
+      ] ?? 1;
+    const weight =
+      definition.weight *
+      severityMultiplier *
+      rarityMultiplier *
+      difficultyMultiplier;
+    if (Number.isFinite(weight) && weight > 0) {
+      candidates.push({ definition, weight });
+    }
+  }
+  return candidates;
+}
+
+function pickVariant(
+  state: GameState,
+  compiled: CompiledContentPack,
+  definition: CaseDefinition,
+): CaseVariantDefinition | null {
+  const eligible = definition.variants.filter(
+    (variant) =>
+      (variant.weight ?? 1) > 0 &&
+      (variant.conditions === undefined ||
+        evaluateCondition(state, variant.conditions, compiled)),
+  );
+  if (eligible.length === 0) return null;
+  const index = weightedPickIndex(
+    eligible.map((variant) => variant.weight ?? 1),
+    drawValue(state, compiled),
+  );
+  return index >= 0 ? (eligible[index] ?? null) : null;
+}
+
+function startCaseEncounter(
+  state: GameState,
+  compiled: CompiledContentPack,
+  encounter: ScheduledCaseEncounter,
+): GameState {
+  const runtime = state.night;
+  const schedule = runtime?.schedule;
+  const definition = compiled.cases.get(encounter.caseId);
+  const variant = definition?.variants.find(
+    (item) => item.id === encounter.variantId,
+  );
+  if (!runtime || !schedule || !definition || !variant) {
+    throw new GameRuleError(
+      'INVALID_CASE_ENCOUNTER',
+      `病例遭遇 "${encounter.caseId}/${encounter.variantId}" 不在当前内容包中。`,
+    );
+  }
+  const activeCase: ActiveCaseEncounter = {
+    ...encounter,
+    nodeId: variant.entryNodeId,
+    visitedNodeIds: [variant.entryNodeId],
+    decisionsMade: 0,
+  };
+  schedule.activeCase = activeCase;
+  runtime.nodeId = variant.entryNodeId;
+  pushVisited(runtime, variant.entryNodeId);
+  return state;
+}
+
+function advanceAfterBeat(
+  state: GameState,
+  compiled: CompiledContentPack,
+  nextBeatIndex: number,
+): GameState {
+  const definition = state.night
+    ? compiled.nights.get(state.night.nightId)
+    : undefined;
+  const beats = definition?.beats ?? [];
+  if (nextBeatIndex < beats.length) {
+    return enterBeat(state, compiled, nextBeatIndex);
+  }
+  return finishNight(state, compiled);
+}
+
+function enterCasePoolBeat(
+  state: GameState,
+  compiled: CompiledContentPack,
+  beat: CasePoolBeatDefinition,
+  beatIndex: number,
+): GameState {
+  const runtime = state.night;
+  const schedule = runtime?.schedule;
+  const definition = runtime
+    ? compiled.nights.get(runtime.nightId)
+    : undefined;
+  if (!runtime || !schedule || !definition?.beats) {
+    throw new GameRuleError('INVALID_STATE', '病例池运行态缺失。');
+  }
+  const poolBeats = definition.beats.filter(
+    (item): item is CasePoolBeatDefinition => item.kind === 'case-pool',
+  );
+  let totalMin = 0;
+  let totalMax = 0;
+  for (const pool of poolBeats) {
+    const bounds = poolBounds(pool);
+    totalMin += bounds.min;
+    totalMax += bounds.max;
+  }
+  const feasibleMin = Math.max(MIN_CASES_PER_POOLED_NIGHT, totalMin);
+  const feasibleMax = Math.min(MAX_CASES_PER_POOLED_NIGHT, totalMax);
+  if (feasibleMin > feasibleMax) {
+    throw new GameRuleError(
+      'INVALID_CASE_COUNT',
+      '本夜各病例池的 count 无法合计为 2–4 例。',
+    );
+  }
+  if (schedule.caseDrawTarget === null) {
+    // 每夜只在首次进入病例池时抽一次整夜总目标，之后跨拍点沿用。
+    schedule.caseDrawTarget = drawInteger(
+      state,
+      compiled,
+      feasibleMin,
+      feasibleMax,
+    );
+  }
+
+  const remainingNeed = Math.max(
+    0,
+    schedule.caseDrawTarget - schedule.casesDrawn,
+  );
+  const current = poolBounds(beat);
+  const later = poolBeats.slice(poolBeats.indexOf(beat) + 1);
+  const laterMin = later.reduce((sum, pool) => sum + poolBounds(pool).min, 0);
+  const laterMax = later.reduce((sum, pool) => sum + poolBounds(pool).max, 0);
+  let quotaMin = Math.max(current.min, remainingNeed - laterMax);
+  let quotaMax = Math.min(current.max, remainingNeed - laterMin);
+  if (quotaMin > quotaMax) {
+    const fallback = Math.max(0, Math.min(current.max, remainingNeed));
+    quotaMin = fallback;
+    quotaMax = fallback;
+  }
+  const quota =
+    quotaMin === quotaMax
+      ? quotaMin
+      : drawInteger(state, compiled, quotaMin, quotaMax);
+  if (quota <= 0) {
+    return advanceAfterBeat(state, compiled, beatIndex + 1);
+  }
+
+  const selected: CaseDefinition[] = [];
+  for (let draw = 0; draw < quota; draw += 1) {
+    const candidates = getWeightedPoolCandidates(
+      state,
+      compiled,
+      beat,
+      selected.map((item) => item.id),
+    );
+    const picked = weightedPickIndex(
+      candidates.map((item) => item.weight),
+      drawValue(state, compiled),
+    );
+    if (picked < 0) break;
+    selected.push(candidates[picked]!.definition);
+  }
+
+  if (selected.length === 0) {
+    if (beat.fallbackNodeId !== undefined) {
+      runtime.nodeId = beat.fallbackNodeId;
+      pushVisited(runtime, beat.fallbackNodeId);
+      return state;
+    }
+    return advanceAfterBeat(state, compiled, beatIndex + 1);
+  }
+
+  const nightNumber = state.persistent.nightsCompleted + 1;
+  const history: Record<string, CaseHistoryRecord> =
+    state.persistent.caseHistory ?? {};
+  state.persistent.caseHistory = history;
+  const encounters: ScheduledCaseEncounter[] = [];
+  for (const candidate of selected) {
+    const variant = pickVariant(state, compiled, candidate);
+    if (!variant) continue;
+    encounters.push({
+      caseId: candidate.id,
+      variantId: variant.id,
+      phase: beat.phase,
+    });
+    const previous = history[candidate.id];
+    history[candidate.id] = {
+      caseId: candidate.id,
+      timesEncountered: (previous?.timesEncountered ?? 0) + 1,
+      lastNightNumber: nightNumber,
+      lastVariantId: variant.id,
+    };
+  }
+  if (encounters.length === 0) {
+    if (beat.fallbackNodeId !== undefined) {
+      runtime.nodeId = beat.fallbackNodeId;
+      pushVisited(runtime, beat.fallbackNodeId);
+      return state;
+    }
+    return advanceAfterBeat(state, compiled, beatIndex + 1);
+  }
+  schedule.casesDrawn += encounters.length;
+  schedule.pendingCases = encounters.slice(1);
+  return startCaseEncounter(state, compiled, encounters[0]!);
+}
+
+function resolveCurrentEvent(
+  state: GameState,
+  compiled: CompiledContentPack,
+): ResolvedEvent | null {
+  if (state.phase !== 'in-night' || !state.night) return null;
+  const runtime = state.night;
+  const definition = compiled.nights.get(runtime.nightId);
+  if (!definition) {
+    throw new GameRuleError(
+      'NODE_NOT_FOUND',
+      `运行态夜班 "${runtime.nightId}" 不存在。`,
+    );
+  }
+  const fixedNodes = compiled.nodes.get(runtime.nightId);
+  if (definition.beats !== undefined && definition.beats.length > 0) {
+    const schedule = runtime.schedule;
+    if (!schedule) {
+      throw new GameRuleError('INVALID_STATE', '夜班缺少 schedule 运行态。');
+    }
+    const beat = definition.beats[schedule.beatIndex];
+    if (!beat) {
+      throw new GameRuleError(
+        'INVALID_STATE',
+        `拍点下标 ${schedule.beatIndex} 越界。`,
+      );
+    }
+    if (beat.kind === 'case-pool' && schedule.activeCase) {
+      const encounter = schedule.activeCase;
+      const caseDefinition = compiled.cases.get(encounter.caseId);
+      const variant = caseDefinition?.variants.find(
+        (item) => item.id === encounter.variantId,
+      );
+      if (!caseDefinition || !variant) {
+        throw new GameRuleError(
+          'INVALID_CASE_ENCOUNTER',
+          `病例遭遇 "${encounter.caseId}/${encounter.variantId}" 无法解析。`,
+        );
+      }
+      const node = variant.nodes.find((item) => item.id === encounter.nodeId);
+      if (!node) {
+        throw new GameRuleError(
+          'NODE_NOT_FOUND',
+          `病例节点 "${encounter.caseId}/${encounter.variantId}/${encounter.nodeId}" 不存在。`,
+        );
+      }
+      return {
+        node,
+        caseContext: {
+          definition: caseDefinition,
+          variant,
+          encounter,
+        },
+      };
+    }
+    if (
+      beat.kind === 'case-pool' &&
+      (beat.fallbackNodeId === undefined || beat.fallbackNodeId !== runtime.nodeId)
+    ) {
+      throw new GameRuleError(
+        'INVALID_STATE',
+        '无活动病例的病例池拍点必须停在已声明的回退节点。',
+      );
+    }
+  } else if (runtime.schedule !== undefined) {
+    throw new GameRuleError('INVALID_STATE', '旧版固定夜班不应包含 schedule。');
+  }
+  const node = fixedNodes?.get(runtime.nodeId);
+  if (!node) {
+    throw new GameRuleError(
+      'NODE_NOT_FOUND',
+      `运行态节点 "${runtime.nightId}/${runtime.nodeId}" 不存在。`,
+    );
+  }
+  return { node, caseContext: null };
+}
+
+/** 当前正在进行的随机病例遭遇；固定节点或非 in-night 阶段返回 null。 */
+export function getActiveCaseContext(
+  state: GameState,
+  compiled: CompiledContentPack,
+): ActiveCaseContext | null {
+  return resolveCurrentEvent(state, compiled)?.caseContext ?? null;
 }
 
 export function getCurrentNode(
   state: GameState,
   compiled: CompiledContentPack,
 ): EventNode | null {
-  if (state.phase !== 'in-night' || !state.night) return null;
-  const node = compiled.nodes.get(state.night.nightId)?.get(state.night.nodeId);
-  if (!node) {
-    throw new GameRuleError(
-      'NODE_NOT_FOUND',
-      `运行态节点 "${state.night.nightId}/${state.night.nodeId}" 不存在。`,
-    );
-  }
-  return node;
+  return resolveCurrentEvent(state, compiled)?.node ?? null;
 }
 
 /**
@@ -118,10 +665,9 @@ export function getChoiceAvailability(
   state: GameState,
   compiled: CompiledContentPack,
 ): ChoiceAvailability[] {
-  if (state.phase !== 'in-night' || !state.night) return [];
-  const node = getCurrentNode(state, compiled);
-  if (!node) return [];
-  return node.choices.map((choice) => ({
+  const resolved = resolveCurrentEvent(state, compiled);
+  if (!resolved) return [];
+  return resolved.node.choices.map((choice) => ({
     choiceId: choice.id,
     label: choice.label,
     available:
@@ -134,18 +680,46 @@ export function getAvailableChoices(
   state: GameState,
   compiled: CompiledContentPack,
 ): ChoiceDefinition[] {
-  if (state.phase !== 'in-night' || !state.night) return [];
-  const node = getCurrentNode(state, compiled);
-  if (!node) return [];
-  return node.choices.filter(
+  const resolved = resolveCurrentEvent(state, compiled);
+  if (!resolved) return [];
+  return resolved.node.choices.filter(
     (choice) =>
       choice.conditions === undefined ||
       evaluateCondition(state, choice.conditions, compiled),
   );
 }
 
+/** 当前拍点元数据，供 HUD 展示“固定主线 / 病例池”。 */
+export function getActiveBeat(
+  state: GameState,
+  compiled: CompiledContentPack,
+): { beatIndex: number; beat: NightBeatDefinition } | null {
+  if (state.phase !== 'in-night' || !state.night?.schedule) return null;
+  const beat = compiled.nights
+    .get(state.night.nightId)
+    ?.beats?.[state.night.schedule.beatIndex];
+  return beat ? { beatIndex: state.night.schedule.beatIndex, beat } : null;
+}
+
+function completeActiveCase(
+  state: GameState,
+  compiled: CompiledContentPack,
+): GameState {
+  const runtime = state.night;
+  const schedule = runtime?.schedule;
+  if (!runtime || !schedule) {
+    throw new GameRuleError('INVALID_STATE', '夜班调度运行态缺失。');
+  }
+  schedule.activeCase = null;
+  const nextEncounter = schedule.pendingCases.shift();
+  if (nextEncounter) {
+    return startCaseEncounter(state, compiled, nextEncounter);
+  }
+  return advanceAfterBeat(state, compiled, schedule.beatIndex + 1);
+}
+
 /**
- * 执行一次选择：校验条件 → 结算选项效果 → 跳转节点或结算本夜。
+ * 执行一次选择：校验条件 → 结算选项效果 → 跳转节点、进入下一例或下一拍点。
  * 返回新状态；任何失败都抛 GameRuleError 且不修改入参。
  */
 export function applyChoice(
@@ -156,22 +730,11 @@ export function applyChoice(
   if (state.phase !== 'in-night' || !state.night) {
     throw new GameRuleError('NOT_IN_NIGHT', '当前不在夜班事件进行中。');
   }
-  const nightDefinition = compiled.nights.get(state.night.nightId);
-  if (!nightDefinition) {
-    throw new GameRuleError(
-      'NIGHT_NOT_FOUND',
-      `夜班 "${state.night.nightId}" 不存在。`,
-    );
+  const resolved = resolveCurrentEvent(state, compiled);
+  if (!resolved) {
+    throw new GameRuleError('NOT_IN_NIGHT', '当前没有可结算的事件节点。');
   }
-  const node = compiled.nodes
-    .get(state.night.nightId)
-    ?.get(state.night.nodeId);
-  if (!node) {
-    throw new GameRuleError(
-      'NODE_NOT_FOUND',
-      `节点 "${state.night.nodeId}" 不存在。`,
-    );
-  }
+  const node = resolved.node;
   const choice = node.choices.find((candidate) => candidate.id === choiceId);
   if (!choice) {
     throw new GameRuleError(
@@ -199,11 +762,44 @@ export function applyChoice(
     currentNightNumber,
   );
   activeRuntime.decisionsMade += 1;
+  const activeSchedule = activeRuntime.schedule;
+  if (activeSchedule?.activeCase) {
+    activeSchedule.activeCase.decisionsMade += 1;
+  }
 
   const targetNodeId = choice.outcome.nextNodeId;
   if (targetNodeId === null) {
+    if (activeSchedule?.activeCase) {
+      return completeActiveCase(next, compiled);
+    }
+    if (activeSchedule) {
+      return advanceAfterBeat(next, compiled, activeSchedule.beatIndex + 1);
+    }
     return finishNight(next, compiled);
   }
+
+  if (activeSchedule?.activeCase) {
+    const encounter = activeSchedule.activeCase;
+    const caseDefinition = compiled.cases.get(encounter.caseId);
+    const variant = caseDefinition?.variants.find(
+      (item) => item.id === encounter.variantId,
+    );
+    if (!caseDefinition || !variant) {
+      throw new GameRuleError('INVALID_CASE_ENCOUNTER', '活动病例遭遇无法解析。');
+    }
+    if (!variant.nodes.some((item) => item.id === targetNodeId)) {
+      throw new GameRuleError(
+        'NODE_NOT_FOUND',
+        `病例变体 "${caseDefinition.id}/${variant.id}" 中不存在节点 "${targetNodeId}"。`,
+      );
+    }
+    encounter.nodeId = targetNodeId;
+    encounter.visitedNodeIds.push(targetNodeId);
+    activeRuntime.nodeId = targetNodeId;
+    pushVisited(activeRuntime, targetNodeId);
+    return next;
+  }
+
   if (!compiled.nodes.get(activeRuntime.nightId)?.has(targetNodeId)) {
     throw new GameRuleError(
       'NODE_NOT_FOUND',
@@ -211,7 +807,7 @@ export function applyChoice(
     );
   }
   activeRuntime.nodeId = targetNodeId;
-  activeRuntime.visitedNodeIds.push(targetNodeId);
+  pushVisited(activeRuntime, targetNodeId);
   return next;
 }
 

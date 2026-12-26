@@ -4,9 +4,17 @@ import {
   ENDING_KINDS,
 } from '../domain/types';
 import {
+  CASE_DIFFICULTIES,
+  CASE_RARITIES,
+  CASE_SEVERITIES,
+  CASE_SOURCE_KINDS,
   COMPARISON_OPERATORS,
   CONTENT_SCHEMA_VERSION,
+  DEFAULT_CASE_DRAW,
   DERIVED_VALUE_IDS,
+  MAX_CASES_PER_POOLED_NIGHT,
+  MIN_CASES_PER_POOLED_NIGHT,
+  REVIEW_STATUSES,
 } from './schema';
 
 export type IssueSeverity = 'error' | 'warning';
@@ -50,13 +58,11 @@ function isIntegerAtLeast(value: unknown, minimum: number): value is number {
   );
 }
 
-function isOneOf<T extends string>(
+function isOneOf<T extends string | number>(
   value: unknown,
   allowed: readonly T[],
 ): value is T {
-  return (
-    typeof value === 'string' && (allowed as readonly string[]).includes(value)
-  );
+  return (allowed as readonly unknown[]).includes(value);
 }
 
 function variableTypeOf(kind: unknown): ValueType {
@@ -314,6 +320,37 @@ export function validateContentPack(input: unknown): ValidationResult {
     }
   }
 
+  const factIds = new Set<string>();
+  if (input.facts !== undefined) {
+    if (!Array.isArray(input.facts)) {
+      add('INVALID_FACTS', 'facts', 'facts 必须是数组。');
+    } else {
+      input.facts.forEach((raw, index) => {
+        const path = `facts[${index}]`;
+        if (!isRecord(raw)) {
+          add('INVALID_FACT', path, '事实定义必须是对象。');
+          return;
+        }
+        if (!isNonEmptyString(raw.id)) {
+          add('INVALID_FACT', `${path}.id`, '事实 id 必须是非空字符串。');
+        } else if (factIds.has(raw.id)) {
+          add('DUPLICATE_FACT_ID', `${path}.id`, `事实 id "${raw.id}" 重复。`);
+        } else {
+          factIds.add(raw.id);
+        }
+        if (!isNonEmptyString(raw.label)) {
+          add('INVALID_FACT', `${path}.label`, 'label 必须是非空字符串。');
+        }
+        if (raw.description !== undefined && typeof raw.description !== 'string') {
+          add('INVALID_FACT', `${path}.description`, 'description 必须是字符串。');
+        }
+        if (raw.initial !== undefined && typeof raw.initial !== 'boolean') {
+          add('INVALID_FACT', `${path}.initial`, 'initial 必须是布尔值。');
+        }
+      });
+    }
+  }
+
   const validateReferenceType = (raw: unknown, path: string): ValueType => {
     if (!isRecord(raw)) {
       add('INVALID_VALUE_REFERENCE', path, '值引用必须是对象。');
@@ -466,6 +503,19 @@ export function validateContentPack(input: unknown): ValidationResult {
         }
         return;
       }
+      case 'fact': {
+        if (!isNonEmptyString(raw.factId) || !factIds.has(raw.factId)) {
+          add(
+            'UNKNOWN_FACT_REFERENCE',
+            `${path}.factId`,
+            `未知事实 "${String(raw.factId)}"。`,
+          );
+        }
+        if (raw.value !== undefined && typeof raw.value !== 'boolean') {
+          add('INVALID_CONDITION', `${path}.value`, 'fact 条件的 value 必须是布尔值。');
+        }
+        return;
+      }
       default:
         add(
           'UNKNOWN_CONDITION_TYPE',
@@ -545,6 +595,19 @@ export function validateContentPack(input: unknown): ValidationResult {
           }
           return;
         }
+        case 'fact.set': {
+          if (!isNonEmptyString(effect.factId) || !factIds.has(effect.factId)) {
+            add(
+              'UNKNOWN_FACT_REFERENCE',
+              `${effectPath}.factId`,
+              `未知事实 "${String(effect.factId)}"。`,
+            );
+          }
+          if (typeof effect.value !== 'boolean') {
+            add('EFFECT_TYPE_MISMATCH', `${effectPath}.value`, 'fact.set 的 value 必须是布尔值。');
+          }
+          return;
+        }
         case 'clue.discover':
         case 'clue.update': {
           if (!isNonEmptyString(effect.clueId) || !clueIds.has(effect.clueId)) {
@@ -575,6 +638,411 @@ export function validateContentPack(input: unknown): ValidationResult {
       }
     });
   };
+
+  if (input.scheduler !== undefined) {
+    if (!isRecord(input.scheduler)) {
+      add('INVALID_SCHEDULER', 'scheduler', 'scheduler 必须是对象。');
+    } else {
+      const scheduler = input.scheduler;
+      if (
+        scheduler.defaultSeed !== undefined &&
+        !(
+          isIntegerAtLeast(scheduler.defaultSeed, 0) &&
+          scheduler.defaultSeed <= 0xffffffff
+        )
+      ) {
+        add(
+          'INVALID_SCHEDULER_SEED',
+          'scheduler.defaultSeed',
+          'defaultSeed 必须是 0..4294967295 的整数。',
+        );
+      }
+      if (scheduler.allowedReviewStatuses !== undefined) {
+        if (
+          !Array.isArray(scheduler.allowedReviewStatuses) ||
+          scheduler.allowedReviewStatuses.length === 0
+        ) {
+          add(
+            'INVALID_SCHEDULER',
+            'scheduler.allowedReviewStatuses',
+            'allowedReviewStatuses 必须是非空数组。',
+          );
+        } else {
+          const seen = new Set<string>();
+          scheduler.allowedReviewStatuses.forEach((status, index) => {
+            const path = `scheduler.allowedReviewStatuses[${index}]`;
+            if (!isOneOf(status, REVIEW_STATUSES)) {
+              add(
+                'INVALID_REVIEW_STATUS',
+                path,
+                `审校状态必须是 ${REVIEW_STATUSES.join(' / ')}。`,
+              );
+            } else if (seen.has(status)) {
+              add('INVALID_SCHEDULER', path, `审校状态 "${status}" 重复。`);
+            } else {
+              seen.add(status);
+            }
+          });
+        }
+      }
+      if (scheduler.weights !== undefined) {
+        if (!isRecord(scheduler.weights)) {
+          add('INVALID_SCHEDULER_WEIGHT', 'scheduler.weights', 'weights 必须是对象。');
+        } else {
+          const dimensions: Array<{
+            key: 'severity' | 'rarity' | 'difficulty';
+            keys: readonly string[];
+          }> = [
+            { key: 'severity', keys: CASE_SEVERITIES },
+            { key: 'rarity', keys: CASE_RARITIES },
+            { key: 'difficulty', keys: CASE_DIFFICULTIES.map(String) },
+          ];
+          for (const dimension of dimensions) {
+            const rawWeights = scheduler.weights[dimension.key];
+            if (rawWeights === undefined) continue;
+            const path = `scheduler.weights.${dimension.key}`;
+            if (!isRecord(rawWeights)) {
+              add('INVALID_SCHEDULER_WEIGHT', path, `${dimension.key} 倍率必须是对象。`);
+              continue;
+            }
+            for (const [key, weight] of Object.entries(rawWeights)) {
+              if (!dimension.keys.includes(key)) {
+                add(
+                  'INVALID_SCHEDULER_WEIGHT',
+                  `${path}.${key}`,
+                  `未知 ${dimension.key} 档位 "${key}"。`,
+                );
+              } else if (!isFiniteNumber(weight) || weight < 0) {
+                add(
+                  'INVALID_SCHEDULER_WEIGHT',
+                  `${path}.${key}`,
+                  '权重倍率必须是有限非负数值。',
+                );
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const rawCases = Array.isArray(input.cases) ? input.cases : [];
+  if (input.cases !== undefined && !Array.isArray(input.cases)) {
+    add('INVALID_CASES', 'cases', 'cases 必须是数组。');
+  }
+  const caseIds = new Set<string>();
+  rawCases.forEach((raw, index) => {
+    if (!isRecord(raw)) return;
+    if (!isNonEmptyString(raw.id)) {
+      add('INVALID_CASE', `cases[${index}].id`, '病例 id 必须是非空字符串。');
+    } else if (caseIds.has(raw.id)) {
+      add('DUPLICATE_CASE_ID', `cases[${index}].id`, `病例 id "${raw.id}" 重复。`);
+    } else {
+      caseIds.add(raw.id);
+    }
+  });
+
+  rawCases.forEach((raw, caseIndex) => {
+    const casePath = `cases[${caseIndex}]`;
+    if (!isRecord(raw)) {
+      add('INVALID_CASE', casePath, '病例定义必须是对象。');
+      return;
+    }
+    if (!isNonEmptyString(raw.title)) {
+      add('INVALID_CASE', `${casePath}.title`, 'title 必须是非空字符串。');
+    }
+    if (raw.summary !== undefined && typeof raw.summary !== 'string') {
+      add('INVALID_CASE', `${casePath}.summary`, 'summary 必须是字符串。');
+    }
+    if (!Array.isArray(raw.tags)) {
+      add('INVALID_CASE', `${casePath}.tags`, 'tags 必须是字符串数组。');
+    } else {
+      const seenTags = new Set<string>();
+      raw.tags.forEach((tag, tagIndex) => {
+        if (!isNonEmptyString(tag)) {
+          add('INVALID_CASE', `${casePath}.tags[${tagIndex}]`, '标签必须是非空字符串。');
+        } else if (seenTags.has(tag)) {
+          add('INVALID_CASE', `${casePath}.tags[${tagIndex}]`, `标签 "${tag}" 重复。`);
+        } else {
+          seenTags.add(tag);
+        }
+      });
+    }
+    if (!isOneOf(raw.severity, CASE_SEVERITIES)) {
+      add(
+        'INVALID_CASE_SEVERITY',
+        `${casePath}.severity`,
+        `severity 必须是 ${CASE_SEVERITIES.join(' / ')}。`,
+      );
+    }
+    if (!isOneOf(raw.rarity, CASE_RARITIES)) {
+      add(
+        'INVALID_CASE_RARITY',
+        `${casePath}.rarity`,
+        `rarity 必须是 ${CASE_RARITIES.join(' / ')}。`,
+      );
+    }
+    if (!isOneOf(raw.difficulty, CASE_DIFFICULTIES)) {
+      add(
+        'INVALID_CASE_DIFFICULTY',
+        `${casePath}.difficulty`,
+        `difficulty 必须是 ${CASE_DIFFICULTIES.join(' / ')} 的整数。`,
+      );
+    }
+    if (!isRecord(raw.source)) {
+      add('INVALID_CASE_SOURCE', `${casePath}.source`, 'source 必须声明来源类别、署名与许可。');
+    } else {
+      const source = raw.source;
+      if (!isOneOf(source.kind, CASE_SOURCE_KINDS)) {
+        add(
+          'INVALID_CASE_SOURCE',
+          `${casePath}.source.kind`,
+          `来源类别必须是 ${CASE_SOURCE_KINDS.join(' / ')}。`,
+        );
+      }
+      if (!isNonEmptyString(source.attribution)) {
+        add(
+          'INVALID_CASE_SOURCE',
+          `${casePath}.source.attribution`,
+          '来源署名 attribution 必须是非空字符串。',
+        );
+      }
+      if (!isNonEmptyString(source.license)) {
+        add(
+          'INVALID_CASE_SOURCE',
+          `${casePath}.source.license`,
+          '来源许可 license 必须是非空字符串。',
+        );
+      }
+      if (source.reference !== undefined && !isNonEmptyString(source.reference)) {
+        add(
+          'INVALID_CASE_SOURCE',
+          `${casePath}.source.reference`,
+          '来源出处 reference 必须是非空字符串或不填写。',
+        );
+      }
+      if (
+        source.kind !== 'original' &&
+        !isNonEmptyString(source.reference)
+      ) {
+        add(
+          'MISSING_CASE_SOURCE_REFERENCE',
+          `${casePath}.source.reference`,
+          '第三方或公有领域病例必须提供可审计的 reference。',
+        );
+      }
+      if (source.notes !== undefined && typeof source.notes !== 'string') {
+        add('INVALID_CASE_SOURCE', `${casePath}.source.notes`, '来源备注 notes 必须是字符串。');
+      }
+    }
+    if (raw.nightPhases !== undefined) {
+      if (!Array.isArray(raw.nightPhases) || raw.nightPhases.length === 0) {
+        add('INVALID_CASE_PHASES', `${casePath}.nightPhases`, 'nightPhases 必须是非空字符串数组。');
+      } else {
+        const seenPhases = new Set<string>();
+        raw.nightPhases.forEach((phase, phaseIndex) => {
+          if (!isNonEmptyString(phase)) {
+            add(
+              'INVALID_CASE_PHASES',
+              `${casePath}.nightPhases[${phaseIndex}]`,
+              '夜班阶段必须是非空字符串。',
+            );
+          } else if (seenPhases.has(phase)) {
+            add(
+              'INVALID_CASE_PHASES',
+              `${casePath}.nightPhases[${phaseIndex}]`,
+              `夜班阶段 "${phase}" 重复。`,
+            );
+          } else {
+            seenPhases.add(phase);
+          }
+        });
+      }
+    }
+    if (!isFiniteNumber(raw.weight) || raw.weight <= 0) {
+      add('INVALID_CASE_WEIGHT', `${casePath}.weight`, 'weight 必须是大于 0 的有限数值。');
+    }
+    if (!isIntegerAtLeast(raw.cooldownNights, 0)) {
+      add(
+        'INVALID_CASE_COOLDOWN',
+        `${casePath}.cooldownNights`,
+        'cooldownNights 必须是大于等于 0 的整数。',
+      );
+    }
+    if (raw.excludes !== undefined) {
+      if (!Array.isArray(raw.excludes)) {
+        add('INVALID_CASE', `${casePath}.excludes`, 'excludes 必须是病例 id 数组。');
+      } else {
+        const seen = new Set<string>();
+        raw.excludes.forEach((excludedId, index) => {
+          const path = `${casePath}.excludes[${index}]`;
+          if (!isNonEmptyString(excludedId) || !caseIds.has(excludedId)) {
+            add('UNKNOWN_CASE_REFERENCE', path, `互斥病例 "${String(excludedId)}" 不存在。`);
+          } else if (excludedId === raw.id) {
+            add('CASE_EXCLUDES_SELF', path, '病例不能与自己互斥。');
+          } else if (seen.has(excludedId)) {
+            add('INVALID_CASE', path, `互斥病例 "${excludedId}" 重复。`);
+          } else {
+            seen.add(excludedId);
+          }
+        });
+      }
+    }
+    if (raw.requiresFacts !== undefined) {
+      if (!Array.isArray(raw.requiresFacts)) {
+        add('INVALID_CASE', `${casePath}.requiresFacts`, 'requiresFacts 必须是事实 id 数组。');
+      } else {
+        const seen = new Set<string>();
+        raw.requiresFacts.forEach((factId, index) => {
+          const path = `${casePath}.requiresFacts[${index}]`;
+          if (!isNonEmptyString(factId) || !factIds.has(factId)) {
+            add('UNKNOWN_FACT_REFERENCE', path, `所需事实 "${String(factId)}" 未声明。`);
+          } else if (seen.has(factId)) {
+            add('INVALID_CASE', path, `所需事实 "${factId}" 重复。`);
+          } else {
+            seen.add(factId);
+          }
+        });
+      }
+    }
+    if (raw.conditions !== undefined) {
+      validateCondition(raw.conditions, `${casePath}.conditions`, 0);
+    }
+    if (!isOneOf(raw.reviewStatus, REVIEW_STATUSES)) {
+      add(
+        'INVALID_REVIEW_STATUS',
+        `${casePath}.reviewStatus`,
+        `reviewStatus 必须是 ${REVIEW_STATUSES.join(' / ')}。`,
+      );
+    }
+
+    const variants = Array.isArray(raw.variants) ? raw.variants : [];
+    if (!Array.isArray(raw.variants) || raw.variants.length === 0) {
+      add('EMPTY_CASE_VARIANTS', `${casePath}.variants`, '病例至少需要一个随机变体。');
+    }
+    const variantIds = new Set<string>();
+    variants.forEach((rawVariant, variantIndex) => {
+      const variantPath = `${casePath}.variants[${variantIndex}]`;
+      if (!isRecord(rawVariant)) {
+        add('INVALID_CASE_VARIANT', variantPath, '变体必须是对象。');
+        return;
+      }
+      if (!isNonEmptyString(rawVariant.id)) {
+        add('INVALID_CASE_VARIANT', `${variantPath}.id`, '变体 id 必须是非空字符串。');
+      } else if (variantIds.has(rawVariant.id)) {
+        add(
+          'DUPLICATE_CASE_VARIANT_ID',
+          `${variantPath}.id`,
+          `变体 id "${rawVariant.id}" 在同一病例重复。`,
+        );
+      } else {
+        variantIds.add(rawVariant.id);
+      }
+      if (rawVariant.label !== undefined && typeof rawVariant.label !== 'string') {
+        add('INVALID_CASE_VARIANT', `${variantPath}.label`, 'label 必须是字符串。');
+      }
+      if (
+        rawVariant.weight !== undefined &&
+        (!isFiniteNumber(rawVariant.weight) || rawVariant.weight <= 0)
+      ) {
+        add('INVALID_CASE_WEIGHT', `${variantPath}.weight`, '变体 weight 必须是大于 0 的有限数值。');
+      }
+      if (rawVariant.conditions !== undefined) {
+        validateCondition(rawVariant.conditions, `${variantPath}.conditions`, 0);
+      }
+
+      const rawNodes = Array.isArray(rawVariant.nodes) ? rawVariant.nodes : [];
+      if (!Array.isArray(rawVariant.nodes) || rawVariant.nodes.length === 0) {
+        add('EMPTY_CASE_VARIANT_NODES', `${variantPath}.nodes`, '变体至少需要一个事件节点。');
+      }
+      const nodeIds = new Set<string>();
+      rawNodes.forEach((rawNode, nodeIndex) => {
+        if (!isRecord(rawNode)) return;
+        if (!isNonEmptyString(rawNode.id)) {
+          add(
+            'INVALID_CASE_VARIANT_NODE',
+            `${variantPath}.nodes[${nodeIndex}].id`,
+            '变体节点 id 必须是非空字符串。',
+          );
+        } else if (nodeIds.has(rawNode.id)) {
+          add(
+            'DUPLICATE_CASE_VARIANT_NODE_ID',
+            `${variantPath}.nodes[${nodeIndex}].id`,
+            `节点 id "${rawNode.id}" 在同一变体重复。`,
+          );
+        } else {
+          nodeIds.add(rawNode.id);
+        }
+      });
+      if (
+        !isNonEmptyString(rawVariant.entryNodeId) ||
+        !nodeIds.has(rawVariant.entryNodeId)
+      ) {
+        add(
+          'ENTRY_CASE_VARIANT_NODE_NOT_FOUND',
+          `${variantPath}.entryNodeId`,
+          `变体入口节点 "${String(rawVariant.entryNodeId)}" 不存在。`,
+        );
+      }
+      rawNodes.forEach((rawNode, nodeIndex) => {
+        const nodePath = `${variantPath}.nodes[${nodeIndex}]`;
+        if (!isRecord(rawNode)) {
+          add('INVALID_CASE_VARIANT_NODE', nodePath, '变体节点必须是对象。');
+          return;
+        }
+        if (rawNode.title !== undefined && typeof rawNode.title !== 'string') {
+          add('INVALID_CASE_VARIANT_NODE', `${nodePath}.title`, 'title 必须是字符串。');
+        }
+        if (!isNonEmptyString(rawNode.body)) {
+          add('INVALID_CASE_VARIANT_NODE', `${nodePath}.body`, 'body 必须是非空字符串。');
+        }
+        if (!Array.isArray(rawNode.choices) || rawNode.choices.length === 0) {
+          add('INVALID_CASE_VARIANT_CHOICES', `${nodePath}.choices`, 'choices 必须是非空数组。');
+          return;
+        }
+        const choiceIds = new Set<string>();
+        rawNode.choices.forEach((rawChoice, choiceIndex) => {
+          const choicePath = `${nodePath}.choices[${choiceIndex}]`;
+          if (!isRecord(rawChoice)) {
+            add('INVALID_CASE_VARIANT_CHOICE', choicePath, '选项必须是对象。');
+            return;
+          }
+          if (!isNonEmptyString(rawChoice.id)) {
+            add('INVALID_CASE_VARIANT_CHOICE', `${choicePath}.id`, '选项 id 必须是非空字符串。');
+          } else if (choiceIds.has(rawChoice.id)) {
+            add(
+              'DUPLICATE_CASE_VARIANT_CHOICE_ID',
+              `${choicePath}.id`,
+              `选项 id "${rawChoice.id}" 在同一节点重复。`,
+            );
+          } else {
+            choiceIds.add(rawChoice.id);
+          }
+          if (!isNonEmptyString(rawChoice.label)) {
+            add('INVALID_CASE_VARIANT_CHOICE', `${choicePath}.label`, 'label 必须是非空字符串。');
+          }
+          if (rawChoice.conditions !== undefined) {
+            validateCondition(rawChoice.conditions, `${choicePath}.conditions`, 0);
+          }
+          if (!isRecord(rawChoice.outcome)) {
+            add('INVALID_CASE_VARIANT_OUTCOME', `${choicePath}.outcome`, 'outcome 必须是对象。');
+            return;
+          }
+          const target = rawChoice.outcome.nextNodeId;
+          if (target === null) {
+            // 合法：该病例本次遭遇结束，回到所属病例池队列。
+          } else if (!isNonEmptyString(target) || !nodeIds.has(target)) {
+            add(
+              'UNKNOWN_CASE_VARIANT_NEXT_NODE',
+              `${choicePath}.outcome.nextNodeId`,
+              `下一节点 "${String(target)}" 不存在于本变体。`,
+            );
+          }
+          validateEffects(rawChoice.outcome.effects, `${choicePath}.outcome.effects`);
+        });
+      });
+    });
+  });
 
   const nightIds = new Set<string>();
   const nights = Array.isArray(input.nights) ? input.nights : [];
@@ -735,6 +1203,155 @@ export function validateContentPack(input: unknown): ValidationResult {
         validateEffects(rawChoice.outcome.effects, `${choicePath}.outcome.effects`);
       });
     });
+
+    if (rawNight.beats !== undefined) {
+      const beatsPath = `${nightPath}.beats`;
+      if (!Array.isArray(rawNight.beats) || rawNight.beats.length === 0) {
+        add('INVALID_BEATS', beatsPath, 'beats 必须是非空数组。');
+      } else {
+        const beatIds = new Set<string>();
+        let totalMin = 0;
+        let totalMax = 0;
+        let countsValid = true;
+        rawNight.beats.forEach((rawBeat, beatIndex) => {
+          const beatPath = `${beatsPath}[${beatIndex}]`;
+          if (!isRecord(rawBeat)) {
+            add('INVALID_BEAT', beatPath, '拍点定义必须是对象。');
+            countsValid = false;
+            return;
+          }
+          if (!isNonEmptyString(rawBeat.id)) {
+            add('INVALID_BEAT', `${beatPath}.id`, '拍点 id 必须是非空字符串。');
+          } else if (beatIds.has(rawBeat.id)) {
+            add('DUPLICATE_BEAT_ID', `${beatPath}.id`, `拍点 id "${rawBeat.id}" 在本夜重复。`);
+          } else {
+            beatIds.add(rawBeat.id);
+          }
+          if (rawBeat.title !== undefined && typeof rawBeat.title !== 'string') {
+            add('INVALID_BEAT', `${beatPath}.title`, 'title 必须是字符串。');
+          }
+          if (rawBeat.kind === 'scripted') {
+            if (
+              !isNonEmptyString(rawBeat.entryNodeId) ||
+              !nodeIds.has(rawBeat.entryNodeId)
+            ) {
+              add(
+                'UNKNOWN_BEAT_ENTRY_NODE',
+                `${beatPath}.entryNodeId`,
+                `固定拍点入口 "${String(rawBeat.entryNodeId)}" 不存在于本夜节点。`,
+              );
+            }
+            return;
+          }
+          if (rawBeat.kind !== 'case-pool') {
+            add('INVALID_BEAT_KIND', `${beatPath}.kind`, '拍点 kind 必须是 scripted / case-pool。');
+            countsValid = false;
+            return;
+          }
+          if (!isNonEmptyString(rawBeat.phase)) {
+            add('INVALID_CASE_POOL_BEAT', `${beatPath}.phase`, '病例池必须声明非空的 phase。');
+          }
+          if (
+            rawBeat.fallbackNodeId !== undefined &&
+            (!isNonEmptyString(rawBeat.fallbackNodeId) ||
+              !nodeIds.has(rawBeat.fallbackNodeId))
+          ) {
+            add(
+              'UNKNOWN_BEAT_FALLBACK_NODE',
+              `${beatPath}.fallbackNodeId`,
+              `回退节点 "${String(rawBeat.fallbackNodeId)}" 不存在于本夜节点。`,
+            );
+          }
+          if (rawBeat.filters !== undefined) {
+            const filtersPath = `${beatPath}.filters`;
+            if (!isRecord(rawBeat.filters)) {
+              add('INVALID_CASE_POOL_FILTERS', filtersPath, 'filters 必须是对象。');
+            } else {
+              const filters = rawBeat.filters;
+              if (filters.tagsAny !== undefined) {
+                if (
+                  !Array.isArray(filters.tagsAny) ||
+                  filters.tagsAny.some((tag) => !isNonEmptyString(tag))
+                ) {
+                  add('INVALID_CASE_POOL_FILTERS', `${filtersPath}.tagsAny`, 'tagsAny 必须是非空字符串数组。');
+                }
+              }
+              if (filters.severities !== undefined) {
+                if (
+                  !Array.isArray(filters.severities) ||
+                  filters.severities.some((severity) => !isOneOf(severity, CASE_SEVERITIES))
+                ) {
+                  add(
+                    'INVALID_CASE_POOL_FILTERS',
+                    `${filtersPath}.severities`,
+                    `severities 只能包含 ${CASE_SEVERITIES.join(' / ')}。`,
+                  );
+                }
+              }
+              if (
+                filters.minDifficulty !== undefined &&
+                !isOneOf(filters.minDifficulty, CASE_DIFFICULTIES)
+              ) {
+                add('INVALID_CASE_POOL_FILTERS', `${filtersPath}.minDifficulty`, 'minDifficulty 必须是 1–5。');
+              }
+              if (
+                filters.maxDifficulty !== undefined &&
+                !isOneOf(filters.maxDifficulty, CASE_DIFFICULTIES)
+              ) {
+                add('INVALID_CASE_POOL_FILTERS', `${filtersPath}.maxDifficulty`, 'maxDifficulty 必须是 1–5。');
+              }
+              if (
+                isOneOf(filters.minDifficulty, CASE_DIFFICULTIES) &&
+                isOneOf(filters.maxDifficulty, CASE_DIFFICULTIES) &&
+                filters.minDifficulty > filters.maxDifficulty
+              ) {
+                add('INVALID_CASE_POOL_FILTERS', `${filtersPath}.minDifficulty`, 'minDifficulty 不能大于 maxDifficulty。');
+              }
+            }
+          }
+          let minCount: number = DEFAULT_CASE_DRAW.min;
+          let maxCount: number = DEFAULT_CASE_DRAW.max;
+          if (rawBeat.count !== undefined) {
+            if (!isRecord(rawBeat.count)) {
+              add('INVALID_CASE_COUNT', `${beatPath}.count`, 'count 必须是 { min, max } 对象。');
+              countsValid = false;
+            } else {
+              const count = rawBeat.count;
+              if (
+                !isIntegerAtLeast(count.min, MIN_CASES_PER_POOLED_NIGHT) ||
+                !isIntegerAtLeast(count.max, MIN_CASES_PER_POOLED_NIGHT) ||
+                count.min > count.max ||
+                count.min > MAX_CASES_PER_POOLED_NIGHT ||
+                count.max > MAX_CASES_PER_POOLED_NIGHT
+              ) {
+                add(
+                  'INVALID_CASE_COUNT',
+                  `${beatPath}.count`,
+                  `单池 count 必须是 ${MIN_CASES_PER_POOLED_NIGHT}–${MAX_CASES_PER_POOLED_NIGHT} 的整数，且 min ≤ max。`,
+                );
+                countsValid = false;
+              } else {
+                minCount = count.min;
+                maxCount = count.max;
+              }
+            }
+          }
+          totalMin += minCount;
+          totalMax += maxCount;
+        });
+        if (countsValid) {
+          const feasibleMin = Math.max(MIN_CASES_PER_POOLED_NIGHT, totalMin);
+          const feasibleMax = Math.min(MAX_CASES_PER_POOLED_NIGHT, totalMax);
+          if (feasibleMin > feasibleMax) {
+            add(
+              'INVALID_NIGHT_CASE_COUNT',
+              beatsPath,
+              `本夜各病例池的 count 无法合计为 ${MIN_CASES_PER_POOLED_NIGHT}–${MAX_CASES_PER_POOLED_NIGHT} 例。`,
+            );
+          }
+        }
+      }
+    }
   });
 
   if (!Array.isArray(input.endings)) {

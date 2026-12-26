@@ -6,6 +6,23 @@ import type {
 } from './types';
 
 export const SAVE_SCHEMA_VERSION = 1 as const;
+export const RNG_ALGORITHM = 'mulberry32-v1' as const;
+
+/** 完全可序列化的随机数发生器状态；每次抽样都写回存档。 */
+export interface RngState {
+  algorithm: typeof RNG_ALGORITHM;
+  seed: number;
+  state: number;
+  draws: number;
+}
+
+export interface CaseHistoryRecord {
+  caseId: string;
+  timesEncountered: number;
+  /** 最近一次被抽中的夜序号（从 1 开始）；用于同夜去重与跨夜冷却。 */
+  lastNightNumber: number;
+  lastVariantId: string;
+}
 
 export interface ClueRecord {
   clueId: string;
@@ -26,13 +43,49 @@ export interface PersistentState {
   nightsCompleted: number;
   /** 已触发 cycle 型结局的次数。 */
   loops: number;
+  /** 包声明 cases/scheduler/beats 时含 rng、caseHistory、facts；仅声明 facts 时含 facts，旧包保持原形状。 */
+  rng?: RngState;
+  caseHistory?: Record<string, CaseHistoryRecord>;
+  /** 布尔型长期事实，供病例门槛、变体条件与结局使用。 */
+  facts?: Record<string, boolean>;
+}
+
+/** 已排入本拍点病例队列、等待开始的病例；正在遭遇的病例另存于 activeCase。 */
+export interface ScheduledCaseEncounter {
+  caseId: string;
+  variantId: string;
+  phase: string;
+}
+
+export interface ActiveCaseEncounter extends ScheduledCaseEncounter {
+  nodeId: string;
+  visitedNodeIds: string[];
+  decisionsMade: number;
+}
+
+/**
+ * 有 beats 的夜班专用运行时。beatIndex 指向当前拍点；病例队列在进入
+ * case-pool 拍点时一次性抽好并写入存档，activeCase 指向正在进行的变体。
+ */
+export interface NightScheduleState {
+  beatIndex: number;
+  /** 首次进入病例池拍点时，在整夜 2–4 例硬边界内抽定的总目标数。 */
+  caseDrawTarget: number | null;
+  /** 本夜已经抽出的病例数（含仍在队列/已完成的遭遇）。 */
+  casesDrawn: number;
+  pendingCases: ScheduledCaseEncounter[];
+  activeCase: ActiveCaseEncounter | null;
 }
 
 export interface NightRuntimeState {
   nightId: string;
+  /** 当前可见节点：固定拍点为 night.nodes 中的节点，病例遭遇为 activeCase 的节点。 */
   nodeId: string;
+  /** 本夜已访问的固定节点与病例节点 id（病例节点 id 在各自变体内解析）。 */
   visitedNodeIds: string[];
   decisionsMade: number;
+  /** 旧版整夜固定节点链不含此字段。 */
+  schedule?: NightScheduleState;
 }
 
 export interface EndingRecord {

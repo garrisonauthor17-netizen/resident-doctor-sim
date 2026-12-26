@@ -9,11 +9,15 @@ export type GameRuleErrorCode =
   | 'UNKNOWN_VARIABLE'
   | 'UNKNOWN_RELATIONSHIP'
   | 'UNKNOWN_CLUE'
+  | 'UNKNOWN_FACT'
   | 'UNKNOWN_EFFECT'
   | 'INVALID_CONDITION'
   | 'INVALID_STATE'
   | 'EFFECT_TYPE_MISMATCH'
-  | 'CLUE_NOT_DISCOVERED';
+  | 'CLUE_NOT_DISCOVERED'
+  | 'INVALID_CASE_ENCOUNTER'
+  | 'INVALID_CASE_COUNT'
+  | 'INVALID_SEED';
 
 export class GameRuleError extends Error {
   readonly code: GameRuleErrorCode;

@@ -8,6 +8,7 @@ export * from './content/schema';
 export * from './content/validate';
 export * from './content/compile';
 export * from './content/demoPack';
+export * from './content/demoPoolPack';
 export * from './engine/errors';
 export * from './engine/conditions';
 export * from './engine/effects';

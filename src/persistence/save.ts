@@ -1,9 +1,11 @@
 import type { CompiledContentPack } from '../content/compile';
 import {
+  RNG_ALGORITHM,
   SAVE_SCHEMA_VERSION,
   cloneState,
   type GameState,
 } from '../domain/state';
+import { MAX_CASES_PER_POOLED_NIGHT } from '../content/schema';
 import {
   CLUE_STATUSES,
   ENDING_KINDS,
@@ -55,6 +57,15 @@ function isIntegerAtLeast(value: unknown, minimum: number): value is number {
   );
 }
 
+function isUint32(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= 0xffffffff
+  );
+}
+
 function isOneOf<T extends string>(
   value: unknown,
   allowed: readonly T[],
@@ -95,6 +106,67 @@ export function validateStoredState(
   const persistent = input.persistent;
   let nightsCompleted = 0;
   let loops = 0;
+  const usesScheduler =
+    compiled.cases.size > 0 ||
+    compiled.pack.scheduler !== undefined ||
+    [...compiled.nights.values()].some(
+      (night) => night.beats !== undefined && night.beats.length > 0,
+    );
+  const validateEncounter = (
+    raw: unknown,
+    path: string,
+  ): raw is {
+    caseId: string;
+    variantId: string;
+    phase: string;
+    nodeId: string;
+    visitedNodeIds: string[];
+    decisionsMade: number;
+  } => {
+    if (!isRecord(raw)) {
+      add('INVALID_CASE_ENCOUNTER', path, '病例遭遇必须是对象。');
+      return false;
+    }
+    let valid = true;
+    const caseDefinition =
+      typeof raw.caseId === 'string' ? compiled.cases.get(raw.caseId) : undefined;
+    if (!caseDefinition) {
+      add('INVALID_CASE_ENCOUNTER', `${path}.caseId`, '病例 id 未在内容包声明。');
+      valid = false;
+    }
+    const variant =
+      caseDefinition && typeof raw.variantId === 'string'
+        ? caseDefinition.variants.find((item) => item.id === raw.variantId)
+        : undefined;
+    if (!variant) {
+      add('INVALID_CASE_ENCOUNTER', `${path}.variantId`, '病例变体不存在于该病例。');
+      valid = false;
+    }
+    if (!isNonEmptyString(raw.phase)) {
+      add('INVALID_CASE_ENCOUNTER', `${path}.phase`, 'phase 必须是非空字符串。');
+      valid = false;
+    }
+    if (typeof raw.nodeId !== 'string' || !variant?.nodes.some((node) => node.id === raw.nodeId)) {
+      add('INVALID_CASE_ENCOUNTER', `${path}.nodeId`, '当前病例节点不存在于该变体。');
+      valid = false;
+    }
+    if (!Array.isArray(raw.visitedNodeIds)) {
+      add('INVALID_CASE_ENCOUNTER', `${path}.visitedNodeIds`, 'visitedNodeIds 必须是数组。');
+      valid = false;
+    } else {
+      raw.visitedNodeIds.forEach((nodeId, index) => {
+        if (typeof nodeId !== 'string' || !variant?.nodes.some((node) => node.id === nodeId)) {
+          add('INVALID_CASE_ENCOUNTER', `${path}.visitedNodeIds[${index}]`, '病例节点不存在于该变体。');
+          valid = false;
+        }
+      });
+    }
+    if (!isIntegerAtLeast(raw.decisionsMade, 0)) {
+      add('INVALID_CASE_ENCOUNTER', `${path}.decisionsMade`, 'decisionsMade 必须是非负整数。');
+      valid = false;
+    }
+    return valid;
+  };
   if (!isRecord(persistent)) {
     add('INVALID_STATE', 'state.persistent', 'persistent 必须是对象。');
   } else {
@@ -240,6 +312,93 @@ export function validateStoredState(
         }
       }
     }
+
+    const rng = persistent.rng;
+    if (rng === undefined) {
+      if (usesScheduler) {
+        add('MISSING_RNG_STATE', 'state.persistent.rng', '使用病例调度器的内容包必须保存 RNG 状态。');
+      }
+    } else if (!isRecord(rng)) {
+      add('INVALID_RNG_STATE', 'state.persistent.rng', 'rng 必须是对象。');
+    } else {
+      if (rng.algorithm !== RNG_ALGORITHM) {
+        add('INVALID_RNG_STATE', 'state.persistent.rng.algorithm', `仅支持 ${RNG_ALGORITHM}。`);
+      }
+      if (!isUint32(rng.seed)) {
+        add('INVALID_RNG_STATE', 'state.persistent.rng.seed', 'seed 必须是 uint32。');
+      }
+      if (!isUint32(rng.state)) {
+        add('INVALID_RNG_STATE', 'state.persistent.rng.state', 'state 必须是 uint32。');
+      }
+      if (!isIntegerAtLeast(rng.draws, 0)) {
+        add('INVALID_RNG_STATE', 'state.persistent.rng.draws', 'draws 必须是非负整数。');
+      }
+    }
+
+    const caseHistory = persistent.caseHistory;
+    if (caseHistory === undefined) {
+      if (usesScheduler) {
+        add('MISSING_CASE_HISTORY', 'state.persistent.caseHistory', '使用病例调度器的内容包必须保存 caseHistory。');
+      }
+    } else if (!isRecord(caseHistory)) {
+      add('INVALID_CASE_HISTORY', 'state.persistent.caseHistory', 'caseHistory 必须是对象。');
+    } else {
+      for (const [caseId, rawRecord] of Object.entries(caseHistory)) {
+        const path = `state.persistent.caseHistory.${caseId}`;
+        const caseDefinition = compiled.cases.get(caseId);
+        if (!caseDefinition) {
+          add('INVALID_CASE_HISTORY', path, `病例 "${caseId}" 未在当前内容包声明。`);
+          continue;
+        }
+        if (!isRecord(rawRecord)) {
+          add('INVALID_CASE_HISTORY', path, '病例历史记录必须是对象。');
+          continue;
+        }
+        if (rawRecord.caseId !== caseId) {
+          add('INVALID_CASE_HISTORY', `${path}.caseId`, 'caseId 必须与键名一致。');
+        }
+        if (!isIntegerAtLeast(rawRecord.timesEncountered, 1)) {
+          add('INVALID_CASE_HISTORY', `${path}.timesEncountered`, 'timesEncountered 必须是 >=1 的整数。');
+        }
+        if (
+          !isIntegerAtLeast(rawRecord.lastNightNumber, 1) ||
+          rawRecord.lastNightNumber > nightsCompleted + 1
+        ) {
+          add('INVALID_CASE_HISTORY', `${path}.lastNightNumber`, 'lastNightNumber 超出已到达的夜序。');
+        }
+        if (
+          typeof rawRecord.lastVariantId !== 'string' ||
+          !caseDefinition.variants.some((variant) => variant.id === rawRecord.lastVariantId)
+        ) {
+          add('INVALID_CASE_HISTORY', `${path}.lastVariantId`, 'lastVariantId 不属于该病例。');
+        }
+      }
+    }
+
+    const facts = persistent.facts;
+    if (facts === undefined) {
+      if (usesScheduler) {
+        add('MISSING_FACT_TABLE', 'state.persistent.facts', '使用病例调度器的内容包必须保存 facts 表。');
+      }
+    } else if (!isRecord(facts)) {
+      add('INVALID_FACT_TABLE', 'state.persistent.facts', 'facts 必须是对象。');
+    } else {
+      for (const [factId, value] of Object.entries(facts)) {
+        if (!compiled.facts.has(factId)) {
+          add('UNKNOWN_FACT_IN_SAVE', `state.persistent.facts.${factId}`, `存档包含未声明的事实 "${factId}"。`);
+        }
+        if (typeof value !== 'boolean') {
+          add('INVALID_FACT_VALUE', `state.persistent.facts.${factId}`, '事实值必须是布尔值。');
+        }
+      }
+      if (usesScheduler || compiled.facts.size > 0) {
+        for (const factId of compiled.facts.keys()) {
+          if (!hasOwn(facts, factId)) {
+            add('MISSING_FACT', `state.persistent.facts.${factId}`, `缺少事实 "${factId}"。`);
+          }
+        }
+      }
+    }
   }
 
   const endingHistory = input.endingHistory;
@@ -371,15 +530,139 @@ export function validateStoredState(
       if (typeof nightId !== 'string' || !compiled.nights.has(nightId)) {
         add('INVALID_NIGHT_RUNTIME', 'state.night.nightId', '当前夜班不存在。');
       } else {
+        const nightDefinition = compiled.nights.get(nightId)!;
+        const beats = nightDefinition.beats ?? [];
+        const hasBeats = beats.length > 0;
         const nodeIndex = compiled.nodes.get(nightId);
-        if (typeof night.nodeId !== 'string' || !nodeIndex?.has(night.nodeId)) {
+        let activeNodeId: string | null = null;
+        if (hasBeats) {
+          const schedule = night.schedule;
+          if (!isRecord(schedule)) {
+            add(
+              'INVALID_NIGHT_RUNTIME',
+              'state.night.schedule',
+              '含 beats 的夜班必须保存 schedule 运行态。',
+            );
+          } else {
+            const beatIndex = schedule.beatIndex;
+            const beat =
+              isIntegerAtLeast(beatIndex, 0) && beatIndex < beats.length
+                ? beats[beatIndex]
+                : undefined;
+            if (!beat) {
+              add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.beatIndex', 'beatIndex 超出本夜拍点范围。');
+            }
+            const target = schedule.caseDrawTarget;
+            const targetValid =
+              target === null ||
+              (isIntegerAtLeast(target, 2) && target <= MAX_CASES_PER_POOLED_NIGHT);
+            if (!targetValid) {
+              add(
+                'INVALID_NIGHT_RUNTIME',
+                'state.night.schedule.caseDrawTarget',
+                'caseDrawTarget 必须是 null 或 2–4 的整数。',
+              );
+            }
+            const casesDrawn = schedule.casesDrawn;
+            const drawnValid =
+              isIntegerAtLeast(casesDrawn, 0) && casesDrawn <= MAX_CASES_PER_POOLED_NIGHT;
+            if (!drawnValid) {
+              add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.casesDrawn', 'casesDrawn 必须是 0–4 的整数。');
+            }
+            if (targetValid && drawnValid && target !== null && casesDrawn > target) {
+              add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.casesDrawn', 'casesDrawn 不能超过整夜目标。');
+            }
+            const active = schedule.activeCase;
+            if (active !== null) {
+              if (validateEncounter(active, 'state.night.schedule.activeCase')) {
+                activeNodeId = active.nodeId as string;
+                if (beat?.kind !== 'case-pool') {
+                  add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.activeCase', '固定拍点不能保留活动病例。');
+                } else if (active.phase !== beat.phase) {
+                  add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.activeCase.phase', '活动病例 phase 与当前拍点不一致。');
+                }
+              }
+            }
+            let pendingCount = 0;
+            if (!Array.isArray(schedule.pendingCases)) {
+              add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.pendingCases', 'pendingCases 必须是数组。');
+            } else {
+              pendingCount = schedule.pendingCases.length;
+              schedule.pendingCases.forEach((rawEncounter, index) => {
+                const path = `state.night.schedule.pendingCases[${index}]`;
+                if (!isRecord(rawEncounter)) {
+                  add('INVALID_CASE_ENCOUNTER', path, '待执行病例必须是对象。');
+                  return;
+                }
+                const caseDefinition =
+                  typeof rawEncounter.caseId === 'string' ? compiled.cases.get(rawEncounter.caseId) : undefined;
+                if (!caseDefinition) {
+                  add('INVALID_CASE_ENCOUNTER', `${path}.caseId`, '病例 id 未在内容包声明。');
+                } else if (
+                  typeof rawEncounter.variantId !== 'string' ||
+                  !caseDefinition.variants.some((variant) => variant.id === rawEncounter.variantId)
+                ) {
+                  add('INVALID_CASE_ENCOUNTER', `${path}.variantId`, '病例变体不存在于该病例。');
+                }
+                if (!isNonEmptyString(rawEncounter.phase)) {
+                  add('INVALID_CASE_ENCOUNTER', `${path}.phase`, 'phase 必须是非空字符串。');
+                } else if (beat?.kind === 'case-pool' && rawEncounter.phase !== beat.phase) {
+                  add('INVALID_CASE_ENCOUNTER', `${path}.phase`, '待执行病例 phase 与当前拍点不一致。');
+                }
+              });
+            }
+            if (active !== null && pendingCount > 0 && beat?.kind !== 'case-pool') {
+              add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.pendingCases', '固定拍点不能保留待执行病例。');
+            }
+            if (pendingCount > 0 && active === null) {
+              add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.pendingCases', '有待执行病例时必须存在活动病例。');
+            }
+            if ((active !== null || pendingCount > 0) && drawnValid) {
+              const inFlight = pendingCount + (active !== null ? 1 : 0);
+              if (casesDrawn < inFlight) {
+                add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.casesDrawn', 'casesDrawn 小于活动与待执行病例数。');
+              }
+              if (target === null) {
+                add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.caseDrawTarget', '已有病例遭遇时整夜目标不能为 null。');
+              }
+            }
+            if (target === null && drawnValid && (casesDrawn !== 0 || active !== null || pendingCount > 0)) {
+              add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.caseDrawTarget', '尚未抽取时 casesDrawn、病例队列必须为空。');
+            }
+            if (beat?.kind === 'case-pool' && active === null) {
+              if (beat.fallbackNodeId === undefined) {
+                add('INVALID_NIGHT_RUNTIME', 'state.night.schedule.activeCase', '病例池无可回退节点时必须存在活动病例。');
+              } else if (night.nodeId !== beat.fallbackNodeId) {
+                add('INVALID_NIGHT_RUNTIME', 'state.night.nodeId', '无活动病例时必须位于当前拍点的回退节点。');
+              }
+            }
+          }
+        } else if (night.schedule !== undefined) {
+          add('INVALID_NIGHT_RUNTIME', 'state.night.schedule', '不含 beats 的夜班不应保存 schedule。');
+        }
+
+        const isFixedNode =
+          typeof night.nodeId === 'string' && nodeIndex?.has(night.nodeId) === true;
+        if (activeNodeId !== null) {
+          if (night.nodeId !== activeNodeId) {
+            add('INVALID_NIGHT_RUNTIME', 'state.night.nodeId', '存在活动病例时，当前节点必须等于活动病例节点。');
+          }
+        } else if (!isFixedNode) {
           add('INVALID_NIGHT_RUNTIME', 'state.night.nodeId', '当前节点不存在于该夜班。');
         }
         if (!Array.isArray(night.visitedNodeIds)) {
           add('INVALID_NIGHT_RUNTIME', 'state.night.visitedNodeIds', 'visitedNodeIds 必须是数组。');
         } else {
           night.visitedNodeIds.forEach((nodeId, index) => {
-            if (typeof nodeId !== 'string' || !nodeIndex?.has(nodeId)) {
+            const knownCaseNode =
+              hasBeats &&
+              typeof nodeId === 'string' &&
+              [...compiled.cases.values()].some((caseDefinition) =>
+                caseDefinition.variants.some((variant) =>
+                  variant.nodes.some((node) => node.id === nodeId),
+                ),
+              );
+            if (typeof nodeId !== 'string' || (!nodeIndex?.has(nodeId) && !knownCaseNode)) {
               add(
                 'INVALID_NIGHT_RUNTIME',
                 `state.night.visitedNodeIds[${index}]`,

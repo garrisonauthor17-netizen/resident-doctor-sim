@@ -2,16 +2,18 @@ import { useState, type ReactNode } from 'react';
 import {
   GameRuleError,
   applyChoice,
+  casePoolDemoPack,
   compileContentPack,
   continueFromOpenEnding,
   createBrowserSaveStore,
   createRun,
   createSaveEnvelope,
+  getActiveBeat,
+  getActiveCaseContext,
   getChoiceAvailability,
   getCurrentNode,
   getDisplayNightNumber,
   parseSave,
-  placeholderPack,
   serializeSave,
   type EndingDefinition,
   type EndingKind,
@@ -20,7 +22,7 @@ import {
   type SaveStore,
 } from '../index';
 
-const compiled = compileContentPack(placeholderPack);
+const compiled = compileContentPack(casePoolDemoPack);
 const AUTO_SLOT = 'autosave';
 
 const KIND_LABELS: Record<EndingKind, string> = {
@@ -112,6 +114,8 @@ function TitleScreen(props: {
   storeAvailable: boolean;
   errors: string[];
   status: string | null;
+  seedInput: string;
+  onSeedChange: (value: string) => void;
   onStart: () => void;
   onLoad: () => void;
 }) {
@@ -144,9 +148,9 @@ function TitleScreen(props: {
       </div>
 
       <div className="phase-note" role="note">
-        <strong>第 0 波工程占位</strong>
+        <strong>工程占位 · 随机病例池演示</strong>
         <span>
-          当前内容包只含开发用占位事件、占位数值与占位结局，不是正式剧情，也不构成任何医学结论。
+          当前内容包只含开发用占位病例、占位数值与占位结局，用于验证抽取、队列、变体与跨夜存档，不是正式剧情，也不构成任何医学结论。
         </span>
       </div>
 
@@ -162,8 +166,21 @@ function TitleScreen(props: {
       ) : null}
 
       <div className="title-actions">
+        <label className="seed-field">
+          <span>随机种子（可选，0–4294967295 的整数）</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            value={props.seedInput}
+            onChange={(event) => props.onSeedChange(event.target.value)}
+            placeholder="留空 = 内容包默认种子 1314080847"
+            aria-label="随机种子"
+          />
+          <small>种子与选择序列会写入存档；读档后沿用存档中的随机进度。</small>
+        </label>
         <button type="button" className="btn btn--primary" onClick={props.onStart}>
-          {props.hasSave ? '从第一夜重新开始' : '开始占位流程'}
+          {props.hasSave ? '用新种子从第一夜重新开始' : '开始占位流程'}
           <span aria-hidden="true">→</span>
         </button>
         <button
@@ -192,8 +209,8 @@ function TitleScreen(props: {
         </article>
         <article>
           <span className="feature-index">02</span>
-          <h2>三种结束形态</h2>
-          <p>收束、循环与开放停顿都由数据条件判定；没有命中结局也能保留为开放状态。</p>
+          <h2>病例池与固定拍点</h2>
+          <p>每天夜里按权重抽 2–4 例占位病例，固定简报与交班穿插其间；同夜队列与随机状态都会存档。</p>
         </article>
         <article>
           <span className="feature-index">03</span>
@@ -217,6 +234,7 @@ function RunHud(props: { state: GameState }) {
     (definition) => definition.kind !== 'number',
   );
   const clues = Object.values(persistent.clues);
+  const facts = Object.entries(persistent.facts ?? {});
 
   return (
     <aside className="hud" aria-label="夜班状态">
@@ -259,6 +277,19 @@ function RunHud(props: { state: GameState }) {
           ))}
         </div>
       </Section>
+
+      {facts.length > 0 ? (
+        <Section title="长期事实" aside="跨夜保留">
+          <dl className="plain-values">
+            {facts.map(([factId, value]) => (
+              <div key={factId}>
+                <dt>{compiled.facts.get(factId)?.label ?? factId}</dt>
+                <dd>{value ? '已成立' : '未成立'}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+      ) : null}
 
       <Section title="长期线索" aside={`${clues.length} / ${compiled.clues.size}`}>
         {clues.length === 0 ? (
@@ -328,9 +359,10 @@ function RunHud(props: { state: GameState }) {
             <dd>{compiled.pack.version}</dd>
           </div>
           <div>
-            <dt>夜班 / 节点 / 结局</dt>
+            <dt>夜班 / 节点 / 结局 / 病例</dt>
             <dd>
-              {compiled.nights.size} / {compiled.nodes.size} / {compiled.endings.length}
+              {compiled.nights.size} / {compiled.nodes.size} / {compiled.endings.length} /{' '}
+              {compiled.cases.size}
             </dd>
           </div>
           <div>
@@ -428,6 +460,7 @@ export default function App() {
   const [state, setState] = useState<GameState | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [status, setStatus] = useState<string | null>(null);
+  const [seedInput, setSeedInput] = useState('');
   const [hasSave, setHasSave] = useState<boolean>(() => {
     try {
       return store?.load(AUTO_SLOT) !== null && store?.load(AUTO_SLOT) !== undefined;
@@ -453,10 +486,32 @@ export default function App() {
   }
 
   function startNew(): void {
-    const next = createRun(compiled);
+    let seed: number | undefined;
+    const trimmed = seedInput.trim();
+    if (trimmed !== '') {
+      if (!/^\d+$/.test(trimmed)) {
+        setErrors(['随机种子必须是 0–4294967295 的十进制整数，或留空使用内容包默认种子。']);
+        return;
+      }
+      const parsed = Number(trimmed);
+      if (!Number.isSafeInteger(parsed) || parsed < 0 || parsed > 0xffffffff) {
+        setErrors(['随机种子超出范围：必须是 0–4294967295 的十进制整数。']);
+        return;
+      }
+      seed = parsed;
+    }
+    let next: GameState;
+    try {
+      next = createRun(compiled, seed === undefined ? {} : { seed });
+    } catch (error) {
+      setErrors([errorText(error)]);
+      return;
+    }
     setState(next);
     setErrors([]);
-    setStatus('新的一局已就绪；第一次选择后写入自动存档。');
+    setStatus(
+      `新的一局已就绪（种子 ${next.persistent.rng?.seed ?? '不适用'}）；第一次选择后写入自动存档。`,
+    );
     setScreen('game');
   }
 
@@ -525,6 +580,8 @@ export default function App() {
           storeAvailable={store !== null}
           errors={errors}
           status={status}
+          seedInput={seedInput}
+          onSeedChange={setSeedInput}
           onStart={startNew}
           onLoad={loadSave}
         />
@@ -535,10 +592,14 @@ export default function App() {
   const active = state.phase === 'in-night' && state.night !== null;
   let currentNode: EventNode | null = null;
   let choices: ReturnType<typeof getChoiceAvailability> = [];
+  let activeBeat: ReturnType<typeof getActiveBeat> = null;
+  let activeCaseContext: ReturnType<typeof getActiveCaseContext> = null;
   if (active) {
     try {
       currentNode = getCurrentNode(state, compiled);
       choices = getChoiceAvailability(state, compiled);
+      activeBeat = getActiveBeat(state, compiled);
+      activeCaseContext = getActiveCaseContext(state, compiled);
     } catch (error) {
       choices = [];
       currentNode = null;
@@ -589,6 +650,40 @@ export default function App() {
           <span>当前 / 最近夜班</span>
           <strong>{currentNight?.title ?? '—'}</strong>
         </div>
+        <div className="beat-indicator" aria-label="当前夜班拍点">
+          <span>当前拍点</span>
+          {activeBeat && currentNight?.beats ? (
+            <>
+              <strong>
+                {activeBeat.beatIndex + 1} / {currentNight.beats.length} ·{' '}
+                {activeBeat.beat.title ??
+                  (activeBeat.beat.kind === 'scripted' ? '固定主线' : '病例池')}
+              </strong>
+              <div className="beat-track" aria-hidden="true">
+                {currentNight.beats.map((beat, index) => (
+                  <i
+                    key={beat.id}
+                    data-kind={beat.kind}
+                    data-state={
+                      index < activeBeat!.beatIndex
+                        ? 'done'
+                        : index === activeBeat!.beatIndex
+                          ? 'current'
+                          : 'todo'
+                    }
+                  />
+                ))}
+              </div>
+              <small>
+                {activeBeat.beat.kind === 'scripted'
+                  ? '固定拍点 · 选项链走完后进入下一拍'
+                  : `病例池 · ${activeBeat.beat.phase}`}
+              </small>
+            </>
+          ) : (
+            <strong className="beat-indicator__idle">尚未开始或已结算</strong>
+          )}
+        </div>
         <dl>
           <div>
             <dt>展示夜序</dt>
@@ -624,6 +719,62 @@ export default function App() {
         <div className="stage">
           {active && currentNode ? (
             <article className="event-card">
+              {activeCaseContext ? (
+                <section className="case-card" aria-label="当前病例遭遇">
+                  <div className="case-card__head">
+                    <div>
+                      <span className="case-card__eyebrow">
+                        CURRENT CASE · CASE POOL ENCOUNTER · 开发占位病例
+                      </span>
+                      <h2>{activeCaseContext.definition.title}</h2>
+                    </div>
+                    <span className="case-card__difficulty">
+                      权重 {activeCaseContext.definition.weight} · 冷却{' '}
+                      {activeCaseContext.definition.cooldownNights} 夜
+                    </span>
+                  </div>
+                  {activeCaseContext.definition.summary ? (
+                    <p className="case-card__summary">{activeCaseContext.definition.summary}</p>
+                  ) : null}
+                  <div className="case-card__chips">
+                    {activeCaseContext.definition.tags.map((tag) => (
+                      <span key={tag}>#{tag}</span>
+                    ))}
+                    <span>{activeCaseContext.definition.severity}</span>
+                    <span>{activeCaseContext.definition.rarity}</span>
+                    <span>难度 {activeCaseContext.definition.difficulty}</span>
+                    <span>{activeCaseContext.encounter.phase}</span>
+                  </div>
+                  <dl className="case-card__progress">
+                    <div>
+                      <dt>当前变体</dt>
+                      <dd>
+                        {activeCaseContext.variant.label ?? activeCaseContext.variant.id}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>本夜已抽 / 目标</dt>
+                      <dd>
+                        {state.night?.schedule?.casesDrawn ?? '—'} /{' '}
+                        {state.night?.schedule?.caseDrawTarget ?? '待抽'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>同夜队列剩余</dt>
+                      <dd>{state.night?.schedule?.pendingCases.length ?? 0}</dd>
+                    </div>
+                    <div>
+                      <dt>本病例决策</dt>
+                      <dd>{activeCaseContext.encounter.decisionsMade}</dd>
+                    </div>
+                  </dl>
+                </section>
+              ) : (
+                <div className="scripted-banner">
+                  <span>FIXED BEAT</span>
+                  <strong>固定拍点 · 主线/简报/收尾</strong>
+                </div>
+              )}
               <div className="event-card__meta">
                 <span>NODE // {currentNode.id.toUpperCase()}</span>
                 <span>{currentNight?.title ?? state.night?.nightId}</span>
