@@ -38,6 +38,7 @@ import { SliceCaseEncounter } from './slice/SliceCaseEncounter';
 import { SliceEducationDebrief } from './slice/SliceEducationDebrief';
 import { SliceWorkbench } from './slice/SliceWorkbench';
 import type { SliceCaseOption } from './slice/types';
+import { ArtShiftBanner, type ArtTheme } from './art/ArtShiftBanner';
 
 /**
  * v0.10 职业主线垂直切片入口（ARCH，D-025）。
@@ -359,6 +360,19 @@ export function CareerSliceView(props: CareerSliceViewProps) {
   if (!displayShift) {
     throw new Error('演示职业目录没有可显示的班次。');
   }
+
+  // 美术只跟随展示状态：复盘/终点用 review；夜班永不复用白班场景；其余用 day。
+  const artTheme: ArtTheme =
+    activeReview || reviewingArchive || phase === 'finished'
+      ? 'review'
+      : displayShift.kind === 'night'
+        ? 'night'
+        : 'day';
+  const showDayScene =
+    artTheme === 'day' &&
+    phase === 'decision' &&
+    displayShift.kind === 'day' &&
+    displayShift.departmentId === ANCHOR_DEPARTMENT_ID;
 
   let elapsedMinutes: number;
   if (reviewingArchive || phase === 'finished') {
@@ -685,7 +699,14 @@ export function CareerSliceView(props: CareerSliceViewProps) {
         data-slice-phase={visiblePhase}
         data-review-mode={reviewMode ?? 'none'}
         data-review-open={reviewMode !== null ? 'true' : 'false'}
+        data-art-theme={artTheme}
       >
+        <ArtShiftBanner
+          theme={artTheme}
+          departmentLabel={displayShift.departmentLabel}
+          shiftLabel={CAREER_SLICE_KIND_LABELS[displayShift.kind]}
+          showDayScene={showDayScene}
+        />
         {mainContent}
         <SliceMessages notice={notice} errors={errors} />
       </div>

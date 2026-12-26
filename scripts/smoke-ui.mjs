@@ -1,17 +1,18 @@
 /**
- * v0.10 浏览器冒烟：用本机 Chromium 系浏览器的 CDP 驱动真实生产构建。
+ * v0.13 浏览器冒烟（含 v0.10 起的职业切片主流程）：用本机 Chromium 系浏览器的 CDP 驱动真实生产构建。
  * 不引入运行时依赖，使用 Node >= 22 的全局 fetch / WebSocket。
  *
  * 前置：单独启动 `npm run preview -- --host 127.0.0.1 --port 4175 --strictPort`，
  * 并以 --remote-debugging-port=<port> 启动一个隔离 profile 的浏览器。
- * 环境变量：NSHIFT_CDP_PORT、NSHIFT_APP_URL、NSHIFT_EVIDENCE_DIR、NSHIFT_REPORT_PATH。
+ * 环境变量：NSHIFT_CDP_PORT、NSHIFT_APP_URL、NSHIFT_EVIDENCE_DIR、NSHIFT_REPORT_PATH、NSHIFT_SHOT_PREFIX。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const debugPort = Number(process.env.NSHIFT_CDP_PORT ?? '9222');
 const appUrl = process.env.NSHIFT_APP_URL ?? 'http://127.0.0.1:4175/';
-const evidenceDir = path.resolve(process.env.NSHIFT_EVIDENCE_DIR ?? 'evidence/v0.10');
+const evidenceDir = path.resolve(process.env.NSHIFT_EVIDENCE_DIR ?? 'evidence/v0.13');
+const shotPrefix = process.env.NSHIFT_SHOT_PREFIX ?? 'v0.13';
 const reportPath = path.resolve(
   process.env.NSHIFT_REPORT_PATH ?? path.join(evidenceDir, 'browser-smoke-report.json'),
 );
@@ -155,6 +156,9 @@ try {
     const state = envelope?.state ?? null;
     return {
       phase: view?.getAttribute('data-slice-phase') ?? null,
+      artTheme: view?.getAttribute('data-art-theme') ?? null,
+      artScene: document.querySelector('.art-shift-banner')?.getAttribute('data-art-scene') ?? null,
+      artSceneImages: document.querySelectorAll('.art-shift-banner picture img').length,
       reviewMode: view?.getAttribute('data-review-mode') ?? null,
       reviewOpen: view?.getAttribute('data-review-open') ?? null,
       shiftKind: document.querySelector('.slice-runstrip .slice-shift-badge')?.textContent?.trim() ?? null,
@@ -233,14 +237,26 @@ try {
     legacyText,
   );
   check((await snapshot()).saveKey === null, 'fresh profile has no career slice save');
-  await screenshot('v0.10-title.png');
+  const titleArt = await evaluate(`({
+    art: Boolean(document.querySelector('.title-screen--art[data-rd-theme="day"]')),
+    heading: document.querySelector('#resident-doctor-title')?.textContent ?? '',
+    bg: document.querySelector('.art-title-hero__bg')?.getAttribute('src') ?? '',
+    mark: Boolean(document.querySelector('.art-title-hero__mark')),
+    externalStyles: [...document.querySelectorAll('link[rel="stylesheet"]')].map((el) => el.href).filter((href) => !href.startsWith(location.origin)),
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+  })`);
+  check(titleArt.art && titleArt.heading.includes('规培') && titleArt.heading.includes('医生'), 'title uses v0.13 art composition with real DOM heading', titleArt);
+  check(titleArt.bg.includes('hero-title-bg-1920') && titleArt.mark, 'title uses wordmark-free hero background and original brand mark', titleArt);
+  check(titleArt.externalStyles.length === 0 && !titleArt.overflow, 'desktop title has no external stylesheet and no horizontal overflow', titleArt);
+  await screenshot(`${shotPrefix}-title.png`);
+  await screenshot(`${shotPrefix}-title-full.png`, true);
   milestone('title-ready');
 
   await click('.title-actions--career .btn--primary');
   await poll(`document.querySelector('.career-slice-boot')`, 'career slice boot');
   const boot = await snapshot();
   check(boot.phase === null || boot.phase === 'boot', 'boot screen shown for fresh profile', boot.phase);
-  await screenshot('v0.10-boot.png');
+  await screenshot(`${shotPrefix}-boot.png`);
   await click('[data-slice-action="start-new"]');
   await waitPhase('between-shifts');
   const start = await snapshot();
@@ -249,7 +265,7 @@ try {
   check(sameStats(start.stats, { trust: 50, reputation: 50, fatigue: 20 }), 'initial HUD stats match starting values', start.stats);
   noErrors(start, 'boot/start');
   milestone('session-created', { saveKey: start.saveKey });
-  await screenshot('v0.10-between-start.png');
+  await screenshot(`${shotPrefix}-between-start.png`);
 
   // 第 1 班：选择 → 待确认复盘 → 刷新 → 首次提示只确认一次 → 跳过复盘归档。
   await click('[data-slice-action="begin-shift"]');
@@ -259,8 +275,9 @@ try {
   check(firstDecision.options.length === 3 && firstDecision.options.every((option) => !option.disabled && option.kind === 'other'), 'first encounter renders three enabled synthetic work-situation options', firstDecision.options);
   check(firstDecision.state?.phase === 'decision' && firstDecision.state.activeShiftIndex === 0 && firstDecision.state.historyLength === 0, 'first decision is active before any history exists', firstDecision.state);
   check(firstDecision.oldEntry === false, 'old hand-written career-entry UI is no longer rendered');
+  check(firstDecision.artTheme === 'day' && firstDecision.artScene === 'ed-day' && firstDecision.artSceneImages === 1, 'emergency day decision uses only authored day scene', firstDecision);
   noErrors(firstDecision, 'first decision');
-  await screenshot('v0.10-decision-first.png');
+  await screenshot(`${shotPrefix}-decision-first.png`);
   milestone('first-decision', { stats: firstDecision.stats, title: firstDecision.cardTitle });
 
   await click('button[data-option-id]:not([disabled])');
@@ -269,17 +286,18 @@ try {
   check(firstDebrief.introVisible === 'true', 'first visit shows the one-time intro');
   check(firstDebrief.fieldCount === 8, 'debrief renders eight optional education fields');
   check(firstDebrief.dialogModal === false, 'debrief is non-modal (no dialog/aria-modal)');
+  check(firstDebrief.artTheme === 'review' && firstDebrief.artScene === 'none' && firstDebrief.artSceneImages === 0, 'day-shift debrief switches to calm review theme without day scene', firstDebrief);
   check(firstDebrief.state?.phase === 'debrief' && firstDebrief.state.activeShiftIndex === 0 && firstDebrief.state.historyLength === 0 && firstDebrief.state.completedShifts === 0, 'choice updates stats but does not complete shift before confirmation', firstDebrief.state);
   check(sameStats(firstDebrief.stats, { trust: 52, reputation: 51, fatigue: 23 }), 'first choice deterministically updates three long-term stats', firstDebrief.stats);
   check(JSON.stringify(firstDebrief.stats) === JSON.stringify(firstDebrief.state.stats), 'HUD reads the same stats persisted in save', { hud: firstDebrief.stats, save: firstDebrief.state.stats });
   check(firstDebrief.state.debrief?.introSeen === false && firstDebrief.state.debrief?.reviewOpen === false, 'debrief UI flags persisted as not yet seen', firstDebrief.state.debrief);
   noErrors(firstDebrief, 'first debrief');
-  await screenshot('v0.10-debrief-first.png', true);
+  await screenshot(`${shotPrefix}-debrief-first.png`, true);
   milestone('first-debrief', { stats: firstDebrief.stats, delta: ['团队信任 +2', '职业声誉 +1', '疲劳 +3'] });
 
   await reloadAndEnterSlice('debrief');
   const reloadDebrief = await snapshot();
-  check(reloadDebrief.state?.phase === 'debrief' && reloadDebrief.state.activeShiftIndex === 0 && reloadDebrief.state.pendingChoiceId === 'check-first', 'reload restores pending choice from independent save', reloadDebrief.state);
+  check(reloadDebrief.state?.phase === 'debrief' && reloadDebrief.state.activeShiftIndex === 0 && reloadDebrief.state.pendingChoiceId !== null && reloadDebrief.state.pendingChoiceId === firstDebrief.state?.pendingChoiceId, 'reload restores pending choice from independent save', reloadDebrief.state);
   check(sameStats(reloadDebrief.stats, firstDebrief.stats) && sameStats(reloadDebrief.stats, reloadDebrief.state.stats), 'reload preserves settled stats without double applying', reloadDebrief.stats);
   check(reloadDebrief.introVisible === 'true' && reloadDebrief.fieldCount === 8, 'unacknowledged intro still shows after reload');
   await click('[data-slice-action="dismiss-intro"]');
@@ -304,7 +322,7 @@ try {
   check(afterFirst.state.debrief?.introSeen === true && afterFirst.state.debrief?.reviewOpen === false, 'completed shift keeps introSeen and closes review', afterFirst.state.debrief);
   check(['reopen', 'reopen-inline', 'begin-shift'].every((action) => afterFirst.buttons.includes(action)), 'between-shifts offers next shift, HUD reopen and inline reopen', afterFirst.buttons);
   noErrors(afterFirst, 'after first skip');
-  await screenshot('v0.10-between-first.png');
+  await screenshot(`${shotPrefix}-between-first.png`);
   milestone('first-shift-archived', { stats: afterFirst.stats, logicalMinute: afterFirst.state.logicalMinute });
 
   // 再次查看：归档复盘持久化，不锁下一班、不改数值、不重播首次提示。
@@ -315,7 +333,8 @@ try {
   check(reopened.introVisible === 'false', 'archived review does not replay intro');
   check(sameStats(reopened.stats, afterFirst.stats) && reopened.state?.completedShifts === 1 && reopened.state?.historyLength === 1, 'reopening review does not mutate stats/history/completion', reopened.state);
   check(reopened.state?.debrief?.reviewOpen === true && reopened.buttons.includes('skip') && !reopened.buttons.includes('begin-shift'), 'reviewOpen saved; next-shift button hidden until review closes', reopened.buttons);
-  await screenshot('v0.10-review-reopened.png');
+  check(reopened.artTheme === 'review' && reopened.artScene === 'none' && reopened.artSceneImages === 0, 'archived debrief keeps calm review theme, not the day scene', reopened);
+  await screenshot(`${shotPrefix}-review-reopened.png`);
 
   await reloadAndEnterSlice('archive-review');
   const reopenedReload = await snapshot();
@@ -336,12 +355,14 @@ try {
   check(secondDecision.shiftKind === '夜班' && secondDecision.department === '急诊科', 'second shift is emergency night shift', { kind: secondDecision.shiftKind, department: secondDecision.department });
   check(secondDecision.state?.activeShiftIndex === 1 && secondDecision.state?.completedShifts === 1, 'second shift starts after first was archived', secondDecision.state);
   check(secondDecision.introVisible === null, 'encounter screen is not debrief');
+  check(secondDecision.artTheme === 'night' && secondDecision.artScene === 'none' && secondDecision.artSceneImages === 0, 'night shift uses night theme and never reuses the day illustration', secondDecision);
   noErrors(secondDecision, 'second decision');
-  await screenshot('v0.10-decision-second-night.png');
+  await screenshot(`${shotPrefix}-decision-second-night.png`);
   await click('button[data-option-id]:not([disabled])');
   await waitPhase('debrief');
   const secondDebrief = await snapshot();
   check(secondDebrief.introVisible === 'false' && secondDebrief.fieldCount === 8, 'later debrief keeps intro hidden and renders optional fields');
+  check(secondDebrief.artTheme === 'review' && secondDebrief.artScene === 'none', 'night-shift debrief also uses calm review theme', secondDebrief);
   check(sameStats(secondDecision.stats, { trust: 52, reputation: 51, fatigue: 23 }), 'second shift starts with persisted stats from first shift', secondDecision.stats);
   check(secondDebrief.buttons.includes('skip-footer'), 'debrief offers bottom continue/skip control');
   await click('[data-slice-action="skip-footer"]');
@@ -393,7 +414,8 @@ try {
   check(finalBody.includes('不宣布唯一固定') && finalBody.includes('正式主线'), 'finished screen explicitly leaves formal story and other endings to future content', finalBody);
   check(current.buttons.includes('restart') && current.buttons.includes('reopen') && !current.buttons.includes('begin-shift'), 'finished screen offers restart and review, not a nonexistent next shift', current.buttons);
   check(sameStats(current.stats, { trust: 83, reputation: 68, fatigue: 79 }), 'deterministic playthrough ends with expected synthetic stats', current.stats);
-  await screenshot('v0.10-finished.png');
+  check(current.artTheme === 'review' && current.artScene === 'none', 'finished slice uses calm review theme without reusing a shift illustration', current);
+  await screenshot(`${shotPrefix}-finished.png`);
   milestone('finished', { finalStats: current.stats, finalCard, logicalMinute: current.state.logicalMinute });
 
   // 终点再次查看：不改变已完成的档案，也不重复首次提示。
@@ -419,7 +441,25 @@ try {
   const mobileLayout = await evaluate(`({ width: window.innerWidth, documentWidth: document.documentElement.scrollWidth, bodyWidth: document.body.scrollWidth })`);
   check(mobileLayout.width === 390, 'mobile viewport override applied', mobileLayout);
   check(mobileLayout.documentWidth <= mobileLayout.width + 1, 'finished screen has no horizontal overflow at 390px', mobileLayout);
-  await screenshot('v0.10-finished-mobile.png');
+  await screenshot(`${shotPrefix}-finished-mobile.png`);
+  // 移动端标题：返回标题，检查真实 DOM 标题、背景与首屏无溢出。
+  await click('.slice-topbar button');
+  await poll(`document.querySelector('.title-screen--art')`, 'art title on mobile');
+  await sleep(200);
+  const mobileTitle = await evaluate(`({
+    width: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    heading: document.querySelector('#resident-doctor-title')?.textContent ?? '',
+    heroHeight: Math.round(document.querySelector('.art-title-hero')?.getBoundingClientRect().height ?? 0),
+    ctaVisible: Boolean(document.querySelector('.title-actions--career .btn--primary')),
+  })`);
+  check(mobileTitle.width === 390 && mobileTitle.documentWidth <= mobileTitle.width + 1, 'mobile title has no horizontal overflow at 390px', mobileTitle);
+  check(mobileTitle.heading.includes('规培医生') && mobileTitle.ctaVisible && mobileTitle.heroHeight > 0, 'mobile title keeps real heading and primary career CTA', mobileTitle);
+  await screenshot(`${shotPrefix}-title-mobile.png`);
+  await screenshot(`${shotPrefix}-title-mobile-full.png`, true);
+  milestone('mobile-title-layout', mobileTitle);
+  await click('.title-actions--career .btn--primary');
+  await waitPhase('finished');
   milestone('mobile-layout', mobileLayout);
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1200, deviceScaleFactor: 1, mobile: false });
 

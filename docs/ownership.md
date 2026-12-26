@@ -482,3 +482,26 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 2. 公共内核继续以纯函数、不可变更新、严格包校验、确定性时间与 B 案可跳过复盘为不变量。正式 `approved-locked` 摘要只是发布候选门禁，不验证外部文件/权利/医学结论；内容引用和叙事/审校材料各自归 MED/NAR。
 3. 两病例 `CS-01`/`CS-06` 是契约 ID；顺序、证据标签、偏好或等待不是自动评分。难度/资源限制/多重问题应由 MED/NAR 通过显式规则和内容表达；工程不加入随机惩罚、隐藏扣分或未经审校的术语/数值。
 4. P1 UI、根存档、跨夜、正式内容加载、编辑器与 QA 独立验证按 task-board §16 另行派工；共享 `src/emergency/**`、既有 UI/存档、根配置和全局文档不因并行多写。个人报告只列自己实际修改/运行范围，最终集成和 `npm run check`/远端核验由 ARCH/指定单一集成者处理。
+
+## 15. v0.13.0 首切片美术整合路径、作者资产与证据保护（D-028；优先于前文冲突归属）
+
+> 2026-12-26 晚。`resident-art-dev` 的 PR #2 已合入 `main`（合并 `84508b7`，作者头 `ced874d`），ARCH 已完成正式标题/切片整合。下列作者路径是**已交付且受保护的资产/文档**，其他线只读消费；整合层与根入口由 ARCH 维护，后续需求走派工。§12–§14 的 B 案、内容闸门、音频未注入、P1 独立内核等边界继续有效。
+
+| 路径 / 文件 | 当前所有者 | 允许的修改与边界 |
+| --- | --- | --- |
+| `src/assets/slice/tokens/**`、`brand/**`、`illustrations/**`、`icons/**`、`avatars/**`、`decor/**`、`docs/art/**` | **resident-art-dev / 美术线（原始作者与台账所有者）** | 作者交付的 Web-ready 资产、原创字体转曲字标、tokens、来源/许可/哈希台账、预览图与离线样张；ARCH 整合不改写其内容/来源声明。后续补充/替换同样走美术线新提交或明确修订，不覆盖原母版/旧清单；AI 辅助素材的独立人工终审由项目方另行负责 |
+| `src/ui/art/{ArtIcon,ArtShiftBanner}.tsx`、`src/styles/art-integration.css` | **ARCH（v0.13 整合层基线）** | 白名单图标静态内联、只读三态氛围带、标题/局部主题覆盖；修改需保持 `ArtTheme`/props、`data-rd-theme`/`data-art-theme`/`data-art-scene`、无业务写回、不引入外链/任意 SVG/未审素材。后续 UI 原型写自有 `src/ui/art-lab/**`，不直接改这里 |
+| `src/ui/App.tsx`、`src/ui/CareerSliceView.tsx`、`src/main.tsx`、`index.html` | ARCH（根入口/整合唯一写入者）；原 UI 线只读 | 标题真实 DOM/无字标背景/旧入口/错误状态、切片只读派生与样式挂载顺序、自有 favicon。不得在本波接口外顺手改引擎/存档/`src/ui/slice/**`/B 案，关闭旧入口或改文案占位边界 |
+| `src/ui/slice/**`（含 education/workbench/audio 等）与 `src/styles/{base,slice,career-slice}.css` | resident-ui-dev / 原作者（既有基线） | **本波未修改**。整合层只在外层作用域覆盖标题与独立 `.art-shift-banner`，不重写作者组件、不复刻 B 案交互；`tests/ui/slice/**` 保持通过。需要新增 UI 功能走另派/自有原型，不借用本波改共享组件 |
+| `src/ui/careerSliceAdapter.ts`、`src/career/**`、`src/persistence/**`、`src/engine/**`、`src/domain/**`、`src/clinical/**`、`src/workstation/**`、`src/emergency/**` | 各自原有所有者（ARCH/ENG/核心线） | **本波均无业务改动**；无新增存档字段/槽位/迁移。美术状态不得流入领域或持久层；P1/音频/正式内容的待派边界沿用 §13/§14 与任务板 §15–§17 |
+| `tests/ui/art-integration.test.tsx`、`tests/ui/careerSliceView.test.tsx`、`tests/ui/slice/**` | ARCH（首个为 v0.13 本波新基线）；原 UI/QA 各自回归 | 新测试断言白名单、真实标题、三态/场景矩阵、B 案与样式顺序，可追加严格断言但不放宽旧测试/删保护；独立 QA 写自有 `tests/qa/**`/`tests/e2e/**`，不直接改这些基线 |
+| `scripts/smoke-ui.mjs`、`evidence/v0.13/**` | ARCH（v0.13 当前浏览器验收脚本与证据） | 脚本默认新证据目录，覆盖主流程/存档/归档/主题/移动标题与 250 项报告；其他 Worker 新跑用自有输出路径/prefix 或独立脚本，不覆盖当前报告，不把脚本当 CI/无障碍认证 |
+| `evidence/v0.10/**`、`docs/art/previews/**`、`src/ui/slice/evidence/**`、任何作者/历史报告与截图 | **冻结历史证据（原各自作者）** | 不手改、不覆盖、不重截到旧名。新整合实测只写 `evidence/v0.13/**`；作者样张/台账原样保留。后续复验可写新路径并在报告注明来源、环境、日期与范围 |
+| `package.json`、`package-lock.json`、`README.md`、`docs/{architecture,decisions,task-board,ownership}.md` | ARCH | 版本 `0.13.0`（美术资产已随 PR #2 入仓，无 npm 新依赖）；文档同步 D-028/§26/§17/本节/README。其他线不自行改版本、全局文档或提交 `dist/`/`node_modules/` |
+
+**v0.13.0 守则**
+
+1. 开工先读 D-028、architecture §26、task-board §17、本节与 D-025/D-026/D-027。标题与主切片氛围已上线，但仍是合成工程占位：不将美术文件、测试数或截图当作正式病例/医学审校/人工美术终审/音频接入完成。
+2. 视觉只读：主题从已有状态派生，`ArtShiftBanner` 不读写 store/kernel；B 案复盘非模态、可跳过、首次提示一次、归档不改数值，工作台焦点/滚动不受装饰影响。夜班/复盘/归档/终点不得偷用白班场景充当正式演出或医学信息。
+3. 资产按作者原路径与台账溯源；贡献/许可与 AI 辅助插画说明不回写成“纯手绘”或“已人工终审”。未使用素材保持可用但不宣称全上屏；新增第三方/生成素材、动效、音效或正式惊悚场景须另派、另审来源与许可，不擅自塞入。
+4. 单写者规则：共享 `App.tsx`/`CareerSliceView.tsx`/根样式/入口/`src/ui/art/**`/冒烟脚本/旧证据不因并行多写。QA/UI/BACK/EDITOR 各自写自有验证/原型/建议；报告只列本人实际改动和运行结果。提交前自检范围/测试，最终由 ARCH/主智能体重跑 `npm run check`、真实浏览器、diff/远端/干净状态并 report.py 上报。

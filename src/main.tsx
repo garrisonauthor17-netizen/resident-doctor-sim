@@ -1,9 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './ui/App';
+import './assets/slice/tokens/slice01.css';
 import './styles/base.css';
 import './styles/slice.css';
 import './styles/career-slice.css';
+import './styles/art-integration.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

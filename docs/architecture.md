@@ -1,10 +1,12 @@
-# 架构说明（第 0 波 → 第 0.12 波增量，含 UI 首切片 v0.11.0 整合与 v0.12.0 P1 首急诊白班内核）
+# 架构说明（第 0 波 → 第 0.13 波增量，含 UI 首切片 v0.11.0 整合、v0.12.0 P1 首急诊白班内核与 v0.13.0 首切片美术整合）
 
-> 状态：v0.12.0（2026-12-26；在 v0.11.0 的 UI/可选音频契约基线之上，新增**独立 P1 双病例首急诊白班参考内核**，见 §25 与 D-027），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程、接入主入口的职业主线合成试玩切片与 UI 首切片，以及尚未接入主入口的 P1 急诊双病例参考内核**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.13.0（2026-12-26；在 v0.12.0 的 P1 独立内核与 v0.11.0 的 UI/可选音频契约基线之上，把美术首切片接入**正式标题页与职业切片的只读氛围层**，见 §26 与 D-028），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程、接入主入口的职业主线合成试玩切片、UI 首切片与三态美术氛围层，以及尚未接入主入口的 P1 急诊双病例参考内核**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
 > **v0.10 阅读导航**：§3–§7 为旧引擎流程与存档契约（已含 `clinical?`、`schedule.activeCase.stage?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置；**§21 科普复盘契约（D-022）**为 v0.9 新增，原“不可跳过”门控后来由 D-023 改为旧引擎内的待展示邀请、界面可读可跳过（见 §21 顶部勘误与 §22.7）；**§22 职业主线可玩垂直切片（D-024）**为 v0.10 新增：主入口可走完 16 个排班班次、选择→确定性结算→确认复盘→跨班次独立存档。D-019 的早期职业成长口径仅作历史记录，以 D-020 为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站参考内核仍未接入主流程；v0.10 主入口是职业轨道加合成遭遇切片，不含正式病例、正式科普文本、完整临床/医嘱事务、随机池或正式结局。
 >
 > **v0.12.0 补记**：§24/§23 的 UI 整合与可选音频契约继续有效；**§25 的 `src/emergency/**` 是独立参考内核**。它尚未接入 `App.tsx`、`CareerSliceView.tsx`、职业切片或旧引擎的存档槽，不改变主入口玩法、UI 或测试基线；不得把内核的测试夹具当成已发布病例。
+>
+> **v0.13.0 补记**：§26 记录 D-028 的首切片美术整合。正式标题页使用真实 DOM 标题、无字标 hero 底图与暖纸/藏青设计；职业切片外层只读派生 `day/night/review` 局部主题。`src/assets/slice/**`、`docs/art/**` 与旧证据原样保留，`src/ui/slice/**`、B 案、引擎/存档、P1 与音频绑定均未被本波改写；资产上屏不等于正式病例、正式演出或人工美术终审。
 
 ## 1. 目标与非目标
 
@@ -1176,3 +1178,67 @@ createCareerSliceSession
 - `tests/fixtures/emergencyFixture.ts` 是纯合成双病例夹具：含直接动作、分阶段动作、团队专有动作、重复使用、条件选项、时钟/事件后果与教育记录，全部标识/引用为工程占位。测试文件 `tests/emergency-validator.test.ts`（9 项）与 `tests/emergency-kernel.test.ts`（22 项）覆盖：两病例初始态与聚焦、所有条件/效果/选项可用性、直接与分阶段时序、团队回传与防伪造、次数限制/非法输入原状态不变、晚到时钟后果的因果顺序、终局声明优先级与教育记忆/幂等及发布门禁。
 - v0.12.0 实测基线（2026-12-26，本环境）：`npm test` = **20 文件 267 项全部通过**（其中 P1 两文件 31 项）；`npm run check` = 类型检查、全量测试、Vite 7.2.2 静态构建 77 模块、`verify:dist`（7 预缓存/6 同源）全过。P1 是 TypeScript/Vitest 纯逻辑测试，不含真实浏览器、UI、无障碍或正式内容/医学审核证明；本波未新增依赖。
 - 后续接入建议：ENG 负责双病例状态桥接/根存档封套与迁移测试；UI 只读 binding/availability/ledger/复盘 DTO，不复制时间/终局/计分；MED/NAR 提供冻结的外部叙事/审校包与稳定 `contentRef`，正式内容装配不得走测试夹具别名；QA 独立核验正式来源锁、坏档原状态、跨夜长期记忆。各包见 task-board §16，路径边界见 ownership §14。
+
+## 26. v0.13.0 首切片美术系统整合：三态主题、真实 DOM 标题与只读氛围带（D-028）
+
+### 26.1 交付来源、定位与合并事实
+
+- 来源是 `resident-art-dev` 的 PR #2（分支 `feat/art-slice-01`，头提交 `ced874dd7c03c355225931ec13c08a0ad5e7bd4f`），主题为 A 档「极简临床工作台」：暖纸底、藏青墨色、青绿主色与琥珀强调。原创代码与视觉资产继续按作者自有的 `docs/art/**`、`src/assets/slice/**` 路径保留，台账、校验报告、离线预览和作者预览图不改写；ARCH 只在整合层消费它们。
+- 合并提交为 `84508b7343e7bf4c53a16e02ce27d5c99f81cd1a`（`Merge PR #2: slice-01 visual system and illustration pack`），第一父 `9b9e058` 是 v0.12.0 P1 内核基线，第二父 `ced874d` 是美术交付。合并保留原作者提交历史，不压成 ARCH 自写；本版新整合代码、测试、文档、证据为后续独立提交。
+- 本版只改变**呈现层**：标题页换装、职业切片加氛围主题和场景边界。`src/career/**`、`src/persistence/**`、`src/engine/**`、`src/emergency/**`、`src/domain/**`、`src/ui/slice/**`、旧夜班引擎/科普流程均无业务改动；没有新存档字段、槽位、迁移、网络依赖、字体文件、音频注入或新 npm 依赖。存档键仍为职业切片独立槽 `night-shift-unfinished:save:career-slice-auto` 与旧槽各自隔离。
+
+### 26.2 挂载顺序与范围隔离（`src/main.tsx`、`index.html`、`src/styles/art-integration.css`）
+
+1. `src/main.tsx` 按 `assets/slice/tokens/slice01.css → styles/base.css → styles/slice.css → styles/career-slice.css → styles/art-integration.css` 引入。前四个是既有基线；最后加载的整合层只覆盖标题页 `.title-screen--art` 的纸张/文字/按钮/三卡/轨道呈现，以及 `ArtShiftBanner` 的 `.art-shift-banner--{day,night,review}` 面板。它不把整个工作台重刷成浅色、不改切片现有 DOM/键盘交互，也不把 tokens 解释成业务状态。
+2. 运行时主题只靠 `data-rd-theme` 与带作用域的 CSS custom properties；`day` 为默认基础灯色，`night` 用于深夜，`review` 用于回看。主题色号、字体栈、阴影/圆角/纸纹变量与来源在 `docs/art/style-guide.md`、`docs/art/slice01-manifest.json`；字体只使用系统/OFL 栈，不分发字体文件，插画在构建时由 Vite 哈希并随 `dist/assets/` 静态提供。
+3. `index.html` 的图标改为仓库自有 `src/assets/slice/brand/favicon.svg`、`favicon-32.png`、`favicon-512.png`（Vite 构建哈希输出），保留中文 `lang`、viewport、theme-color、manifest 与无脚本提示。`verify:dist` 要求所有预缓存资源存在非空、入口只引用同源相对资源，无外链脚本/样式/图标。
+4. 回退策略：整合层是独立文件，可整文件与相应挂载/组件一起回退，而保留作者资产与既有工作台样式；不需要数据迁移。作者样张中的头像、其余图标、纸徽章/装饰等未在本次 UI 全线启用，勿从“资产入仓”推断“全部已上屏”。
+
+### 26.3 标题页结构与静态数据流（`src/ui/App.tsx`、`src/ui/art/ArtIcon.tsx`）
+
+- `TitleScreen` 改为原生 `<main className="title-screen title-screen--art" data-rd-theme="day" data-art-entry="v0.13">`。主视觉 `.art-title-hero` 使用无字标底图 `hero-title-bg-1920.webp` / `hero-title-bg-2560.webp`（`srcSet` + `sizes`，`alt=""` 纯氛围），叠加**真实可选中 DOM**：品牌 R 符号、`ORIGINAL · NON-COMMERCIAL · PC BROWSER` 眉题、`h1#resident-doctor-title`「规培医生。」、英文副题、定位导语与职业主线按钮。标题应由 DOM 文本表达而不是烘焙在图片里，以便本地化、读屏、响应式排版与测试；带字宫内成品图继续只作作者预览。
+- `ArtIconName` 只允许 `clock | consult | document | error | handover | info | shield` 七个随源审阅的 SVG；`ArtIcon.tsx` 静态 import 并用 Vite `?raw` 内联，不接收任意 SVG、URL 或用户输入。传 `label` 时 `role="img"` + `aria-label`，省略时 `aria-hidden="true"`；`brandMarkUrl` 为静态品牌符号导入。README 的三张要点卡（授权、白夜同权、急诊主轴）分别只装饰性使用 shield/clock/consult，正文仍由现行职业数据读取。
+- 标题主流程仍由 App 的同一状态/回调驱动：`onCareer` 开/续职业切片，旧入口的种子输入、`onStart`、`onLoad`、错误 `role="alert"`、状态行与占位 `role="note"` 全部保留。旧入口现在置于 `.art-legacy` 纸卡，有独立可读标题；按钮仍是原生 button，不靠颜色/图标替代文字。错误框加 error 图标，仅装饰。样式/图标不读写 `GameState`、`CareerSliceState` 或 localStorage。
+- 桌面以 1440 宽度设计，窄屏由 `.art-title-hero` 重排为上方无字底图、下方真实文字与 CTA，三卡与旧入口纵向堆叠；390px 实测无横向溢出。主标题、CTA 与声明均真实可见，无须依赖悬浮或图片文字识别。
+
+### 26.4 只读氛围带契约（`src/ui/art/ArtShiftBanner.tsx`、`src/ui/CareerSliceView.tsx`）
+
+```ts
+export type ArtTheme = 'day' | 'night' | 'review';
+export interface ArtShiftBannerProps {
+  theme: ArtTheme;
+  departmentLabel: string;
+  shiftLabel: string;
+  /** 仅急诊白班、且处于等待选择时使用带环境氛围的白班场景；其余情形不借用该图。 */
+  showDayScene?: boolean;
+}
+```
+
+`ArtShiftBanner` 是纯展示组件：输入只有主题、既有班次标签和场景布尔值；输出原生 `<aside aria-label="当前氛围：…">`，带 `data-rd-theme`、`data-art-scene="ed-day" | "none"`。`departmentLabel`/`shiftLabel` 来自既有职业切片投影（不是新的临床/科室事实）。它不调用 store/kernel，不调度、不计分、不持有时钟或随机数，不设置定时器或动画阻塞；主题切换由 React 同步重渲染。
+
+| 条件（依 `CareerSliceView` 现有只读状态派生） | `artTheme` | `showDayScene` / 图片 | 呈现用意 |
+| --- | --- | --- | --- |
+| `phase === 'debrief' && activeShift !== null`（等待确认的复盘） | `review` | `false`，不渲染 `<picture>` | 从工作情境切回安静阅读；B 案可跳过/收起仍由原复盘组件控制 |
+| 归档复盘重开（`reviewOpen === true`，无活动班） | `review` | `false`，零图 | 再次查看归档不误显示白班场景，不改历史/时钟/数值 |
+| `phase === 'finished'`（16 班开放原型终点） | `review` | `false`，零图 | 终点是回看/总结时刻，不是新的处置或新班 |
+| 非上述状态且 `displayShift.kind === 'night'` | `night` | `false`，零图 | 深夜使用冷色深蓝局部面板、时钟图标、文字与同心圆纹；**不把白班场景调暗/反相挪用** |
+| 其余非复盘/非终点：`phase === 'decision'`、`displayShift.kind === 'day'`、`departmentId === ANCHOR_DEPARTMENT_ID` | `day` | `true`，`<picture>`：≤720px 用 `ed-day-scene-1280.webp`，否则 `ed-day-scene-1920.webp` | 急诊白班等待选择的合成环境氛围，浅纸+青绿，图上叠左侧真实班次标签和“仅氛围、不承载分诊/诊断/结论”声明 |
+| 其余白班/门诊/教学/交接等（含未开始的班间等待或非主轴科室） | `day` | `false`，零图 | 同主题浅纸信息面板；非急诊白班不借用急诊环境图，避免暗示错误场所 |
+
+`CareerSliceView` 在已有 `data-slice-phase` 的根节点上加 `data-art-theme={artTheme}`，主内容上方渲染一个 `ArtShiftBanner`。它沿用原复盘 `activeReview`、归档 `reviewingArchive`、`displayShift` 与 `ANCHOR_DEPARTMENT_ID` 的既有计算，不建第二套班次/状态机。测试定位的旧 `data-slice-phase`、按钮/字段/文本不变；新增属性只是给测试/样式观察视觉层。
+
+**数据流（只向下）**：持久化 `CareerSliceState` → `load`/`session`（原 career slice 状态机） → 现有 `buildCareerSliceWorkbenchProps`/复盘投影 → `CareerSliceView` 选 `artTheme/showDayScene` → `ArtShiftBanner` DOM/局部 CSS。没有自 UI 回流到领域层的路径；点选择仍是原 action → 原 `settleCareerSliceChoice` → 存档；复盘确认/跳过/归档重开仍调用原 API。故替换 banner 或主题不会改变数值/时钟/保存内容。
+
+### 26.5 B 案、合成边界与可访问性
+
+- B 案不变量原样：首次复盘一次性说明、非模态（无 `role="dialog"`/`aria-modal`、不锁焦点/滚动）、可略过/收起、确认或收起只完成一次本班；`debrief?: {introSeen, reviewOpen}` 持久化不变。美术把 debrief 标为 `review` 只是视觉降噪，不把复盘变为必读/强制、不改变可操作按钮集合或键盘路径。
+- 所有标题/导语/三张职业要点/16 班轨道/工作台/复盘仍是合成工程占位文本与数据；白班场景是无患者、无器材可操作的合成医院走廊插画，不承载分诊级别、诊断、治疗、数值或制度断言。`ArtShiftBanner` 的说明明示“合成环境仅氛围/不承接临床判断”；夜班与复盘同样带合成/不催促声明。不得在后续内容中把装饰图当作医学证据、真实医院平面图或正式惊悚演出。
+- 标题图与场景图均为装饰 `alt=""`，避免读屏重复朗读图片文字；真实 DOM 文本与按钮仍可读可聚焦。图标 `aria-hidden` 默认、语义图标才 `role="img"`；颜色之外保留眉题/标题/说明/图标形状。白班与夜班轨道项同粗青绿边栏和同等字重，不将任何一方弱化。
+- 自动化范围：`tests/ui/art-integration.test.tsx` 8 项用 SSR/组件树断言白名单、标题标记、主/旧入口、主题/场景矩阵、B 案文本与持久化语义、CSS 顺序/自有 favicon；不测真实绘制像素。真实 Edge 冒烟验证了生产资源加载/主题属性/无未捕获异常/390px 无横向溢出并留图；未进行完整屏幕阅读器、键盘逐项遍历、高对比、强制减少动态、200% 缩放或人工美术验收，不以此自称无障碍认证。
+
+### 26.6 验证记录、来源与扩展点
+
+- v0.13.0 实测：`npm run check` = 21 文件 275 项通过（较 v0.12 记录新增 8 项美术整合测试）；Vite 构建通过；`verify:dist` 14 项预缓存全存在非空、6 个同源相对资源、无外链脚本/样式/图标。真实 Edge headless 隔离 profile + preview 生产 `dist` 冒烟：250 项检查、13 张截图、0 异常/0 console.error/0 Log error，完整数据在 `evidence/v0.13/browser-smoke-report.json`，图在同目录；作者原证据不覆盖。旧 `evidence/v0.10/` 239 项/10 图是历史 v0.11 记录，v0.12 未重跑也不被冒用。
+- 浏览器实测状态要点：标题主入口 `.title-screen--art[data-rd-theme=day]` + 真实标题/无字标底图/自有品牌符号；第一个急诊白班决策 `data-art-theme=day, data-art-scene=ed-day, picture img=1`；待确认复盘与归档重开 `review/none/0`；第二班夜班 `night/none/0`、其复盘 `review/none`；终点 `review/none`；16 次选择/16 次确认后 stats 83/68/79、completedByKind day5/night5 及跨班历史保持；刷新恢复待确认、归档不改状态。移动 390×844 标题首屏与终点 `scrollWidth <= innerWidth`，标题 `h1` 与主 CTA 可见。
+- 来源/许可照作者台账：原创字标/图标/几何/纸纹/装饰归本项目原创，tokens 与脚本 MIT、视觉内容 CC BY-NC-SA 4.0；标题插画与白班场景为作者记录的 AI 辅助生成（具体模型/提示词哈希/选图/后处理在 `docs/art/slice01-manifest.json`），非第三方既有作品素材；正式对外发布前项目方仍需独立人工美术终审并复核服务条款。本整合未另引入任何外部图片/字体/音效或运行时外链。
+- 扩展点：后续惊悚演出/正式病例可由指定 UI 在独立原型与契约中扩展主题语义，但必须沿用本只读边界、保持 B 案/合成标识、更新 D-028 后续 ADR 与真实浏览器证据；不得把危险征象、真实患者数据或未审医学文本塞进装饰插画或 ArtShiftBanner。若要全站换肤、加动效/音频或使用剩余资产，另立工作包与验收，不顺手改 `src/ui/slice/**`、`src/career/**`、存档或作者冻结证据。

@@ -32,6 +32,9 @@ import {
 } from '../index';
 import { EducationView } from './EducationView';
 import { CareerSliceView } from './CareerSliceView';
+import { ArtIcon, brandMarkUrl } from './art/ArtIcon';
+import heroTitleBg1920 from '../assets/slice/illustrations/hero-title-bg-1920.webp';
+import heroTitleBg2560 from '../assets/slice/illustrations/hero-title-bg-2560.webp';
 
 const compiled = compileContentPack(caseEducationDemoPack);
 const careerPreview = buildCareerTimeline(demoCareerCatalog);
@@ -143,7 +146,7 @@ function Section(props: { title: string; aside?: string; children: ReactNode }) 
   );
 }
 
-function TitleScreen(props: {
+export function TitleScreen(props: {
   hasSave: boolean;
   hasCareerSave: boolean;
   storeAvailable: boolean;
@@ -156,146 +159,186 @@ function TitleScreen(props: {
   onCareer: () => void;
 }) {
   return (
-    <main className="title-screen">
-      <div className="title-hero">
-        <div>
-          <p className="kicker">ORIGINAL · NON-COMMERCIAL · PC BROWSER</p>
-          <h1>
+    <main className="title-screen title-screen--art" data-rd-theme="day" data-art-entry="v0.13">
+      <section className="art-title-hero" aria-labelledby="resident-doctor-title">
+        <img
+          className="art-title-hero__bg"
+          src={heroTitleBg1920}
+          srcSet={`${heroTitleBg1920} 1920w, ${heroTitleBg2560} 2560w`}
+          sizes="(max-width: 720px) 100vw, min(92vw, 1440px)"
+          width={1920}
+          height={1080}
+          alt=""
+          loading="eager"
+          decoding="async"
+        />
+        <div className="art-title-hero__copy">
+          <div className="art-title-hero__masthead">
+            <img className="art-title-hero__mark" src={brandMarkUrl} width={52} height={52} alt="" />
+            <p className="kicker">ORIGINAL · NON-COMMERCIAL · PC BROWSER</p>
+          </div>
+          <h1 id="resident-doctor-title" className="art-title-hero__heading">
             规培
             <br />
             医生
             <span className="title-dot">。</span>
           </h1>
-          <p className="title-en">RESIDENT DOCTOR SIMULATOR</p>
-          <p className="title-lead">
+          <p className="art-title-hero__en">RESIDENT DOCTOR SIMULATOR</p>
+          <p className="art-title-hero__lead">
             虚构医院里，你是规培最后一周的住院医师，马上转为正式医师。白班与夜班同样重要；以急诊科为主轴轮换多个科室，在授权范围内承担一线工作。
           </p>
-        </div>
-        <div className="title-art" aria-hidden="true">
-          <div className="title-art__grid" />
-          <div className="title-art__code">
-            <span>ROTATION LOG // DEV BUILD</span>
-            <strong>08:00</strong>
-            <span>PHASE: FINAL WEEK</span>
-            <span>AUTH: SCOPED FIRST-LINE</span>
-            <span>NEXT SHIFT: PENDING</span>
+          <div className="title-actions title-actions--career">
+            <button type="button" className="btn btn--primary" onClick={props.onCareer}>
+              进入职业主线试玩切片
+              <span aria-hidden="true">→</span>
+            </button>
+            <span className="save-hint">
+              {!props.storeAvailable
+                ? '当前环境无法使用本地存储，职业切片也只能在本次内存试玩。'
+                : props.hasCareerSave
+                  ? '检测到本机职业切片进度；独立自动存档，每次选择与确认都会写入。'
+                  : '从规培最后一周开始：16 班次、全合成占位遭遇、独立自动存档。'}
+            </span>
           </div>
-          <div className="title-art__ring" />
         </div>
-      </div>
-
-      <div className="phase-note" role="note">
-        <strong>工程占位 · 职业主线可玩切片 + 旧夜班兼容入口</strong>
-        <span>
-          主入口已接入“规培最后一周”职业主线垂直切片：按职业轨道走 16 个合成占位班次，每班一次选择、确定性结算、可确认复盘，三项长期状态跨班次存档。旧夜班占位引擎保留用于抽取、病例池、科普复盘等兼容验证，复盘现在可跳过。两套入口的所有数值、遭遇、病例与结局仍是工程占位，不是正式剧情或医学结论。
-        </span>
-      </div>
-
-      {props.errors.length > 0 ? (
-        <div className="alert alert--error" role="alert">
-          <strong>未能读取或执行：</strong>
-          <ul>
-            {props.errors.map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      <div className="title-actions title-actions--career">
-        <button type="button" className="btn btn--primary" onClick={props.onCareer}>
-          进入职业主线试玩切片
-          <span aria-hidden="true">→</span>
-        </button>
-        <span className="save-hint">
-          {!props.storeAvailable
-            ? '当前环境无法使用本地存储，职业切片也只能在本次内存试玩。'
-            : props.hasCareerSave
-              ? '检测到本机职业切片进度；独立自动存档，每次选择与确认都会写入。'
-              : '从规培最后一周开始：16 班次、全合成占位遭遇、独立自动存档。'}
-        </span>
-      </div>
-
-      <p className="title-legacy-label">旧兼容入口 · 早期夜班占位引擎与可跳过科普复盘</p>
-      <div className="title-actions title-actions--legacy">
-        <label className="seed-field">
-          <span>随机种子（可选，0–4294967295 的整数）</span>
-          <input
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            value={props.seedInput}
-            onChange={(event) => props.onSeedChange(event.target.value)}
-            placeholder="留空 = 内容包默认种子 1314080847"
-            aria-label="随机种子"
-          />
-          <small>种子与选择序列会写入存档；读档后沿用存档中的随机进度。</small>
-        </label>
-        <button type="button" className="btn btn--primary" onClick={props.onStart}>
-          {props.hasSave ? '用新种子重启占位切片' : '进入占位切片'}
-          <span aria-hidden="true">→</span>
-        </button>
-        <button
-          type="button"
-          className="btn btn--ghost"
-          onClick={props.onLoad}
-          disabled={!props.hasSave}
-        >
-          读取自动存档
-        </button>
-        <span className="save-hint">
-          {!props.storeAvailable
-            ? '当前环境无法使用本地存储，只能内存试玩。'
-            : props.hasSave
-              ? `检测到本机自动存档（内容包 ${compiled.pack.id} · v${compiled.pack.version}）`
-              : '尚无自动存档；进行中的每次选择都会写入本机。'}
-        </span>
-      </div>
-      {props.status ? <p className="status-line">{props.status}</p> : null}
-
-      <div className="title-features">
-        <article>
-          <span className="feature-index">01</span>
-          <h2>规培最后一周，即将转正</h2>
-          <p>当前是{careerPractice.phaseLabel}，下一步为{careerPractice.nextRoleLabel}。初期规培的受监督只作前史与对照；现在可承担授权范围内的一线工作，超出范围仍须请示、会诊或上级审核。</p>
-        </article>
-        <article>
-          <span className="feature-index">02</span>
-          <h2>白班与夜班，同等重要</h2>
-          <p>占位轨道 {careerPreview.length} 个班次中，显式白班 {dayShiftCount} 个、夜班 {nightShiftCount} 个；两者在排班、状态与记录中同等正式，不把任何一方当作附属场景。</p>
-        </article>
-        <article>
-          <span className="feature-index">03</span>
-          <h2>急诊主轴，多科室轮换</h2>
-          <p>覆盖 {demoCareerCatalog.departments.length} 个科室；急诊科安排 {emergencyShiftCount} 个班次，为各科最多。门诊、查房、教学、交接与轮转休息也保留独立状态，职业状态跨班次延续。</p>
-        </article>
-      </div>
-      <section className="title-track" aria-label="职业轨道预览">
-        <div className="title-track__head">
-          <div>
-            <span className="kicker">FINAL RESIDENCY WEEK · SYNTHETIC FIXTURE</span>
-            <h2>规培最后一周的急诊主轴轮换预览</h2>
-          </div>
-          <p>
-            规培职业轨道已接入上面的<strong>可玩切片入口</strong>；下面是开发夹具的排班预览，实际推进以切片内逻辑时钟与存档为准。
-          </p>
-        </div>
-        <ol className="track-preview">
-          {careerPreview.map((shift, index) => (
-            <li key={shift.index} data-kind={shift.kind}>
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <b>{shift.label}</b>
-              <small>{shift.departmentLabel} · {SHIFT_KIND_LABELS[shift.kind]}</small>
-            </li>
-          ))}
-        </ol>
-        <p className="title-track__foot">
-          预览为当前阶段的合成占位排班，不代表真实医院制度、规培方案或医学结论；初期受监督阶段仅作前史/对照，未排入当前轨道。职业切片目前每班呈现一份合成占位遭遇，尚未接入正式病例、临床事务内核或正式结局；临床事务 UI 由后续工作包接入。
-        </p>
       </section>
-      <p className="title-foot">
-        职业主线切片与旧夜班引擎使用彼此独立的自动存档：开始或重启对应入口只会覆盖自己的进度。旧版本地夜班存档仍按原存储键兼容读取。
-      </p>
+
+      <div className="art-title-flow">
+        {props.errors.length > 0 ? (
+          <div className="alert alert--error art-alert" role="alert">
+            <span className="art-alert__icon" aria-hidden="true">
+              <ArtIcon name="error" />
+            </span>
+            <div>
+              <strong>未能读取或执行：</strong>
+              <ul>
+                {props.errors.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="phase-note art-notice" role="note">
+          <span className="art-notice__icon" aria-hidden="true">
+            <ArtIcon name="info" />
+          </span>
+          <div className="art-notice__copy">
+            <strong>工程占位 · 职业主线可玩切片 + 旧夜班兼容入口</strong>
+            <span>
+              主入口已接入“规培最后一周”职业主线垂直切片：按职业轨道走 16 个合成占位班次，每班一次选择、确定性结算、可确认复盘，三项长期状态跨班次存档。旧夜班占位引擎保留用于抽取、病例池、科普复盘等兼容验证，复盘现在可跳过。两套入口的所有数值、遭遇、病例与结局仍是工程占位，不是正式剧情或医学结论。
+            </span>
+          </div>
+        </div>
+
+        <section className="art-legacy" aria-labelledby="legacy-entry-title">
+          <p id="legacy-entry-title" className="title-legacy-label">
+            <span className="art-legacy__icon" aria-hidden="true">
+              <ArtIcon name="handover" />
+            </span>
+            旧兼容入口 · 早期夜班占位引擎与可跳过科普复盘
+          </p>
+          <div className="title-actions title-actions--legacy">
+            <label className="seed-field">
+              <span>随机种子（可选，0–4294967295 的整数）</span>
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={props.seedInput}
+                onChange={(event) => props.onSeedChange(event.target.value)}
+                placeholder="留空 = 内容包默认种子 1314080847"
+                aria-label="随机种子"
+              />
+              <small>种子与选择序列会写入存档；读档后沿用存档中的随机进度。</small>
+            </label>
+            <button type="button" className="btn btn--primary" onClick={props.onStart}>
+              {props.hasSave ? '用新种子重启占位切片' : '进入占位切片'}
+              <span aria-hidden="true">→</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              onClick={props.onLoad}
+              disabled={!props.hasSave}
+            >
+              读取自动存档
+            </button>
+            <span className="save-hint">
+              {!props.storeAvailable
+                ? '当前环境无法使用本地存储，只能内存试玩。'
+                : props.hasSave
+                  ? `检测到本机自动存档（内容包 ${compiled.pack.id} · v${compiled.pack.version}）`
+                  : '尚无自动存档；进行中的每次选择都会写入本机。'}
+            </span>
+          </div>
+          {props.status ? <p className="status-line art-legacy__status">{props.status}</p> : null}
+        </section>
+
+        <div className="art-section-head">
+          <p className="kicker">WHY THIS NIGHT IS DIFFERENT</p>
+          <h2>最后一周，三件重要的事</h2>
+        </div>
+        <div className="title-features art-features">
+          <article>
+            <div className="art-feature__mark">
+              <span className="art-feature__icon" aria-hidden="true">
+                <ArtIcon name="shield" />
+              </span>
+              <span className="feature-index">01</span>
+            </div>
+            <h2>规培最后一周，即将转正</h2>
+            <p>当前是{careerPractice.phaseLabel}，下一步为{careerPractice.nextRoleLabel}。初期规培的受监督只作前史与对照；现在可承担授权范围内的一线工作，超出范围仍须请示、会诊或上级审核。</p>
+          </article>
+          <article>
+            <div className="art-feature__mark">
+              <span className="art-feature__icon" aria-hidden="true">
+                <ArtIcon name="clock" />
+              </span>
+              <span className="feature-index">02</span>
+            </div>
+            <h2>白班与夜班，同等重要</h2>
+            <p>占位轨道 {careerPreview.length} 个班次中，显式白班 {dayShiftCount} 个、夜班 {nightShiftCount} 个；两者在排班、状态与记录中同等正式，不把任何一方当作附属场景。</p>
+          </article>
+          <article>
+            <div className="art-feature__mark">
+              <span className="art-feature__icon" aria-hidden="true">
+                <ArtIcon name="consult" />
+              </span>
+              <span className="feature-index">03</span>
+            </div>
+            <h2>急诊主轴，多科室轮换</h2>
+            <p>覆盖 {demoCareerCatalog.departments.length} 个科室；急诊科安排 {emergencyShiftCount} 个班次，为各科最多。门诊、查房、教学、交接与轮转休息也保留独立状态，职业状态跨班次延续。</p>
+          </article>
+        </div>
+        <section className="title-track art-track" aria-label="职业轨道预览">
+          <div className="title-track__head">
+            <div>
+              <span className="kicker">FINAL RESIDENCY WEEK · SYNTHETIC FIXTURE</span>
+              <h2>规培最后一周的急诊主轴轮换预览</h2>
+            </div>
+            <p>
+              规培职业轨道已接入上面的<strong>可玩切片入口</strong>；下面是开发夹具的排班预览，实际推进以切片内逻辑时钟与存档为准。
+            </p>
+          </div>
+          <ol className="track-preview">
+            {careerPreview.map((shift, index) => (
+              <li key={shift.index} data-kind={shift.kind}>
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <b>{shift.label}</b>
+                <small>{shift.departmentLabel} · {SHIFT_KIND_LABELS[shift.kind]}</small>
+              </li>
+            ))}
+          </ol>
+          <p className="title-track__foot">
+            预览为当前阶段的合成占位排班，不代表真实医院制度、规培方案或医学结论；初期受监督阶段仅作前史/对照，未排入当前轨道。职业切片目前每班呈现一份合成占位遭遇，尚未接入正式病例、临床事务内核或正式结局；临床事务 UI 由后续工作包接入。
+          </p>
+        </section>
+        <p className="title-foot art-foot">
+          职业主线切片与旧夜班引擎使用彼此独立的自动存档：开始或重启对应入口只会覆盖自己的进度。旧版本地夜班存档仍按原存储键兼容读取。
+        </p>
+      </div>
     </main>
   );
 }
@@ -703,7 +746,7 @@ export default function App() {
 
   if (screen === 'title' || !state) {
     return (
-      <div className="app-shell">
+      <div className="app-shell app-shell--art">
         <TitleScreen
           hasSave={hasSave}
           hasCareerSave={hasCareerSave}
