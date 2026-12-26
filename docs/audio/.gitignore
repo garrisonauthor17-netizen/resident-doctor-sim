@@ -1,0 +1,6 @@
+# Local, untracked build dependencies (pip --target docs/audio/.deps)
+.deps/
+__pycache__/
+*.pyc
+# Optional local listening copies / generated masters (not part of the shipped pack)
+.preview/
