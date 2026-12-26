@@ -1,0 +1,1166 @@
+{
+  "startedAt": "2026-12-26T12:35:14.322Z",
+  "appUrl": "http://127.0.0.1:4197/",
+  "browser": "Edg/159.0.4402.78",
+  "viewport": {
+    "desktop": {
+      "width": 1440,
+      "height": 1200
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "screenshots": [
+    {
+      "name": "v0.15-title.png",
+      "bytes": 1028925,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-title-full.png",
+      "bytes": 1372606,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-home.png",
+      "bytes": 488112,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-home-full.png",
+      "bytes": 488112,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-decision-01-day.png",
+      "bytes": 445073,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-decision-01-day-full.png",
+      "bytes": 591305,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-feedback-01-day.png",
+      "bytes": 427611,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-feedback-01-day-full.png",
+      "bytes": 460770,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-decision-02-restricted.png",
+      "bytes": 461631,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-decision-02-restricted-full.png",
+      "bytes": 596175,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-review-01.png",
+      "bytes": 412336,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-review-01-full.png",
+      "bytes": 493287,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-decision-03-night.png",
+      "bytes": 442551,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-decision-03-night-full.png",
+      "bytes": 594333,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-feedback-02-night.png",
+      "bytes": 401114,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-finished.png",
+      "bytes": 461280,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-finished-full.png",
+      "bytes": 599611,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-title-with-video-save.png",
+      "bytes": 1029586,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-title-mobile.png",
+      "bytes": 178399,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-title-mobile-full.png",
+      "bytes": 584266,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-finished-mobile.png",
+      "bytes": 129572,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-finished-mobile-full.png",
+      "bytes": 438630,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-decision-mobile.png",
+      "bytes": 125098,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-decision-mobile-full.png",
+      "bytes": 481679,
+      "fullPage": true
+    },
+    {
+      "name": "v0.15-feedback-mobile.png",
+      "bytes": 129065,
+      "fullPage": false
+    },
+    {
+      "name": "v0.15-feedback-mobile-full.png",
+      "bytes": 348355,
+      "fullPage": true
+    }
+  ],
+  "checks": [
+    "标题为真实 DOM 的《规培医生》",
+    "入口顺序：视频病例 → 职业主线纸卡 → 旧入口新局/读档",
+    "首要 CTA 指向视频病例首切片",
+    "职业主线保留入口文案",
+    "视频主 CTA 有主题底色",
+    "首屏主视觉由生产构建成功加载",
+    "首屏由无字标 hero-title 背景 + 真实 DOM 文案组成",
+    "保留入口已呈现纸面卡片底色",
+    "标题页明确视频病例首切片与占位声明",
+    "视频入口显示新档提示",
+    "职业主线仍显示独立入口提示",
+    "桌面标题无横向溢出",
+    "隔离新档初始无存档",
+    "进入视频病例首切片｜首访纸面 home",
+    "切片延续统一品牌与 v0.15 入口标记",
+    "首访无错误且尚未写档",
+    "桌面切片 home 无横向溢出",
+    "首例以日间主题展示标准难度标签",
+    "HUD 从内容包初始化三项长期状态",
+    "HUD 含处置安全/团队信任/疲劳三轴",
+    "第 1 步三项常规选择可选",
+    "首步逻辑时钟为 0 并写入独立自动存档",
+    "只写独立视频病例槽，不冒用旧档",
+    "桌面病例决策无横向溢出",
+    "首例结果为日间纸面阅读主题",
+    "选择后 HUD 显示确定性结算值",
+    "等待确认期间选项不可重复提交",
+    "结果面板显示实际落盘差值",
+    "等待确认即持久化并逻辑用时 10 分",
+    "结果可读且有明确确认推进按钮",
+    "桌面结果页无横向溢出",
+    "刷新标题后重新进入恢复结果页，不重复结算",
+    "读档恢复后无校验错误",
+    "带存档再次进入直接恢复，而不是重新开始",
+    "确认后推进下一步并保留状态/逻辑时钟",
+    "权限外的受限占位方案在前端不可选",
+    "禁用项展示授权范围的原因",
+    "第二步确定性结算并累加逻辑用时到 30 分",
+    "病例末步确认后先进入小结而非下一例",
+    "病例小结切换到 calm review 主题",
+    "小结只读展示，不重复结算",
+    "小结展示两次决定记录，不弹模态",
+    "小结明确标注为病例小结",
+    "桌面病例小结无横向溢出",
+    "第二例以夜间主题展示困难难度标签",
+    "跨病例保留三项长期状态与逻辑时钟",
+    "第二例首步有三个可选方案",
+    "桌面夜间决策无横向溢出",
+    "夜间结果保持深色主题并显示第二例结算",
+    "夜间结果同样展示确定性差值、禁止重复提交",
+    "进入第二例第二步并保持夜间主题",
+    "全部四步确定性结算到最终三轴值/50 分钟",
+    "第二例小结回到 review 主题并保留记录",
+    "完整结束后进入明确标注的合成病例试玩终点",
+    "终点汇总最终三轴值与逻辑用时，不再结算",
+    "终点显示四条决定记录且存档为 finished",
+    "全程无界面错误或模态阻挡",
+    "桌面终点无横向溢出",
+    "刷新后无损恢复首切片终点",
+    "返回标题后视频入口显示已检测到本机进度",
+    "职业入口仍无存档，不复用视频病例槽",
+    "只有视频病例独立槽被写入，未污染其他入口",
+    "未开始时才显示的引导提示未错误复用",
+    "390px 标题页无横向溢出",
+    "390px 所有标题按钮均在视口内",
+    "390px 已加载终点无横向溢出",
+    "窄屏内重启回到新局第一天，不沿用旧结算",
+    "390px 日间病例决策无横向溢出",
+    "390px 日间结果页无横向溢出且已结算",
+    "全程 0 未捕获异常",
+    "全程 0 console.error",
+    "全程 0 Log error（无失败资源）"
+  ],
+  "milestones": [
+    {
+      "at": "title",
+      "h1": "规培医生。",
+      "buttons": [
+        {
+          "action": "video",
+          "text": "进入视频病例首切片→",
+          "bg": "rgb(232, 178, 90)"
+        },
+        {
+          "action": "career",
+          "text": "进入职业主线试玩切片→",
+          "bg": "rgb(11, 102, 100)"
+        },
+        {
+          "action": "legacy-start",
+          "text": "进入占位切片→",
+          "bg": "rgb(11, 102, 100)"
+        },
+        {
+          "action": "legacy-load",
+          "text": "读取自动存档",
+          "bg": "rgba(0, 0, 0, 0)"
+        }
+      ],
+      "notice": "说明 工程占位 · 视频病例首切片 + 职业主线试玩 + 旧夜班兼容入口正式入口现在是“视频病例首切片”：两例全合成占位病例，先做决定、再读结果、确认后进入病例小结，三项长期状态跨病例保留；职业主线仍可试玩最后一周的 16 个合成班次，旧夜班占位引擎保留用于抽取、病例池与可跳过科普复盘。所有数值、遭遇、病例与结局仍是工程占位，不是正式剧情或医学结论。",
+      "videoHint": "从 2 例全合成占位病例开始：先做决定、再读结果、确认推进，4 个决策步骤，独立自动存档。",
+      "careerHint": "从规培最后一周开始：16 班次、全合成占位遭遇、独立自动存档。",
+      "heroSrc": "http://127.0.0.1:4197/assets/hero-title-bg-1920-B6hJ7TgO.webp",
+      "heroLoaded": true,
+      "heroNatural": [
+        1324,
+        745
+      ],
+      "paper": "rgb(255, 252, 244)",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "storageKeys": []
+    },
+    {
+      "at": "video-home-fresh",
+      "screen": "video",
+      "phase": "home",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": null,
+      "brand": "规培医生",
+      "eyebrow": null,
+      "tier": null,
+      "statLabels": [],
+      "stats": {},
+      "elapsed": null,
+      "options": [],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": null,
+      "savePhase": null,
+      "saveStats": null,
+      "savePackId": null,
+      "docWidth": 1440,
+      "viewportWidth": 1440,
+      "rootWidth": 1440,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "case1-step1-decision",
+      "screen": "video",
+      "phase": "decision",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": "占位病例一：先核对，还是先执行？",
+      "brand": "规培医生",
+      "eyebrow": "CASE 01 / 02 · STEP 01",
+      "tier": "standard",
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 62,
+        "trust": 58,
+        "fatigue": 24
+      },
+      "elapsed": 0,
+      "options": [
+        {
+          "id": "check-first",
+          "disabled": false
+        },
+        {
+          "id": "rush-visible",
+          "disabled": false
+        },
+        {
+          "id": "ask-priority",
+          "disabled": false
+        }
+      ],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "decision",
+      "saveStats": {
+        "safety": 62,
+        "trust": 58,
+        "fatigue": 24
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "case1-step1-feedback",
+      "screen": "video",
+      "phase": "feedback",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": "核对让后面的每一步更清楚",
+      "brand": "规培医生",
+      "eyebrow": "RESULT · CASE 01 · STEP 01",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "elapsed": 10,
+      "options": [],
+      "locks": [],
+      "deltaChips": [
+        {
+          "stat": "safety",
+          "text": "处置安全+6",
+          "direction": "up"
+        },
+        {
+          "stat": "trust",
+          "text": "团队信任+3",
+          "direction": "up"
+        },
+        {
+          "stat": "fatigue",
+          "text": "疲劳+2",
+          "direction": "up"
+        }
+      ],
+      "confirmText": "确认结果，进入下一步 →",
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "feedback",
+      "saveStats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "case1-step1-feedback-reloaded",
+      "screen": "video",
+      "phase": "feedback",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": "核对让后面的每一步更清楚",
+      "brand": "规培医生",
+      "eyebrow": "RESULT · CASE 01 · STEP 01",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "elapsed": 10,
+      "options": [],
+      "locks": [],
+      "deltaChips": [
+        {
+          "stat": "safety",
+          "text": "处置安全+6",
+          "direction": "up"
+        },
+        {
+          "stat": "trust",
+          "text": "团队信任+3",
+          "direction": "up"
+        },
+        {
+          "stat": "fatigue",
+          "text": "疲劳+2",
+          "direction": "up"
+        }
+      ],
+      "confirmText": "确认结果，进入下一步 →",
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "feedback",
+      "saveStats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "case1-step2-decision",
+      "screen": "video",
+      "phase": "decision",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": "占位病例一：先核对，还是先执行？",
+      "brand": "规培医生",
+      "eyebrow": "CASE 01 / 02 · STEP 02",
+      "tier": "standard",
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "elapsed": 10,
+      "options": [
+        {
+          "id": "structured-combination",
+          "disabled": false
+        },
+        {
+          "id": "skip-recheck",
+          "disabled": false
+        },
+        {
+          "id": "restricted-plan",
+          "disabled": true
+        }
+      ],
+      "locks": [
+        "隐私与授权 当前授权未包含：受限占位方案（未授予）"
+      ],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "decision",
+      "saveStats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "case1-step2-feedback",
+      "screen": "video",
+      "phase": "feedback",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": "一份写清顺序与复评的占位方案",
+      "brand": "规培医生",
+      "eyebrow": "RESULT · CASE 01 · STEP 02",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 75,
+        "trust": 64,
+        "fatigue": 30
+      },
+      "elapsed": 30,
+      "options": [],
+      "locks": [],
+      "deltaChips": [
+        {
+          "stat": "safety",
+          "text": "处置安全+7",
+          "direction": "up"
+        },
+        {
+          "stat": "trust",
+          "text": "团队信任+3",
+          "direction": "up"
+        },
+        {
+          "stat": "fatigue",
+          "text": "疲劳+4",
+          "direction": "up"
+        }
+      ],
+      "confirmText": "确认结果，查看病例小结 →",
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "feedback",
+      "saveStats": {
+        "safety": 75,
+        "trust": 64,
+        "fatigue": 30
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "case1-review",
+      "screen": "video",
+      "phase": "case-review",
+      "theme": "review",
+      "entry": "v0.15-video-case",
+      "heading": "病例小结：占位病例一：先核对，还是先执行？",
+      "brand": "规培医生",
+      "eyebrow": "CASE SUMMARY · 01 / 02",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 75,
+        "trust": 64,
+        "fatigue": 30
+      },
+      "elapsed": 30,
+      "options": [],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": "继续下一例 →",
+      "historyCount": 2,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "case-review",
+      "saveStats": {
+        "safety": 75,
+        "trust": 64,
+        "fatigue": 30
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#173532"
+    },
+    {
+      "at": "case2-step1-decision",
+      "screen": "video",
+      "phase": "decision",
+      "theme": "night",
+      "entry": "v0.15-video-case",
+      "heading": "占位病例二：变化出现后，如何调整？",
+      "brand": "规培医生",
+      "eyebrow": "CASE 02 / 02 · STEP 01",
+      "tier": "hard",
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 75,
+        "trust": 64,
+        "fatigue": 30
+      },
+      "elapsed": 30,
+      "options": [
+        {
+          "id": "recheck-changed",
+          "disabled": false
+        },
+        {
+          "id": "keep-rhythm",
+          "disabled": false
+        },
+        {
+          "id": "sync-teammate",
+          "disabled": false
+        }
+      ],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "decision",
+      "saveStats": {
+        "safety": 75,
+        "trust": 64,
+        "fatigue": 30
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#EAF2F0"
+    },
+    {
+      "at": "case2-step1-feedback",
+      "screen": "video",
+      "phase": "feedback",
+      "theme": "night",
+      "entry": "v0.15-video-case",
+      "heading": "先看清变化，再决定如何调整",
+      "brand": "规培医生",
+      "eyebrow": "RESULT · CASE 02 · STEP 01",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 79,
+        "trust": 66,
+        "fatigue": 33
+      },
+      "elapsed": 42,
+      "options": [],
+      "locks": [],
+      "deltaChips": [
+        {
+          "stat": "safety",
+          "text": "处置安全+4",
+          "direction": "up"
+        },
+        {
+          "stat": "trust",
+          "text": "团队信任+2",
+          "direction": "up"
+        },
+        {
+          "stat": "fatigue",
+          "text": "疲劳+3",
+          "direction": "up"
+        }
+      ],
+      "confirmText": "确认结果，进入下一步 →",
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "feedback",
+      "saveStats": {
+        "safety": 79,
+        "trust": 66,
+        "fatigue": 33
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#EAF2F0"
+    },
+    {
+      "at": "case2-step2-decision",
+      "screen": "video",
+      "phase": "decision",
+      "theme": "night",
+      "entry": "v0.15-video-case",
+      "heading": "占位病例二：变化出现后，如何调整？",
+      "brand": "规培医生",
+      "eyebrow": "CASE 02 / 02 · STEP 02",
+      "tier": "hard",
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 79,
+        "trust": 66,
+        "fatigue": 33
+      },
+      "elapsed": 42,
+      "options": [
+        {
+          "id": "adjust-structured",
+          "disabled": false
+        },
+        {
+          "id": "adjust-without-boundary",
+          "disabled": false
+        },
+        {
+          "id": "pause-for-senior",
+          "disabled": false
+        }
+      ],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "decision",
+      "saveStats": {
+        "safety": 79,
+        "trust": 66,
+        "fatigue": 33
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#EAF2F0"
+    },
+    {
+      "at": "case2-step2-feedback",
+      "screen": "video",
+      "phase": "feedback",
+      "theme": "night",
+      "entry": "v0.15-video-case",
+      "heading": "不确定时，把调整放慢一点",
+      "brand": "规培医生",
+      "eyebrow": "RESULT · CASE 02 · STEP 02",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "elapsed": 50,
+      "options": [],
+      "locks": [],
+      "deltaChips": [
+        {
+          "stat": "safety",
+          "text": "处置安全+4",
+          "direction": "up"
+        },
+        {
+          "stat": "trust",
+          "text": "团队信任+2",
+          "direction": "up"
+        },
+        {
+          "stat": "fatigue",
+          "text": "疲劳+3",
+          "direction": "up"
+        }
+      ],
+      "confirmText": "确认结果，查看病例小结 →",
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "feedback",
+      "saveStats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#EAF2F0"
+    },
+    {
+      "at": "case2-review",
+      "screen": "video",
+      "phase": "case-review",
+      "theme": "review",
+      "entry": "v0.15-video-case",
+      "heading": "病例小结：占位病例二：变化出现后，如何调整？",
+      "brand": "规培医生",
+      "eyebrow": "CASE SUMMARY · 02 / 02",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "elapsed": 50,
+      "options": [],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": "完成首切片，查看总结 →",
+      "historyCount": 2,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "case-review",
+      "saveStats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#173532"
+    },
+    {
+      "at": "finished",
+      "screen": "video",
+      "phase": "finished",
+      "theme": "review",
+      "entry": "v0.15-video-case",
+      "heading": "2 例合成病例走完了，决定与结果都留下了记录。",
+      "brand": "规培医生",
+      "eyebrow": "SLICE COMPLETE · OPEN PROTOTYPE ENDPOINT",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "elapsed": 50,
+      "options": [],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 4,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "finished",
+      "saveStats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#173532"
+    },
+    {
+      "at": "finished-reloaded",
+      "screen": "video",
+      "phase": "finished",
+      "theme": "review",
+      "entry": "v0.15-video-case",
+      "heading": "2 例合成病例走完了，决定与结果都留下了记录。",
+      "brand": "规培医生",
+      "eyebrow": "SLICE COMPLETE · OPEN PROTOTYPE ENDPOINT",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "elapsed": 50,
+      "options": [],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 4,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "finished",
+      "saveStats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 1425,
+      "viewportWidth": 1440,
+      "rootWidth": 1425,
+      "tokenInk": "#173532"
+    },
+    {
+      "at": "title-with-video-save",
+      "videoHint": "检测到本机视频病例切片进度；独立自动存档，每次选择与确认都会写入，刷新后接着上次进度。",
+      "careerHint": "从规培最后一周开始：16 班次、全合成占位遭遇、独立自动存档。",
+      "keys": [
+        "night-shift-unfinished:save:video-case-slice-auto"
+      ]
+    },
+    {
+      "at": "mobile-title",
+      "docWidth": 390,
+      "viewportWidth": 390,
+      "bodyWidth": 390,
+      "heroWidth": 362,
+      "buttons": [
+        {
+          "w": 288,
+          "right": 339,
+          "label": "进入视频病例首切片→"
+        },
+        {
+          "w": 296,
+          "right": 343,
+          "label": "进入职业主线试玩切片→"
+        },
+        {
+          "w": 328,
+          "right": 359,
+          "label": "进入占位切片→"
+        },
+        {
+          "w": 328,
+          "right": 359,
+          "label": "读取自动存档"
+        }
+      ]
+    },
+    {
+      "at": "mobile-finished",
+      "screen": "video",
+      "phase": "finished",
+      "theme": "review",
+      "entry": "v0.15-video-case",
+      "heading": "2 例合成病例走完了，决定与结果都留下了记录。",
+      "brand": "规培医生",
+      "eyebrow": "SLICE COMPLETE · OPEN PROTOTYPE ENDPOINT",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "elapsed": 50,
+      "options": [],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 4,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "finished",
+      "saveStats": {
+        "safety": 83,
+        "trust": 68,
+        "fatigue": 36
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 390,
+      "viewportWidth": 390,
+      "rootWidth": 390,
+      "tokenInk": "#173532"
+    },
+    {
+      "at": "mobile-decision",
+      "screen": "video",
+      "phase": "decision",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": "占位病例一：先核对，还是先执行？",
+      "brand": "规培医生",
+      "eyebrow": "CASE 01 / 02 · STEP 01",
+      "tier": "standard",
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 62,
+        "trust": 58,
+        "fatigue": 24
+      },
+      "elapsed": 0,
+      "options": [
+        {
+          "id": "check-first",
+          "disabled": false
+        },
+        {
+          "id": "rush-visible",
+          "disabled": false
+        },
+        {
+          "id": "ask-priority",
+          "disabled": false
+        }
+      ],
+      "locks": [],
+      "deltaChips": [],
+      "confirmText": null,
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "decision",
+      "saveStats": {
+        "safety": 62,
+        "trust": 58,
+        "fatigue": 24
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 390,
+      "viewportWidth": 390,
+      "rootWidth": 390,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "mobile-feedback",
+      "screen": "video",
+      "phase": "feedback",
+      "theme": "day",
+      "entry": "v0.15-video-case",
+      "heading": "核对让后面的每一步更清楚",
+      "brand": "规培医生",
+      "eyebrow": "RESULT · CASE 01 · STEP 01",
+      "tier": null,
+      "statLabels": [
+        "处置安全",
+        "团队信任",
+        "疲劳"
+      ],
+      "stats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "elapsed": 10,
+      "options": [],
+      "locks": [],
+      "deltaChips": [
+        {
+          "stat": "safety",
+          "text": "处置安全+6",
+          "direction": "up"
+        },
+        {
+          "stat": "trust",
+          "text": "团队信任+3",
+          "direction": "up"
+        },
+        {
+          "stat": "fatigue",
+          "text": "疲劳+2",
+          "direction": "up"
+        }
+      ],
+      "confirmText": "确认结果，进入下一步 →",
+      "historyCount": 0,
+      "errors": [],
+      "dialogs": 0,
+      "saveKey": "night-shift-unfinished:save:video-case-slice-auto",
+      "savePhase": "feedback",
+      "saveStats": {
+        "safety": 68,
+        "trust": 61,
+        "fatigue": 26
+      },
+      "savePackId": "demo-video-case-pack",
+      "docWidth": 390,
+      "viewportWidth": 390,
+      "rootWidth": 390,
+      "tokenInk": "#172A35"
+    },
+    {
+      "at": "complete",
+      "checksPassed": 72,
+      "screenshots": 26,
+      "browserExceptions": 0,
+      "consoleErrors": 0,
+      "logErrors": 0
+    }
+  ],
+  "browserExceptions": [],
+  "consoleErrors": [],
+  "logErrors": [],
+  "summary": {
+    "checksPassed": 72,
+    "screenshots": 26,
+    "browserExceptions": 0,
+    "consoleErrors": 0,
+    "logErrors": 0
+  },
+  "finishedAt": "2026-12-26T12:35:22.756Z"
+}

@@ -1242,3 +1242,82 @@ export interface ArtShiftBannerProps {
 - 浏览器实测状态要点：标题主入口 `.title-screen--art[data-rd-theme=day]` + 真实标题/无字标底图/自有品牌符号；第一个急诊白班决策 `data-art-theme=day, data-art-scene=ed-day, picture img=1`；待确认复盘与归档重开 `review/none/0`；第二班夜班 `night/none/0`、其复盘 `review/none`；终点 `review/none`；16 次选择/16 次确认后 stats 83/68/79、completedByKind day5/night5 及跨班历史保持；刷新恢复待确认、归档不改状态。移动 390×844 标题首屏与终点 `scrollWidth <= innerWidth`，标题 `h1` 与主 CTA 可见。
 - 来源/许可照作者台账：原创字标/图标/几何/纸纹/装饰归本项目原创，tokens 与脚本 MIT、视觉内容 CC BY-NC-SA 4.0；标题插画与白班场景为作者记录的 AI 辅助生成（具体模型/提示词哈希/选图/后处理在 `docs/art/slice01-manifest.json`），非第三方既有作品素材；正式对外发布前项目方仍需独立人工美术终审并复核服务条款。本整合未另引入任何外部图片/字体/音效或运行时外链。
 - 扩展点：后续惊悚演出/正式病例可由指定 UI 在独立原型与契约中扩展主题语义，但必须沿用本只读边界、保持 B 案/合成标识、更新 D-028 后续 ADR 与真实浏览器证据；不得把危险征象、真实患者数据或未审医学文本塞进装饰插画或 ArtShiftBanner。若要全站换肤、加动效/音频或使用剩余资产，另立工作包与验收，不顺手改 `src/ui/slice/**`、`src/career/**`、存档或作者冻结证据。
+
+## 27. v0.15.0 视频病例首切片：可玩闭环、结构化决策与独立存档（D-029）
+
+本节描述 2026-12-26 落盘的首个“决定 → 结果 → 确认 → 病例小结 → 下一例 → 原型终点”可玩闭环。它是**全合成工程夹具**，不是视频改编、正式剧情或医学结论；不替代 §25 的 P1 参考内核产品化，也不改动 §22–§26 的职业主线、旧夜班或美术资产归属。
+
+### 27.1 模块边界与依赖方向
+
+| 层 | 主要文件 | 职责 | 明确不做什么 |
+|---|---|---|---|
+| 决策参数契约 | `src/decisions/types.ts` | 定义选项内用药、方案调整、阈值分支、复评、协作等结构化 `VideoCaseDecisionSpec`，以及枚举、中文只读标签、分钟/阈值的稳定展示格式化 | 不判断药物/剂量/阈值是否医学正确，不产生医嘱，不执行真实临床规则 |
+| 内容契约与校验 | `src/videoCases/types.ts`、`src/videoCases/validate.ts` | 严格校验病例包、来源/审核元数据、权限引用、选项、效果、ID 唯一性、文本长度和数值范围；导出可抛出中文路径错误的断言函数 | 不做 I/O；不接触 React/DOM/localStorage；不把 `reviewStatus=placeholder` 当作批准 |
+| 纯状态机 | `src/videoCases/kernel.ts` | `createVideoCaseState`、`selectVideoCaseOption`、`confirmVideoCaseFeedback`、`continueAfterVideoCaseReview` 与只读查询 | 不修改入参、不写存储、不读时钟/随机数；确认不重算效果，难度不影响结果 |
+| 独立存档 | `src/persistence/videoCaseSave.ts` | 槽位 `video-case-slice-auto`；写入封套；读取时严格校验并用内容包重放历史 | 不读其他槽位；不迁移或覆盖职业/旧夜班档；坏档不自动开新局 |
+| 展示层 | `src/ui/videoCases/VideoCaseView.tsx`、`src/ui/videoCases/SliceHome.tsx`、`src/styles/video-case.css` | 将内核投影成首页、选择、结果、病例小结、终局、历史与只读 HUD；三态纸徽章/主题呈现；接入已授予权限的禁用状态与“新局”确认 | 不在组件里复制结算/权限逻辑；不展示未审诊疗建议；不自动播放媒体 |
+| 入口与应用壳 | `src/ui/App.tsx`、`src/styles/art-integration.css`、`src/main.tsx`、`src/index.ts` | 新增 `video` 入口与可读的存档存在状态；在既有 CSS 顺序末尾加载 `video-case.css`；公共出口重导出内核/校验/存档与决策类型 | 不删除/重排旧入口；旧职业主线和旧夜班的存档键、DOM 行为保持 |
+
+数据流单向：`demoPack / 后续已审内容包 → validate → 纯内核 → state → UI 投影 / 存档封套`。`VideoCaseView.tsx` 仅是集成外壳：调用内核处理事件，只有显式持久化函数才接触 `SaveStore`。`src/decisions/**` 是 v0.15 的纯数据契约，与早期 `src/emergency/**`、`src/clinical/**` 医嘱事务不是同一模块。
+
+### 27.2 内容包 schema（严格、可扩展但不放行未知字段）
+
+- 顶层 `VideoCasePack`：`schemaVersion: 1`、`id`、`version`、`title`、可选 `subtitle/description`、`reviewStatus`、`source`、`actor`、`permissions`、`initialStats`、`cases`。包和病例的 `reviewStatus` 沿用工程来源元数据；当前内置夹具均为 `placeholder`，展示层不得把它写成已审或批准。
+- 来源：`source.kind` 与 `source.citation` 必填；`kind` 为 `original | video-adaptation | synthetic-fixture`。`video-adaptation` 必须同时有 `seriesId`、`episodeRef`；`approved` 必须有 `reviewedBy`；`synthetic-fixture` 禁止携带 `seriesId/episodeRef`，避免合成夹具冒充改编来源。这仅是来源元数据校验，不替代版权/医学审核。
+- 角色与权限：`actor.roleLabel`、`actor.grantedPermissionIds`；`permissions[{ id, label, description? }]`。已授予 ID 必须在本包有声明且不重复；选项的 `requiredPermissions` 空/缺省表示不设专门权限，否则必须全部属于已授予集合。UI 禁用是体验，内核再次检查才是权限边界。
+- 统一难度：`cases[].difficultyTier: 'standard' | 'hard' | 'expert'`，复用 `src/content/difficulty.ts` 的统一枚举与标签，不新造第二套。它是作者对多重问题、演变、资源约束等复杂度的声明，当前不参与权限、数值、时钟或随机计算；也不含随机惩罚。
+- 病例：`id/title/subtitle?/difficultyTier/reviewStatus/tags?`、`patient{ displayName, ageLabel, sexLabel, visitId, locationLabel, triageLabel?, tags? }` 与至少一个 `steps[]`。这些字段都是展示用占位资料，不应填入真实患者信息。
+- 决策步骤：`id/title/situation/prompt`、至少一个只读 `observations[{ id,label,value,tone?: key|context|pending }]`、可选 `updates[{ id,title,text,tone?: reassess|routine }]`、至少两个 `options[]`。
+- 选项：`id/kind/label`，可选 `description/kindLabel/actionLabel/requiredPermissions`，必填 `decision` 与 `outcome{ title,detail,tags?,statusLabel?,nextHint?,effects? }`，可选 `timeCostMinutes`（0–10080 的整数逻辑分钟）。`kind` 为 `first-line | escalation | consult | todo | reassess | other`；`effects` 只允许 `safety/trust/fatigue` 的可选整数调整，每项声明范围 −100..100；结算实际增量按 0–100 夹取后记录，不保存原始越界值。
+- 标识符采用小写短横线 token，包/病例/步骤/选项/观测/许可等各自在所属范围唯一；引用必须可解析。校验器拒绝未知字段、非法版本、错误类型、空文本、超限文本、非法枚举、重复 ID 与越界数值，错误路径指向具体字段。
+
+### 27.3 结构化决策参数：工程只承载明确数据，不生成医学判断
+
+每个选项必须携带 `decision: VideoCaseDecisionSpec`，沿用统一 intent 家族与中文只读标签；参数只用于结构化呈现与将来的审校/校验，不驱动真实治疗决策。
+
+- **用药医嘱 `drugs[]`**：每项含 `drug`、`dose{ amount, unit }`、`route`、`release`、`order`、`atMinute`。剂量数值为有限正数（工程范围上限 1,000,000）；顺序为正整数且同一用药列表内唯一；时点为非负整数逻辑分钟。字符串标签不是推荐药物/剂量，当前夹具只使用合成占位参数。
+- **阈值分支 `thresholds[]`**：`metric`、`operator: lt|lte|gt|gte|eq|between`、`value`、`unit`、`then`，仅 `between` 可带 `upperValue` 且必须大于 `value`。校验器只验证结构完整性，不判断某个指标该不该用、阈值是否正确或 `then` 在医学上是否成立。
+- **时序 `timing`**：`atMinute`、可选 `windowMinutes/repeatCount/intervalMinutes/label`。窗口/间隔为正；`repeatCount` 为 ≥1 整数；当重复次数大于 1 时必须同时给出窗口与间隔，并满足 `interval × (repeatCount − 1) ≤ window`。它是参数自洽检查，不是给药计划建议。
+- **有序步骤 `sequence[]`**：非空数组，每项 `order/action/atMinute`；`order` 必须恰好组成 `1..n` 且唯一，动作非空（≤160 字符），时点为非负整数。它与 `drugs[].order` 各自校验；目前只有 `sequence` 强制连续编号。
+- **格式化只读**：`formatDecisionMinute` 将逻辑分钟以四舍五入到非负整数后显示为 `T+HH:MM`；`describeDecisionThreshold`、阈值/意图中文标签只用于稳定 UI 展示，不作临床解释。后续正式内容如增加新 intent/参数家族，应扩展契约、校验、测试和 MED/NAR 审校，而不是在 UI 拼字符串或让组件执行规则。
+
+### 27.4 状态、阶段与确定性结算
+
+`VideoCaseState` 保存：`schemaVersion:1`、`packId`、`packVersion`、`caseIndex`、`stepIndex`、`phase`、三项长期统计 `stats{ safety,trust,fatigue }`、`elapsedMinutes`、`pending`（待确认结果或 null）、`history`。首次创建只从内容包 `initialStats` 初始化，不读 localStorage、不做随机。
+
+四个阶段构成最小闭环：
+
+1. `decision`：`selectVideoCaseOption` 检查阶段、选项存在与完整权限，然后对所选 `effects` 逐项 `before → clamp(before+effect, 0..100)`，将实际差值写入新的 `pending`；`elapsedMinutes += timeCostMinutes`，历史追加（含病例/步骤/选项、结果、delta、决策表示、前/后、时间）。返回 `{ ok:false, code:'phase'|'option-missing'|'permission', message }` 或 `{ ok:true,state,entry }`；状态不可变，原状态不受影响。`pending` 存在时重复调用按阶段拒绝，不会重复结算。
+2. `feedback`：展示确定性结果、差值、逻辑时间和“下一步提示”。`confirmVideoCaseFeedback` 只消费已结算的 `pending`，不重算数值；若当前病例还有下一步则进入下一步 `decision`，否则进入 `case-review`。无待确认结果或阶段不符会抛出，不静默成功。
+3. `case-review`：展示本病例各步骤的决定/结果摘要；`continueAfterVideoCaseReview` 才进入下一例首步 `decision`，或最后进入 `finished`。所以确认后仍可安全刷新在待复盘状态，不会意外丢失待读内容。
+4. `finished`：原型终点，不是正式固定结局。保留全部历史、跨病例统计与逻辑时钟；可显式重开覆盖本切片独立档。UI 明示“原型终点/非正式结局”，不宣称完成正式一周或正式职业结局。
+
+`getVideoCaseCaseEntries`、`countCompletedVideoCases`、选项许可/锁原因、已授予权限摘要均为只读查询。第二例直接继承第一例已确认后的三项统计与累计时间；病例之间只有这一条合成状态链，不回写职业主线或旧夜班。相同选项序列完全确定，难度仅被读取用于展示，不改变权限/结果/时间/随机性。未来引入更复杂机制时另立 ADR 与契约，不向本内核暗插随机惩罚。
+
+### 27.5 存档封套与不信任读回
+
+- 封套由 `createVideoCaseSaveEnvelope(state, pack, savedAt?)` 生成：保存 schema 版本、包 ID、包版本、ISO 时间、完整状态深拷贝。`writeVideoCaseSave(store,state)` 写槽位 `video-case-slice-auto`，不改写职业切片、旧夜班或音频偏好槽。
+- `readVideoCaseSave(store,pack)` 的投影为 `empty`、`loaded{ state,savedAt }` 或 `invalid{ issues }`。读取异常、无效 JSON、错误版本、其他包、缺字段、无效时间、非法区间、历史被改或原始状态不一致都走 `invalid`；不把原始损坏值静默重置成首步。
+- `parseVideoCaseSave` 不只相信存档里的 `stats/pending`：它先验证封套和原始状态形状，再从 `history[].optionId` 用当前内容包重放每一步，并按历史期望相位推进确认/继续。每一条重放结果必须与保存条目经过稳定序列化后完全一致；最终原始状态必须等于合法阶段快照之一（`feedback` 的待确认态，或确认/继续后已落盘的下一阶段）。因此改数值、改阶段/时间、删改历史、使用未授予权限的选项或伪造包版本都会被拒绝。
+- 它检测的是结构一致性和同包重放完整性，不替代数字签名/安全服务端防作弊；本项目是离线本地游戏，不承诺对抗能改浏览器代码的玩家。v1 未引入跨版本自动迁移；换正式包/版本时需新 ADR、明确迁移策略并另测，不能让旧档跨包混读。
+- UI 生命周期：首页仅在有效读取时启用/提示继续；损坏档只显示错误并停留首页，**显式开始/重开**才写新档并覆盖该切片槽。首切片开始、选择结算、确认、查看/跳过总结与推进、重启均立即写独立槽；选择后刷新/返回标题重进回到待确认结果且不重复结算。`SaveStore` 不可用时仅内存试玩并显示警告；写失败不伪装成功。
+
+### 27.6 UI 投影、三态主题与无障碍边界
+
+- `VideoCaseView` 只负责显示与调用内核：首页说明“先做决定，再读结果”、病例数、步骤数与合成边界；工作台显示进度、当前病例/已确认病例、逻辑时间、病例卡/情境/信息更新/只读观察/决定记录；等待确认的结果页突出确定性差值，不自动前进；病例小结只回顾本病例已确认选择，不充当医学知识解释；终点提供显式“重新开始首切片/返回标题”及记录回看。历史只读可折叠不妨碍主操作。
+- 主题由实际阶段/病例主题派生，根节点 `data-rd-theme` 为 `day`（标准占位例、暖纸/墨绿文字/日间）、`night`（高难占位例、深墨底/浅文字/夜间，颜色对比加强）或 `review`（病例小结与原型终点，低刺激的 calm review 阅读面）。全部通过 `video-case.css` 的 `[data-rd-theme]` 局部变量覆盖，复用/受控追加在 `art-integration.css` 的根作用域，不回滚§26 的既有艺术整合；画面仍为原创 CSS/纸徽章/几何装饰，不嵌入真实视频、真实病历、外部图像或运行时外链。
+- HUD 中角色、授权状态、三项统计名称/说明、难度标签都来自数据或只读投影；授权外选项保留说明但禁用，且内核直接调用同样拒绝。状态变化由文本、数值、色条共同表达，不仅依赖颜色；提供语义化标题/区域、可聚焦控件与可见焦点样式。动效/减少动态与全站无障碍仍未完成独立审计，不能据 390px 冒烟或单平台截图宣称完整键盘/读屏/高对比/200% 缩放/跨浏览器认证。
+
+### 27.7 工程接口、公共出口与验证
+
+- `src/index.ts` 新导出决策契约、视频病例类型/校验/内核与独立存档；旧公共 API 保留。内置合成夹具从 `src/videoCases/demoPack.ts` 导出 `demoVideoCasePack`。`VideoCaseView` 的 props 接收注入式 `SaveStore | null`、`onExit` 与 `onSavedChange`，便于测试与隔离验证；`App` 仍是保存生命周期的组合根。
+- 自动验证：`npm run check` = `tsc --noEmit` + Vitest + `vite build` + `scripts/check-dist.mjs`。本版新增 `tests/videoCases.test.ts` **17 项**（包结构/版本/难度/未知字段、来源门槛、权限与初值、引用/唯一性/非法效果、新局、不可变与夹取/时钟/重复拒绝、确认阶段、真实 delta、内核权限、确定性、独立槽往返、坏 JSON 保留、坏封套、重放篡改、伪造权限历史）与 `tests/decisions.test.ts` **9 项**（药物、阈值分支、时序窗口、有序步骤、可空/路径/断言、枚举只读与格式化），共 26 项。全套 **23 个测试文件、301 项**通过；Vite 7.2.2 输出为静态 `dist/`，预缓存 14 项，无外链脚本/样式/图标。
+- 真实浏览器证据在 `evidence/v0.15/browser-smoke-report.json` 及同目录 PNG；脚本 `scripts/smoke-video-case.mjs` 用隔离浏览器 profile、Vite 生产 `dist/` 和本地 HTTP 从标题主入口走完整条路径，记录阶段、存档键、刷新/返回标题恢复、禁用权限、错误角色拒绝与移动宽度。该脚本是集成验证，不替代单元测试、人工医学审校、完整无障碍或跨浏览器认证；旧 evidence 目录的历史数据不被改写。
+
+### 27.8 扩展点、限制与后续工作包
+
+- **正式内容接入**：由 NAR/MED/版权负责人提供原创、已溯源、经审校的病例文本、选项结果、难度理由和结构化决策参数；不得将视频或既有作品的角色/病例/桥段/截图改几个字后塞入。工程已接受 `video-adaptation` 来源元数据，但当前不包含任何真实视频素材、转码、字幕、播放器或正式授权文件；若要真实视频改编须另立来源许可、审校记录与媒体管线。
+- **医学与决策内核**：`VideoCaseDecisionSpec` 是数据描述，不连接 `src/clinical/**`、`src/emergency/**`、医嘱执行或监护仪。若要由医学规则驱动检查/阈值提醒，必须另设审校后的参考策略/版本与测试，不在展示层或 CLI 里悄悄新增。
+- **难度体系**：后续 EDITOR/NAR/QA 可加按 `difficultyTier` 筛选/统计、作者侧难度说明与覆盖报表；不得把它实现为随机扣血/隐藏惩罚。正式内容难度研究及审校仍由内容/医学/调研 Worker 负责。
+- **存档演进**：可后续抽离共用严格存档框架或增加版本迁移，但需保持旧槽隔离、损坏不覆盖、可重放审计；当前三套持久化路由不强行合并。
+- **产品化待办**：正式多夜/多班、角色与关系扩写、P1 参考内核 UI、真实媒体、音频、完整可访问性、跨浏览器实机与自动化 CI 工作流仍属后续工作包；v0.15 仅完成合成首切片的工程可玩闭环，不能把 301 项测试或 72 项冒烟当作这些工作完成。

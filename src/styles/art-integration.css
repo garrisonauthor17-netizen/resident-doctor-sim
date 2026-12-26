@@ -377,6 +377,18 @@ body:has(.app-shell--art) {
   box-shadow: var(--rd-shadow-paper);
 }
 
+/* v0.15：视频病例成为主入口后，职业主线保留为同材质的第二张纸卡。 */
+.title-screen--art .art-career-entry .title-actions--career {
+  gap: 10px;
+  margin-top: 0;
+}
+
+.title-screen--art .art-career-entry .save-hint {
+  max-width: none;
+  color: var(--rd-color-ink-secondary);
+  font-size: 0.79rem;
+}
+
 .title-screen--art .title-legacy-label {
   display: flex;
   align-items: center;

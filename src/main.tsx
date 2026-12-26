@@ -6,6 +6,7 @@ import './styles/base.css';
 import './styles/slice.css';
 import './styles/career-slice.css';
 import './styles/art-integration.css';
+import './styles/video-case.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

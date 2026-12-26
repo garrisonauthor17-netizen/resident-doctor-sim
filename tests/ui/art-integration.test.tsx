@@ -32,6 +32,7 @@ const anchorDepartmentId = getCareerPracticeOverview(catalog)!.shiftPolicy.ancho
 const baseTitleProps = {
   hasSave: false,
   hasCareerSave: false,
+  hasVideoSave: false,
   storeAvailable: true,
   errors: [] as string[],
   status: null,
@@ -40,6 +41,7 @@ const baseTitleProps = {
   onStart: vi.fn(),
   onLoad: vi.fn(),
   onCareer: vi.fn(),
+  onVideo: vi.fn(),
 };
 
 class MemoryStore implements SaveStore {
@@ -115,7 +117,7 @@ describe('v0.13 美术首切片 · 正式入口与 UI 主题', () => {
     const markup = renderToStaticMarkup(<TitleScreen {...baseTitleProps} />);
     expect(markup).toContain('class="title-screen title-screen--art"');
     expect(markup).toContain('data-rd-theme="day"');
-    expect(markup).toContain('data-art-entry="v0.13"');
+    expect(markup).toContain('data-art-entry="v0.15"');
     expect(markup).toContain('aria-labelledby="resident-doctor-title"');
     expect(markup).toContain('<h1 id="resident-doctor-title"');
     expect(markup).toContain('规培');
@@ -127,8 +129,21 @@ describe('v0.13 美术首切片 · 正式入口与 UI 主题', () => {
     expect(markup).not.toContain('title-art__ring');
   });
 
-  it('标题页保留职业主线/旧入口/读档按钮、种子字段、动态数值与占位声明', () => {
-    const markup = renderToStaticMarkup(<TitleScreen {...baseTitleProps} hasSave hasCareerSave />);
+  it('标题页以视频病例为首要入口，并保留职业主线/旧入口/读档按钮、种子字段、动态数值与占位声明', () => {
+    const markup = renderToStaticMarkup(
+      <TitleScreen {...baseTitleProps} hasSave hasCareerSave hasVideoSave />,
+    );
+    expect(markup).toContain('data-art-action="video"');
+    expect(markup).toContain('进入视频病例首切片');
+    expect(markup).toContain('检测到本机视频病例切片进度');
+    expect(markup.indexOf('data-art-action="video"')).toBeLessThan(
+      markup.indexOf('data-art-action="career"'),
+    );
+    expect(markup.indexOf('data-art-action="career"')).toBeLessThan(
+      markup.indexOf('data-art-action="legacy-start"'),
+    );
+    expect(markup).toContain('data-art-action="career"');
+    expect(markup).toContain('data-art-action="legacy-start"');
     expect(markup).toContain('进入职业主线试玩切片');
     expect(markup).toContain('用新种子重启占位切片');
     expect(markup).toContain('读取自动存档');
@@ -136,9 +151,10 @@ describe('v0.13 美术首切片 · 正式入口与 UI 主题', () => {
     expect(markup).toContain('placeholder="留空 = 内容包默认种子 1314080847"');
     expect(markup).toContain('检测到本机职业切片进度');
     expect(markup).toContain('内容包 dev-case-education-pack · v0.2.0）');
-    expect(markup).toContain('工程占位 · 职业主线可玩切片 + 旧夜班兼容入口');
+    expect(markup).toContain('工程占位 · 视频病例首切片 + 职业主线试玩 + 旧夜班兼容入口');
     expect(markup).toContain('所有数值、遭遇、病例与结局仍是工程占位');
     expect(markup).toContain('不是正式剧情或医学结论');
+    expect(markup).toContain('彼此独立的自动存档');
   });
 
   it('标题页错误与状态有可访问提示，旧入口只写占位不引入真实病例', () => {
@@ -307,6 +323,7 @@ describe('v0.13 美术首切片 · 正式入口与 UI 主题', () => {
       './styles/slice.css',
       './styles/career-slice.css',
       './styles/art-integration.css',
+      './styles/video-case.css',
     ].map((specifier) => main.indexOf(`import '${specifier}';`));
     expect(order.every((index) => index >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

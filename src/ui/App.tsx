@@ -23,6 +23,8 @@ import {
   parseSave,
   serializeSave,
   skipCaseEducation,
+  VIDEO_CASE_SAVE_SLOT,
+  demoVideoCasePack,
   type EndingDefinition,
   type EndingKind,
   type EventNode,
@@ -32,6 +34,7 @@ import {
 } from '../index';
 import { EducationView } from './EducationView';
 import { CareerSliceView } from './CareerSliceView';
+import { VideoCaseView } from './videoCases/VideoCaseView';
 import { ArtIcon, brandMarkUrl } from './art/ArtIcon';
 import heroTitleBg1920 from '../assets/slice/illustrations/hero-title-bg-1920.webp';
 import heroTitleBg2560 from '../assets/slice/illustrations/hero-title-bg-2560.webp';
@@ -47,6 +50,8 @@ const careerPractice = requireCareerPractice();
 const dayShiftCount = careerPreview.filter((shift) => shift.kind === 'day').length;
 const nightShiftCount = careerPreview.filter((shift) => shift.kind === 'night').length;
 const emergencyShiftCount = careerPreview.filter((shift) => shift.departmentId === 'emergency').length;
+const videoCaseCount = demoVideoCasePack.cases.length;
+const videoDecisionCount = demoVideoCasePack.cases.reduce((total, item) => total + item.steps.length, 0);
 const AUTO_SLOT = 'autosave';
 
 const SHIFT_KIND_LABELS: Record<ShiftKind, string> = {
@@ -68,7 +73,7 @@ const KIND_LABELS: Record<EndingKind, string> = {
   cycle: '循环',
 };
 
-type Screen = 'title' | 'game' | 'career';
+type Screen = 'title' | 'game' | 'career' | 'video';
 
 function errorText(error: unknown): string {
   if (error instanceof GameRuleError) return `${error.message}（${error.code}）`;
@@ -149,6 +154,7 @@ function Section(props: { title: string; aside?: string; children: ReactNode }) 
 export function TitleScreen(props: {
   hasSave: boolean;
   hasCareerSave: boolean;
+  hasVideoSave: boolean;
   storeAvailable: boolean;
   errors: string[];
   status: string | null;
@@ -157,9 +163,10 @@ export function TitleScreen(props: {
   onStart: () => void;
   onLoad: () => void;
   onCareer: () => void;
+  onVideo: () => void;
 }) {
   return (
-    <main className="title-screen title-screen--art" data-rd-theme="day" data-art-entry="v0.13">
+    <main className="title-screen title-screen--art" data-rd-theme="day" data-art-entry="v0.15">
       <section className="art-title-hero" aria-labelledby="resident-doctor-title">
         <img
           className="art-title-hero__bg"
@@ -187,17 +194,22 @@ export function TitleScreen(props: {
           <p className="art-title-hero__lead">
             虚构医院里，你是规培最后一周的住院医师，马上转为正式医师。白班与夜班同样重要；以急诊科为主轴轮换多个科室，在授权范围内承担一线工作。
           </p>
-          <div className="title-actions title-actions--career">
-            <button type="button" className="btn btn--primary" onClick={props.onCareer}>
-              进入职业主线试玩切片
+          <div className="title-actions title-actions--career title-actions--video">
+            <button
+              type="button"
+              className="btn btn--primary"
+              data-art-action="video"
+              onClick={props.onVideo}
+            >
+              进入视频病例首切片
               <span aria-hidden="true">→</span>
             </button>
             <span className="save-hint">
               {!props.storeAvailable
-                ? '当前环境无法使用本地存储，职业切片也只能在本次内存试玩。'
-                : props.hasCareerSave
-                  ? '检测到本机职业切片进度；独立自动存档，每次选择与确认都会写入。'
-                  : '从规培最后一周开始：16 班次、全合成占位遭遇、独立自动存档。'}
+                ? '当前环境无法使用本地存储，视频病例切片也只能在本次内存试玩。'
+                : props.hasVideoSave
+                  ? '检测到本机视频病例切片进度；独立自动存档，每次选择与确认都会写入，刷新后接着上次进度。'
+                  : `从 ${videoCaseCount} 例全合成占位病例开始：先做决定、再读结果、确认推进，${videoDecisionCount} 个决策步骤，独立自动存档。`}
             </span>
           </div>
         </div>
@@ -225,12 +237,39 @@ export function TitleScreen(props: {
             <ArtIcon name="info" />
           </span>
           <div className="art-notice__copy">
-            <strong>工程占位 · 职业主线可玩切片 + 旧夜班兼容入口</strong>
+            <strong>工程占位 · 视频病例首切片 + 职业主线试玩 + 旧夜班兼容入口</strong>
             <span>
-              主入口已接入“规培最后一周”职业主线垂直切片：按职业轨道走 16 个合成占位班次，每班一次选择、确定性结算、可确认复盘，三项长期状态跨班次存档。旧夜班占位引擎保留用于抽取、病例池、科普复盘等兼容验证，复盘现在可跳过。两套入口的所有数值、遭遇、病例与结局仍是工程占位，不是正式剧情或医学结论。
+              正式入口现在是“视频病例首切片”：两例全合成占位病例，先做决定、再读结果、确认后进入病例小结，三项长期状态跨病例保留；职业主线仍可试玩最后一周的 16 个合成班次，旧夜班占位引擎保留用于抽取、病例池与可跳过科普复盘。所有数值、遭遇、病例与结局仍是工程占位，不是正式剧情或医学结论。
             </span>
           </div>
         </div>
+
+        <section className="art-legacy art-career-entry" aria-labelledby="career-entry-title">
+          <p id="career-entry-title" className="title-legacy-label">
+            <span className="art-legacy__icon" aria-hidden="true">
+              <ArtIcon name="consult" />
+            </span>
+            保留入口 · 规培最后一周职业主线试玩切片
+          </p>
+          <div className="title-actions title-actions--career">
+            <button
+              type="button"
+              className="btn btn--primary"
+              data-art-action="career"
+              onClick={props.onCareer}
+            >
+              进入职业主线试玩切片
+              <span aria-hidden="true">→</span>
+            </button>
+            <span className="save-hint">
+              {!props.storeAvailable
+                ? '当前环境无法使用本地存储，职业切片也只能在本次内存试玩。'
+                : props.hasCareerSave
+                  ? '检测到本机职业切片进度；独立自动存档，每次选择与确认都会写入。'
+                  : '从规培最后一周开始：16 班次、全合成占位遭遇、独立自动存档。'}
+            </span>
+          </div>
+        </section>
 
         <section className="art-legacy" aria-labelledby="legacy-entry-title">
           <p id="legacy-entry-title" className="title-legacy-label">
@@ -253,13 +292,14 @@ export function TitleScreen(props: {
               />
               <small>种子与选择序列会写入存档；读档后沿用存档中的随机进度。</small>
             </label>
-            <button type="button" className="btn btn--primary" onClick={props.onStart}>
+            <button type="button" className="btn btn--primary" data-art-action="legacy-start" onClick={props.onStart}>
               {props.hasSave ? '用新种子重启占位切片' : '进入占位切片'}
               <span aria-hidden="true">→</span>
             </button>
             <button
               type="button"
               className="btn btn--ghost"
+              data-art-action="legacy-load"
               onClick={props.onLoad}
               disabled={!props.hasSave}
             >
@@ -319,7 +359,7 @@ export function TitleScreen(props: {
               <h2>规培最后一周的急诊主轴轮换预览</h2>
             </div>
             <p>
-              规培职业轨道已接入上面的<strong>可玩切片入口</strong>；下面是开发夹具的排班预览，实际推进以切片内逻辑时钟与存档为准。
+              规培职业轨道已接入上方纸卡中的<strong>职业主线保留入口</strong>；下面是开发夹具的排班预览，实际推进以切片内逻辑时钟与存档为准。
             </p>
           </div>
           <ol className="track-preview">
@@ -336,7 +376,7 @@ export function TitleScreen(props: {
           </p>
         </section>
         <p className="title-foot art-foot">
-          职业主线切片与旧夜班引擎使用彼此独立的自动存档：开始或重启对应入口只会覆盖自己的进度。旧版本地夜班存档仍按原存储键兼容读取。
+          视频病例首切片、职业主线切片与旧夜班引擎使用彼此独立的自动存档：开始或重启对应入口只会覆盖自己的进度。旧版本地夜班存档仍按原存储键兼容读取。
         </p>
       </div>
     </main>
@@ -593,6 +633,13 @@ export default function App() {
       return false;
     }
   });
+  const [hasVideoSave, setHasVideoSave] = useState<boolean>(() => {
+    try {
+      return store?.load(VIDEO_CASE_SAVE_SLOT) !== null && store?.load(VIDEO_CASE_SAVE_SLOT) !== undefined;
+    } catch {
+      return false;
+    }
+  });
 
   function commit(next: GameState, note: string): void {
     setState(next);
@@ -734,6 +781,16 @@ export default function App() {
     }
   }
 
+  if (screen === 'video') {
+    return (
+      <VideoCaseView
+        store={store}
+        onExit={() => setScreen('title')}
+        onSavedChange={setHasVideoSave}
+      />
+    );
+  }
+
   if (screen === 'career') {
     return (
       <CareerSliceView
@@ -750,6 +807,7 @@ export default function App() {
         <TitleScreen
           hasSave={hasSave}
           hasCareerSave={hasCareerSave}
+          hasVideoSave={hasVideoSave}
           storeAvailable={store !== null}
           errors={errors}
           status={status}
@@ -758,6 +816,7 @@ export default function App() {
           onStart={startNew}
           onLoad={loadSave}
           onCareer={() => setScreen('career')}
+          onVideo={() => setScreen('video')}
         />
       </div>
     );

@@ -505,3 +505,31 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 2. 视觉只读：主题从已有状态派生，`ArtShiftBanner` 不读写 store/kernel；B 案复盘非模态、可跳过、首次提示一次、归档不改数值，工作台焦点/滚动不受装饰影响。夜班/复盘/归档/终点不得偷用白班场景充当正式演出或医学信息。
 3. 资产按作者原路径与台账溯源；贡献/许可与 AI 辅助插画说明不回写成“纯手绘”或“已人工终审”。未使用素材保持可用但不宣称全上屏；新增第三方/生成素材、动效、音效或正式惊悚场景须另派、另审来源与许可，不擅自塞入。
 4. 单写者规则：共享 `App.tsx`/`CareerSliceView.tsx`/根样式/入口/`src/ui/art/**`/冒烟脚本/旧证据不因并行多写。QA/UI/BACK/EDITOR 各自写自有验证/原型/建议；报告只列本人实际改动和运行结果。提交前自检范围/测试，最终由 ARCH/主智能体重跑 `npm run check`、真实浏览器、diff/远端/干净状态并 report.py 上报。
+
+## 16. v0.15.0 视频病例首切片路径、决策契约与证据保护（D-029；优先于前文冲突归属）
+
+本节适用本次在 `main` 工作区完成的 v0.15.0 基线及后续提交。新切片是独立纯内核 + 注入式 `SaveStore` 的展示层；经核对，所称视频病例 PR/分支未出现在 GitHub 远端，`D:/resident_ui_work` 仍是旧 UI 分支 `3eaa736` 的只读历史来源，不能当作本次视频切片的作者或合并来源。以下范围是**当前已落盘交付的归属**，不代表其他 Worker 已被派工。
+
+| 路径 | 归属 / 当前状态 | 允许改动与约束 |
+|---|---|---|
+| `src/decisions/**`（`types.ts`、`index.ts`） | ARCH 本波单写者已交付；正式扩展由 NAR/MED 提案、ARCH 接线 | 结构化 `VideoCaseDecisionSpec`、枚举与只读格式化；不含真实临床策略，不接收未知字段、不随 UI 或难度改结算 |
+| `src/videoCases/**`（`types.ts`、`validate.ts`、`kernel.ts`、`demoPack.ts`、`index.ts`） | ARCH 本波单写者已交付 | 严格 schema、内核与全合成夹具。未来 ENG/EDITOR 若要改契约/内核须另派 + ADR/测试；NAR/MED 不直接改已发布夹具或把占位参数换成未审医学建议 |
+| `src/persistence/videoCaseSave.ts` | ARCH 本波已交付 | 仅独立槽 `video-case-slice-auto`、封装/严格重放读取；不得复用/覆盖职业切片/旧夜班/音频偏好槽；任何迁移或共享框架重构另派 |
+| `src/ui/videoCases/**`、`src/styles/video-case.css` | ARCH 本波直接编写的可玩外壳 | 这里实际接内核、状态、B 案式非阻塞呈现与三态主题。UI 后续可提无障碍/视觉补丁，但需 ARCH 协调单写者；禁止在组件内复制规则/直接写 localStorage/新增真实视频或外部资源 |
+| `src/styles/art-integration.css` | 原 §15 ART/ARCH 范围；本波 ARCH 仅追加 `.video-case-root` 相关的受控主题映射 | 不改写既有 art/.slice CSS、不删除/重排 tokens 顺序、不影响 title/career 主题；UI/QA 不并发覆盖 |
+| `src/ui/App.tsx`、`src/main.tsx`、`src/index.ts`、`src/ui/art/ArtIcon.tsx`（只读使用） | ARCH 共享入口/集成范围 | 本波新增 `video` 屏和视频主入口，保留职业主线/旧夜班独立槽与入口；`ArtIcon` 仅复用不修改。其他 Worker 不应在并行分支随意改根入口造成冲突；音频仍只通过原有只读展示入口，不自动播放 |
+| `src/ui/art/artModel.ts` | ART/ARCH 只读，本波未改 | 标题主 CTA 与旧入口继续按 `hasSave` 投影；`art-integration.test.tsx` 既有测试保留（本波扩展/适配新入口），不由其他 Worker 重写为迎合未审行为 |
+| `tests/videoCases.test.ts`、`tests/decisions.test.ts` | ARCH 本波已交付的回归基线 | 覆盖校验/权限/确定性/相位/封套/重放；QA 可新增独立测试文件或副本，不在自己分支删除原测试以绕过失败。修共享测试需在修复包明确 diff |
+| `tests/ui/art-integration.test.tsx` | ARCH 本波为新增视频入口/主题适配过的既有测试（原 ART 基线） | 不减少原断言；新 UI 变更须保持旧入口与视频入口语义测试通过 |
+| `scripts/smoke-video-case.mjs`、`evidence/v0.15/**` | ARCH 本波真实浏览器验收入口与实测产出 | 只允许 QA 独立复跑写入自己的新目录/报告，不覆盖或手改本证据；图片为实测截屏，不调包成“人工美术验收”或“无障碍认证” |
+| `README.md`、`docs/architecture.md`、`docs/decisions.md`、`docs/task-board.md`、`docs/ownership.md`、`package.json`、`package-lock.json` | ARCH 统一文档/版本单写者 | 本波版本 0.15.0 与 D-029 已落盘；其他 Worker 写各自审阅/报告/草稿到独立目录并给变更摘要，不并发编辑共享文档或锁文件。正式内容/媒体/音频另派时再按新 ADR 更新 |
+| 冻结/历史 `src/ui/slice/**`、`src/ui/careerSlice/**`、`src/ui/art/**`、`evidence/v0.10/**` 至 `v0.13/**`、`docs/art/**`、`D:/resident_ui_work/**` | 原作者/历史归属；本波只读或仅保留，不改 | 保留 B 案、职业主线、美术母版与证据哈希；不在本波借视频病例接入重写其界面或文案。新的 UI 改进仅通过独立工作包/提案 |
+| `src/emergency/**`、`src/content/workstationSchema.ts`、`src/domain/workstation.ts` 及 P1 测试等 | ENG/MED/QA 各自 §14 范围 | 本波完全未改；视频病例首切片不复用/不替代 P1 参考内核产品化，不因本波测试变绿宣称 P1 接入完成 |
+| `src/content/**`、`src/clinical/**`、`src/domain/**`、`src/persistence/save.ts`、旧夜班占位、`tests/career*.test.ts` 等 | 原 ENG/EDITOR/QA 范围；本波只遗留 `src/content/education*` 等前序已提交内容 | 本波视频病例不改动这些业务规则、旧主循环或旧存档；后续正式内容勿在视频切片工作包中顺手修改 |
+
+**v0.15.0 守则**
+
+1. 开工先读 D-029、architecture §27、task-board §18、本节；视频病例首个可玩闭环是**两例合成夹具、四步决策、原型终点**，不是正式一周、正式剧情、正式病例库、P1 UI、真实视频播放器或固定结局。
+2. 权限/结算/时间/存档只在纯内核；UI 只投影和派发。难度 `standard|hard|expert` 只是统一只读标签，随机惩罚不得加入；结构化决策参数只是数据，不生成医学结论。任何真实病例文本/剂量/阈值/解释须 NAR/MED/版权审校，并另立内容接入包。
+3. 三路持久化隔离：视频切片 `video-case-slice-auto`、职业主线 `career-slice-auto`、旧夜班原档；任何新测试/修复须验证不污染另两者、坏档不自动覆盖、等待复盘刷新不会重复结算。存档是结构性重放校验，不是防作弊服务或医学审校签名。
+4. 旧资产/证据冻结：不覆盖 `evidence/v0.15/**`、更早证据、仍开放的真实音频 PR #3（`feat/audio-slice-01`）或 `D:/resident_ui_work` 的旧 UI 历史。QA/UI 的独立回归写到自有证据目录并报告提交/环境；正式扩内容/媒体/音频须新 ADR、新路径归属、主人/主智能体批准，不在本文件里默认为已授权。

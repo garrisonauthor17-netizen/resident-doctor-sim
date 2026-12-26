@@ -528,6 +528,27 @@
 
 **取代/关联**：承接 D-020（当前授权/白夜同权/急诊主轴——三卡与轨道只以现行口径呈现）、D-024/D-025（合成切片、B 案持久化）、D-026（仍不注入真实音频）、D-027（P1 内核继续独立未接主入口）。不改变 D-021 难度标签、D-022/D-023 科普占位边界或任何正式内容审批。后续正式惊悚演出、音效、全套资产上屏、真实内容接入须另立工作包/决定，不能以本决定宣称正式病例/医学科普或人工智能插画终审已批准。
 
+## D-029 视频病例首切片：可玩闭环、结构化决策参数与独立存档【架构决策 · v0.15.0 已落盘】
+
+**日期/背景**：2026-12-26。主人要求把首切片做成真正可玩的“视频病例”第一入口：先做决定、再看确定性结果、确认后推进，能跨病例延续长期状态，并以真实浏览器验收；在拿到正式病例、医学审校与合规素材前，只以全合成的两例占位夹具验证产品闭环。v0.13 的标题/美术与职业主线 16 班仍为有效基线，但不再承担第一主入口。
+
+**决定**：
+
+1. **新增独立首切片内核**：建立 `src/videoCases/**`（版本化包/状态/存档契约、严格静态校验、纯函数确定性内核、两例合成包），不复用或改造 `src/emergency/**`、旧夜班 `src/engine/**` 或 `src/career/**` 的业务语义。`videoCases` 不依赖 React、DOM 或存储；UI 只通过导出内核函数发出意图并读取投影状态。`src/index.ts` 仅追加公共出口。
+2. **四阶段、两单位不同**：`VideoCasePhase = decision | feedback | case-review | finished`。病例 `caseIndex` 与步骤 `stepIndex` 分离；`selectVideoCaseOption` 仅在 `decision` 接受由内容包声明、且当前 `actor.grantedPermissionIds` 满足 `requiredPermissions` 的选项，结算后进入 `feedback` 并保留 `pending`；`confirmVideoCaseFeedback` 才清除待确认并前进到同病例下一步或 `case-review`；`continueAfterVideoCaseReview` 才进入下一例第一步或 `finished`。`finished` 是明确声明的开放原型终点，不是正式唯一结局。
+3. **确定性结算与跨病例状态**：固定三项 0–100 整数占位统计 `safety`（场景 HUD 命名“处置安全”）、`trust`（“团队信任”）、`fatigue`（“疲劳”），`initialStats` 由包定义。选项的 `outcome.effects` 仅允许三项键、值为 −100..100 整数；结算 `clamp(before + delta, 0, 100)`，历史同时记录作者效果、实际 `delta`、前后值、逻辑分钟、选项/步骤/病例与作者结果。无 RNG、倍率、隐藏惩罚或自由文本公式。`elapsedMinutes` 只增加所选选项声明的非负整数 `timeCostMinutes`（上限 10080/次），不在选择、确认或读档时自行流逝。结算后不因确认/重开重复入账；确认不重置三项状态，下一例继承已确认状态与时钟。`countCompletedVideoCases` 只在已离开上一例后计数，`finished` 时按完整历史返回已结束病例数。
+4. **结构化决策是可校验的数据，不是医学推理**：`src/decisions/types.ts` 为每个选项的 `decision: VideoCaseDecisionSpec` 定义 `intent`（用药医嘱/方案调整/阈值分支/复评/请示协作/其他）、`drugs[]`（占位药名/剂量/单位/途径/释放方式/从 1 起唯一顺序/相对逻辑分钟）、`thresholds[]`（指标/运算符/阈值/`between` 的上界/单位/作者分支）、可选 `timing`（逻辑时点/窗口/复评次数/间隔）与非空 `sequence[]`（连续序号、动作、相对分钟）。严格拒绝未知字段、重复/缺口序号、非有限数、非法范围与不成立时序；这些字段供显示/编辑与一致性校验，不翻译成临床指南、药代动力学或自动决策。当前合成选项只带结构化占位参数，没有真实药物、剂量或阈值。
+5. **难度与来源只表达作者元数据**：复用既有 `standard | hard | expert` 为病例 `difficultyTier` 标签；两例合成夹具分别标 `standard`、`hard`，UI 只读展示，不启用 D-021 调度倍率/筛选，不改变结算。来源区分 `original | video-adaptation | synthetic-fixture`：改编包要求 `seriesId` 与 `episodeRef`，`approved` 要求可追溯 `reviewedBy`，合成夹具不得伪托系列/集数；这些只是数据完整性门槛，不等于权利已获授权或医学审核通过。本次两例均为 `synthetic-fixture` 与原创建模，不引用任何真实视频、真实患者、真实院规或正式 MED 批准内容；`reviewStatus` 均非正式批准，界面固定显示“开发占位 · 待医学审校”。
+6. **独立自动存档与严格重放**：持久化只新增 `src/persistence/videoCaseSave.ts` 与槽 `video-case-slice-auto`（浏览器键 `night-shift-unfinished:save:video-case-slice-auto`）。`createVideoCaseSaveEnvelope` 带 `VIDEO_CASE_SAVE_SCHEMA_VERSION=1`、包 id/version、ISO 时间戳与状态副本；`readVideoCaseSave` 区分 `empty | loaded | invalid`，`invalid` 原档不得被新局静默覆盖。`parseVideoCaseSave` 先验证当前包与信封/状态结构，再从初始状态按 `history[].optionId` 与当前内容包逐条重放，要求每条历史（结果、差值、时钟、统计）完全一致，当前状态还必须是重放后的合法阶段快照（含已确认、复盘后继续等确定性阶段）；跨包、旧包版本、漏/多历史、权限越权、重复提交、篡改统计/阶段或陈旧包版本一律拒绝。本次不引入自动迁移，未来改夹具/包版本需显式版本升级/迁移 ADR。选择与确认（以及复盘继续/新开）由界面立即写入该槽；不改旧夜班或职业切片存档格式、键、校验与读取。
+7. **UI 入口与主题边界**：`App.tsx` 增加 `video` 独立屏幕及会话，标题页第一 CTA/动态存档提示指向视频首切片；原职业主线仍是可玩的保留入口，旧夜班兼容入口不删。`VideoCaseView` 与 `video-case.css` 用原生按钮/标题/进度/禁用原因与真实 DOM，不使用强制模态或焦点圈禁；本地存储不可用/写入失败/读档无效须可见提示。视觉复用 D-028 A 档 tokens、暖纸/深墨/青绿/琥珀与 `?raw` 白名单图标：`day` 用于第一例决策与结果，`night` 用于第二例决策与结果，`review` 用于两例小结与 `finished`；主题仅由内核阶段/病例索引派生，不写入存档、不改结算。无媒体元素、无自动播放音频、无新增第三方资产；`src/emergency/**`、真实音频引擎/素材与正式病例仍未接。
+8. **验收围绕可玩与可恢复**：`tests/videoCases.test.ts` 覆盖校验/权限/夹取/相位/纯函数/终态/严格重放/存档拒绝；`tests/decisions.test.ts` 覆盖结构化参数边界与显示 helper；保留既有 UI/职业切片/旧引擎/P1 回归。`scripts/smoke-video-case.mjs` 在隔离 Edge profile + 生产 `dist` 上跑完整真实流程与刷新/重进恢复、禁用选项、深浅/复盘主题、独立键、终点重进、390px 无横向溢出，截图与报告存 `evidence/v0.15/`，不改 `evidence/v0.10/`、`evidence/v0.13/`。
+
+**理由**：视频病例的“一步决策→结果确认→病例小结→下一例”与职业主线按班、急诊 P1 双病例并行是不同状态机；独立纯内核与纯数据包便于后续 NAR/MED 替换内容、UI 只读投影和严格存档重放，也避免为了首切片把旧系统耦合成不可维护的大状态。把确定性效果、差值与价值边界显式化，可在没有正式医学结论时验证长流程文字决策的可玩性、跨病例记忆与可恢复性；用真实浏览器证据而非截图摆拍证明首切片不是静态样张。
+
+**影响/迁移**：新增 `src/videoCases/{types,validate,kernel,demoPack}.ts`、`src/decisions/types.ts`、`src/persistence/videoCaseSave.ts`、`src/ui/videoCases/VideoCaseView.tsx`、`src/styles/video-case.css`、`scripts/smoke-video-case.mjs`、`tests/{videoCases,decisions}.test.ts`、`evidence/v0.15/**`；修改 `src/ui/App.tsx`、`src/main.tsx`、`src/index.ts`、`tests/ui/art-integration.test.tsx`（标题/入口断言随新主入口更新，旧职业/美术回归保留）、版本/锁到 `0.15.0` 及 README/architecture §27/task-board §18/ownership §16。旧存档键/schema/职业和旧引擎无迁移；新槽从空开始。v0.15 实测 `npm run check` = 23 测试文件 301 项通过，Vite 构建与 `verify:dist` 通过；Edge 冒烟 72 检查、26 截图、0 异常/console error/Log error。P1 仍只属 `src/emergency/**` 的独立参考内核，不能借本切片宣称 P1 产品化或已获医学批准。
+
+**取代/关联**：部分取代 D-028 中“职业主线为唯一/第一主入口”的界面陈述，保留其全部美术来源、主题边界与 B 案约束；D-029 的 review 不是 D-022 科普复盘，也不解除 v0.9 科普/内容闸门。沿用 D-020 规培最后一周与授权内一线口径（仅作品位文本/权限标签）、D-021 的三档枚举（不启用动态调度）、D-024 的职业切片（降为保留入口）、D-025 的非模态/合成声明、D-026/D-028 的无声/美术边界；D-027 独立不变。正式病例/影片改编授权、剂量术语、难度预设、编辑/发布门禁与可访问性审评留待后续工作包，不由本决定自动批准。
+
 ---
 
 ## 变更模板（未来追加）
