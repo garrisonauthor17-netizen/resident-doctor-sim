@@ -1,6 +1,8 @@
 # 首波垂直切片 UI · 架构集成说明
 
 > 状态：独立分支 `feat/slice-ui-01` 的可玩原型，未接入 `App.tsx`。所有病例、科普、患者与选项内容均来自夹具，**开发占位 · 未审校 · 非医学建议**；本目录不产生、不补写、不审校任何医学或剧情内容。
+>
+> **整合补记（v0.10.1 / D-025）**：本文件保留为 PR #1 的原始交接说明。PR 已合入 `main`，并已由 `CareerSliceView.tsx` + `careerSliceAdapter.ts` 接入真实职业切片主入口（见 `docs/architecture.md` §23、`docs/decisions.md` D-025）；`slice.css` 已挂载，`SlicePrototype` 仍是独立原型的演示容器，不是线上游戏状态机。下文关于“独立分支/未接入”的描述是交付时状态，整合后的归属以 `docs/ownership.md` §12 为准。
 
 ## 1. 交付范围与文件
 

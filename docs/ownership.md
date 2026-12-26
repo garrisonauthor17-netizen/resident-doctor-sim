@@ -1,6 +1,6 @@
 # 文件所有权与并行协作约定
 
-> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层）→ 第 0.8 波 D-021 难度分层最小实现（v0.8.0：可选三档标签、池筛选、配置倍率）→ 第 0.9 波 D-022 病例后科普复盘初版（v0.9.0；其强制待读运行时已由 D-023 放宽）→ **第 0.10 波 v0.10.0：D-023 补记旧夜班科普可读可跳过运行时、D-024 职业主线可玩垂直切片与独立存档（见 §11，优先于前文冲突描述）**。由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录](./decisions.md)（D-001–D-024）。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
+> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层）→ 第 0.8 波 D-021 难度分层最小实现（v0.8.0：可选三档标签、池筛选、配置倍率）→ 第 0.9 波 D-022 病例后科普复盘初版（v0.9.0；其强制待读运行时已由 D-023 放宽）→ 第 0.10 波 v0.10.0：D-023 补记旧夜班科普可读可跳过运行时、D-024 职业主线可玩垂直切片与独立存档 → **v0.10.1 整合：D-025 UI 首切片 PR #1 接入主入口、B 案复盘持久化、冒烟证据与首切片内容闸门（见 §12，优先于 §11 及前文冲突描述）**。由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录](./decisions.md)（D-001–D-025）。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
 
 ## 1. 总原则
 
@@ -403,3 +403,29 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 3. 新子目录互不重叠：EDITOR 独占 `content/drafts/career-slice/editor/**`，NAR 只写 `content/drafts/career-slice/story/**` 等自有路径；UI 原型不写共享 `App.tsx`/`base.css`/`CareerSliceView.tsx`；QA 不改实现。共享文件变更由 ARCH 统一集成，合并冲突时先停写并报主智能体。
 4. 不新增第三方素材/依赖/外链，不复制商业医院软件/商标/真实患者或员工数据，不把占位数值/剧情/测试通过说成正式内容或医学审校通过；不触碰其他项目或凭据。新增源码/文档均保持 UTF-8 与本仓库路径范围。
 5. 提交前自检只含自己的路径、`git diff --check` 与实际范围测试；最终集成由 ARCH 跑 `npm run check`、核验构建/产物/远端/干净状态并用 `report.py --kind worker --key night-shift-architect --status completed` 汇报。主智能体验收前不把候选包/草稿当成已接收。
+
+## 12. v0.10.1 UI 首切片整合、B 案与内容闸门（D-025；优先于前文冲突归属）
+
+> 2026-12-26 晚。PR #1（`feat/slice-ui-01` / `aafe851`）已由 ARCH 合入 `main`（merge `6db698d`），并由 ARCH 将展示组件接入真实职业切片引擎。以下路径现为**已合入共享基线**，不再允许其他 Worker 以“我的 PR 分支/原型”为由并行改写；表中“所有”指整个后续工作包的排他写入范围，只读/提案不受限。
+
+| 路径 | 当前唯一写入/维护者 | 规则 |
+| --- | --- | --- |
+| `src/ui/careerSliceAdapter.ts`、`src/ui/CareerSliceView.tsx`、`tests/ui/careerSliceView.test.tsx` | **ARCH 集成基线**（本轮新增/修改）；后续指定维护者须经主智能体或 ARCH 明确交接 | 适配器只做纯读模型投影，不写文案规则/不结算；视图唯一拥有会话和动作，不复制引擎条件。其他线发现事件或 props 缺口，在报告给最小复现/提案，由 ARCH 评审后改接口，不直接并发编辑。旧 `tests/careerSlice.test.ts`、`src/career/slice.ts` 仍属核心维护基线，本轮可变 debrief 扩展与相关测试由 ARCH 接线，不等同授权 UI/QA 修改结算核心。 |
+| `src/ui/slice/**`（含 `types.ts`、`index.ts`、`SliceWorkbench.tsx`、`SliceCaseEncounter.tsx`、`SliceEducationDebrief.tsx` 等已合入组件）及 `src/styles/slice.css` | **UI 首切片/UI 线维护的已合入共享组件基线**；本轮类型对齐与最小接缝调整由 ARCH 完成，后续改动需主智能体指定 UI 单一写入者并与 ARCH 协调 | 组件只通过 props/事件工作，不导入 `career/slice`、存档或 DOM 外部状态。后续 UI-CAREER-1004 默认只写独立 `src/ui/career/**` 原型并提供整合补丁；未经明确指派不得改已合入共享组件/样式或覆盖其测试断言。保持 B 案一次性非模态说明、可跳过/收起、不锁焦点/滚动、语义/键盘与减少动效。 |
+| `src/styles/career-slice.css`、`src/main.tsx`、`src/ui/CareerSliceView.tsx` 顶部标题文案、`src/ui/App.tsx`（本轮未改但属根入口） | **ARCH** | `main.tsx` 顺序 `base.css → slice.css → career-slice.css`；样式命名隔离，不覆盖旧夜班/README 所述其它 UI 命名空间；不新增外链字体/图标/依赖。 |
+| `src/ui/slice/evidence/**`，包括原 PR 14 张截图/报告 | **UI 首切片原始证据，冻结只读** | 不改写、不删除、不用整合后的截图覆盖原型证据；保留原报告上下文。 |
+| `evidence/v0.10/**`（10 图+`browser-smoke-report.json`）与 `scripts/smoke-ui.mjs` | **ARCH/QA 整合回归基线**；本轮由 ARCH 入库，后续由 QA 维护 | 截图/报告是实测证据，不手改数值或伪造重跑；脚本仅隔离用户目录/本地预览、只用 Node 内置能力，不改工程/真实用户档。后续更完整 E2E 写 QA 自有路径并在 `docs/qa/career.md` 报告，不冒充本次冒烟是完整验收。 |
+| `tests/ui/careerSliceView.test.tsx` 新增的 3 项旧档/非法元数据/幂等测试；`docs/content-gates-slice01.md` | **ARCH**（本轮来源核对与边界记录） | 测试是回归基线，不放宽断言来掩盖接口问题；闸门文档只记录来源/状态/接入条件，不转为正式医学结论，后续更新须附新证据。 |
+| `src/content/demoCareerSlicePack.ts`、`src/content/demoCareerCatalog.ts`、`src/persistence/careerSliceSave.ts`、`src/engine/**`、`src/career/slice.ts`、旧 `src/domain/**`、`src/content/**` 现有演示包 | 原所有者（核心/CAREER/ENG/ARCH 依既有表） | 本波只由 ARCH 在 `slice.ts` 加可选 debrief 和三个幂等动作（未改效果/门槛/目录/演示包）。不得为提高“正式感”向 demo 添加正式病例、科普、难度倍率或改存档槽/版本；新功能先 ADR。 |
+| `package.json`、`package-lock.json`、`README.md`、`docs/{architecture,decisions,task-board,ownership}.md`、根配置/CI | **ARCH** | 版本现为 `0.10.1`；package 无新依赖。其他 Worker 不自改根依赖/脚本/全局文档，在汇报中给建议。 |
+| `tests/e2e/career/**`、`tests/qa/career/**`、`scripts/qa/career/**`、`docs/qa/career.md` | **QA（后续独立验收）** | 可立即新建自有路径做真实重启按钮/两槽隔离/键盘/屏幕阅读器/高对比/缩放/离线等；只读基线、不改实现或已有测试、不复制或覆盖 `evidence/v0.10/**`。 |
+| `src/ui/career/**`、`tests/ui/career/**`、`docs/ui/career.md` | **UI（后续增强原型）** | 独立子目录可并行；不直接改 `src/ui/slice/**`、`CareerSliceView.tsx`、`main.tsx`、全局样式/根入口。向 ARCH 提交可审阅补丁，保持原创、不引入第三方素材/真实医院界面。 |
+| 外部 `D:/night_shift_medical/docs/slice01/**` 与 NAR 的返修稿；仓库内容审校/草稿区自有路径 | **MED/NAR 各自所有，外部源对本仓库只读** | 不复制外部绝对依赖进运行时代码；不擅自拷贝未锁定正文到 `src/content`、演示包或测试 fixture；MED 结论只覆盖被审对象，叙事待复核稿不得冒称 `approved`。仓库内新正式草稿路径、审校台账命名由 MED/NAR 自定且互不覆盖。 |
+| `content/packs/**`、`content/cases/**`、`src/content/formal*/**` 等首切片正式内容接入路径（尚未创建） | **未分配；ARCH-CONTENT-901 提案后由主智能体指定唯一写入者** | 须通过闸门文档五步：MED 复核锁定 → NAR 逐例映射锁定 → ARCH 新版本契约/审校字段 → 指定实现接入并保留合成/旧档隔离 → QA 独立核对。批准前禁止创建看似正式的空壳或“临时”把待审稿塞进 demo。 |
+
+**v0.10.1 守则**
+
+1. 开工先读 D-025、architecture §23、task-board §14、本节及 [内容闸门](./content-gates-slice01.md)；旧 §11 只解释 v0.10.0 历史，必须服从本节的已合入归属和 B 案。
+2. B 案属验收不变量：首次说明只出现一次且已读状态跨刷新保留；非模态、不锁焦点/滚动、可无需阅读即跳过并完成本班且只结算一次；归档可再次打开、关闭回到原阶段、不重播说明、不改三状态/历史/时钟。修改 UI 元数据结构必须版本兼容、拒绝坏形状并有回归测试。
+3. 三状态/选择/门槛/历史仍是 `src/career/slice.ts` 唯一权威，React/适配器/测试 fixture 不复制结算规则；运行数据按不可信输入校验，不输出/收集密钥或真实个人健康信息。
+4. 所有截图/报告为证据：更新需能复现命令，且不得修改旧证据。仅由 ARCH/主智能体完成最终 `npm run check`、浏览器复验、`git diff --check`、远端核验和上报；其他 Workers 返回自己的命令、结果、修改列表与未决项。

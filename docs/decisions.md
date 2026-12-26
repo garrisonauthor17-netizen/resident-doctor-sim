@@ -30,6 +30,7 @@
 | D-022 | 病例结束后的科普复盘：可选少量冷知识，通俗解释疾病/治疗理由/误区/何时求助；新病例须供稿，旧包与旧档兼容；审校状态显式呈现 | 主人追加要求 → 架构决策 | v0.9 初版强制待读历史已由 D-023 放宽；内容/审校元数据仍沿用，正式内容、编辑器、医学审校与统一门禁待后续 |
 | D-023 | 运行时补记：旧夜班科普改为结算后默认展示、可读可跳过；邀请队列不冻结状态机，保留审计计数并兼容 v0.9 强制待读旧档 | 架构决策（补记磁盘已有实现） | 已落盘并有测试；不适用于 v0.10 独立职业切片；未改正式内容或宣称完成真实浏览器全量 E2E |
 | D-024 | 职业主线可玩垂直切片：16 个合成班次、三项长期状态、确定性选择/复盘、白夜等量、跨班存档、旧夜班入口并存 | 主人追加要求 → 架构决策 | v0.10 已实现并验证；全合成占位，不接正式临床/难度/来源/科普/RNG/正式结局，不合并两套主状态 |
+| D-025 | 接入 UI 首切片 PR #1：保留纯核心与展示组件边界，由集成视图适配真实引擎事件；复盘首提示只记一次且非模态，可跳过/收起、可关档重开，不改结算与时钟；记录首切片正式内容闸门 | 主人转交 UI 交付 → 架构决策 | v0.10.1 已合并并接入主入口；全量 217 项与真实浏览器冒烟通过；正式/待审内容未接入 |
 
 ---
 
@@ -436,6 +437,26 @@
 **影响/迁移**：新增 `src/career/slice.ts`（初始基线归 ARCH，待验收交接）、`src/content/demoCareerSlicePack.ts`、`src/persistence/careerSliceSave.ts`、`src/ui/CareerSliceView.tsx`、`tests/careerSlice.test.ts`（14 项）；改 `src/ui/App.tsx`（入口、标题两档状态）、`src/styles/base.css`（career 命名空间）、`src/index.ts`（公共出口）、`package.json`/`package-lock.json`（0.10.0）；文档同步 README、architecture §22、本日志、task-board §13、ownership §11。无新依赖/外链/第三方素材，旧测试保留。`npm run check`：12 文件176项通过、Vite 64模块、dist校验通过；桌面真实浏览器冒烟完成16选择+16确认、白/夜各5、刷新恢复待确认、终点、旧入口不覆盖。该冒烟是临时验收证据，不是入库E2E。
 
 **取代/关联**：追加并落实 D-020 的可玩主流程/跨班状态要求（仅限独立合成切片，不视为整个正式主线完成）；D-019 独立内核及通用夹具继续有效；D-021 难度配置未接入本切片；D-022/D-023 科普仍仅旧夜班入口，切片 `debrief` 是职业班次复盘，不能混称科普。D-001–D-018 基座和长期原则保留。后续统一桥接、正式内容、医学审校、编辑/可访问性验收列 [task-board.md](./task-board.md) §13。
+
+---
+
+## D-025 UI 首切片整合：真实引擎适配、B 案非模态复盘与内容闸门【主人转交 UI 交付 → 架构决策 · v0.10.1 已落地】
+
+**日期/背景**：2026-12-26 晚。`resident-ui-dev` 交付分支 `feat/slice-ui-01`、提交 `aafe851979cb64d794e0baed152bed7e9d032a54`，GitHub PR #1（OPEN/MERGEABLE；相对 v0.10 核心 `e38d3dd`，36 个文件、+8024 行）包含独立展示组件 `src/ui/slice/**`、`src/styles/slice.css`、`tests/ui/slice/**` 30 项、原始 `evidence` 14 图与 `INTEGRATION.md`。主人要求在 v0.10 整合阶段审阅并实际接入，同时保留 UI 的 B 案（可跳过、首次提示仅一次、非模态、不锁焦点/滚动）与证据；同日医学/叙事又交接首切片内容，需明确已审/待审/禁止接入的边界。
+
+**决定**：
+
+1. **合入主入口并用适配层接线，不让展示组件直接操纵引擎**：ARCH 审阅后用 GitHub 合并 PR #1 到 `main`（merge commit `6db698d`，父 `e38d3dd` 与 `aafe851`），随后在 `main` 同工作区交接。保持 `src/career/slice.ts` 与职业目录为唯一纯核心；新增 `src/ui/careerSliceAdapter.ts` 只把既有读模型与确定性效果投影成 UI props；`CareerSliceView.tsx` 作为唯一集成容器负责 `act`/`commit`、存档、切阶段；`SliceWorkbench`/`SliceCaseEncounter`/`SliceEducationDebrief` 仅 props/事件，不导入内核或存储。旧 `GameState`、独立槽键、schemaVersion、16 班统计与引擎规则不改。
+2. **统一对齐 props/事件与真实状态**：外壳 HUD 从目录/排班/授权读模型取值，明确“全合成占位/规培最后一周/一线授权/逻辑时钟/历史”；遭遇以 `work-situation` 标明无患者、无诊断治疗内容，选项展示真实确定性效果并由引擎门槛锁定，`onSelect(id)` 直接调用 `resolveCareerSliceChoice`，不在 UI 复制结算或选择规则。待确认复盘用同一 `SliceEducationDebrief` 的 `framing="shift"` 呈现八字段全占位内容，明示不是旧科普、不是医学结论，不调用旧 `skipCaseEducation`。
+3. **B 案以可选、可验证的 UI 元数据持久化**：`CareerSliceState.debrief?: { introSeen: boolean; reviewOpen: boolean }` 是向后兼容的可选扩展，仍用 `schemaVersion: 1` 与同一 `career-slice-auto` 槽；v0.10 初版合法档缺该字段可读（按未看过处理，下一次状态写入补齐），非法形状或没有归档历史却标记正在回看由严格校验拒绝。新增纯幂等动作 `markCareerSliceIntroSeen`/`openCareerSliceReview`/`closeCareerSliceReview`：首次提示只说明一次，非模态、不锁焦点/滚动；点击“知道了”不结束班次；跳过/收起待确认复盘都经 `finishActiveReview` 先记录已看过再调用既有 `completeCareerSliceShift`，结算及推进时钟只发生一次；班间/终点的“再次查看”只切回看标记，不动三状态、历史、逻辑时钟或完成计数，收起返回原阶段且不重播说明。该元数据不参与门槛、效果或重放一致性。
+4. **样式隔离挂载与证据入库**：`src/main.tsx` 依次加载 `base.css`、`slice.css` 与新增的集成版式 `career-slice.css`，不直接复制整套 PR 布局覆盖旧入口，不引入外网资源、第三方素材或依赖。PR 原始 `src/ui/slice/evidence/**` 保留为组件原型证据；整合后由 ARCH 入库可重复的 `scripts/smoke-ui.mjs`（仅 Node 22 内置 WebSocket + 隔离 Edge 用户目录 + 本地预览），产出 `evidence/v0.10/` 10 张截图与报告，记录真实主入口、选后待确认、一次性提示、刷新读回、归档重开、16 班终点及 390×844 无横向溢出；不把冒烟称完整 E2E 或无障碍认证。
+5. **首切片正式内容不越过医学/叙事门禁**：同步建立 `docs/content-gates-slice01.md`。医学侧只读交接中 `approved` 的 `epilogues.json` 仅覆盖两例已审原文（内部 AI 双审；推荐急性胸痛或急性上消化道出血，首选前者），不等于叙事改稿或工程接入批准；叙事 `v1.1-cross-review-response-draft02` 仍 `draft / pending_medical_recheck`，旧“只是胃不舒服”稿禁止再用。本波不把任何正式或待审病例文案/科普贴进合成遭遇，不为赶工绑定未核对的 ID 或把医学 `approved` 转嫁给改写文本。正式接入须 MED 对齐复核、NAR 锁定映射、ARCH 新正式版本内容契约与 QA 核对，按任务板 §14 执行。
+
+**理由**：UI 组件已具备原创评审和证据，但若原样当游戏会一直停留在演示状态；另写一套界面或把结算写进 React 会形成双核心/双规则。保持纯内核 + 薄适配 + 展示层的方向，可复用 UI 并保留确定性、独立存档与旧入口回归安全。B 案是体验约定而非装饰：首次说明需可见，但不得变成模态拦截或反复打扰；归档回看不能奖励二次结算。明确内容闸门，避免医学批准边界被 UI 挂载顺带扩大。
+
+**影响/迁移**：版本 `0.10.1`（`package.json`/lock）；`src/career/slice.ts` 增可选 debrief 与三个纯动作/校验；新增纯适配器 `src/ui/careerSliceAdapter.ts`；改 `src/ui/CareerSliceView.tsx`、`src/main.tsx`、`src/ui/slice/{types,index,SliceWorkbench,SliceCaseEncounter,SliceEducationDebrief}.tsx`；新增 `src/styles/career-slice.css`、`tests/ui/careerSliceView.test.tsx`（11 项）、`scripts/smoke-ui.mjs`、`evidence/v0.10/**`、`docs/content-gates-slice01.md`。同步 README、architecture §23、task-board §14、ownership §12。`npm run check` 实测 **17 文件 217 测试通过**、生产构建与 `verify:dist` 通过；真实 Edge 冒烟 **239 检查、10 图、0 异常**。v0.10 初版独立存档/旧夜班槽无需迁移且不被新键污染；仅 UI 标记按可选字段兼容。正式病例/科普、临床/难度/工作站桥接、真实转正阶段与正式多结局仍未接入；合成复盘八字段不是医学审校产物，运行态未实现不等于医学判断。
+
+**取代/关联**：接续 D-024，不改变其纯核心/合成范围；D-024 中“冒烟临时不入库/只有确认”的初版 UI 描述由本决定取代。D-023 旧夜班可跳过规则保持并独立适用。D-021 难度暂未在切片 UI 显示。D-020/D-022 与全部基座原则保留。具体交付/后续闸门见 [content-gates-slice01.md](./content-gates-slice01.md)、[task-board.md](./task-board.md) §14、[ownership.md](./ownership.md) §12。
 
 ---
 

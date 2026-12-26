@@ -24,10 +24,13 @@ const NAV_KEYS = new Set(['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Ho
 export function SliceCaseEncounter({
   caseTitle,
   encounterLabel,
+  presentation = 'clinical-case',
   phaseLabel,
   patient,
+  situation,
   chiefComplaint,
   chiefComplaintLabel = '主诉',
+  chiefComplaintCaption = 'CHIEF CONCERN',
   infoItems,
   updates = [],
   prompt,
@@ -99,6 +102,23 @@ export function SliceCaseEncounter({
   }
 
   const reassessmentCount = updates.filter((update) => update.requiresReassessment).length;
+  const isWorkSituation = presentation === 'work-situation';
+  const summaryKicker = isWorkSituation
+    ? (situation?.kicker ?? '情境概要 · SYNTHETIC WORK CONTEXT')
+    : '患者概要 · SYNTHETIC PATIENT';
+  const summaryName = isWorkSituation
+    ? (situation?.heading ?? '合成工作情境')
+    : (patient?.displayName ?? '合成患者');
+  const summaryTags = isWorkSituation ? (situation?.tags ?? []) : (patient?.tags ?? []);
+  const summaryFacts = isWorkSituation
+    ? (situation?.facts ?? [])
+    : [
+        patient?.ageLabel ? { label: '年龄 / 阶段', value: patient.ageLabel } : null,
+        patient?.sexLabel ? { label: '性别', value: patient.sexLabel } : null,
+        patient?.visitId ? { label: '就诊号', value: patient.visitId, mono: true } : null,
+        patient?.locationLabel ? { label: '当前地点', value: patient.locationLabel } : null,
+        patient?.triageLabel ? { label: '分诊记录', value: patient.triageLabel } : null,
+      ].filter((fact): fact is { label: string; value: string; mono?: boolean } => fact !== null);
 
   return (
     <article
@@ -122,13 +142,13 @@ export function SliceCaseEncounter({
         ) : null}
       </header>
 
-      <section className="slice-patient" aria-label="患者概要">
+      <section className="slice-patient" aria-label={isWorkSituation ? '情境概要' : '患者概要'}>
         <div className="slice-patient__identity">
-          <p className="slice-kicker">患者概要 · SYNTHETIC PATIENT</p>
-          <h2 className="slice-patient__name">{patient.displayName}</h2>
-          {patient.tags && patient.tags.length > 0 ? (
-            <ul className="slice-tags" aria-label="患者标签">
-              {patient.tags.map((tag) => (
+          <p className="slice-kicker">{summaryKicker}</p>
+          <h2 className="slice-patient__name">{summaryName}</h2>
+          {summaryTags.length > 0 ? (
+            <ul className="slice-tags" aria-label={isWorkSituation ? '情境标签' : '患者标签'}>
+              {summaryTags.map((tag) => (
                 <li key={tag} className="slice-tag">
                   {tag}
                 </li>
@@ -137,36 +157,12 @@ export function SliceCaseEncounter({
           ) : null}
         </div>
         <dl className="slice-patient__facts">
-          {patient.ageLabel ? (
-            <div>
-              <dt>年龄 / 阶段</dt>
-              <dd>{patient.ageLabel}</dd>
+          {summaryFacts.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd className={fact.mono ? 'slice-mono' : undefined}>{fact.value}</dd>
             </div>
-          ) : null}
-          {patient.sexLabel ? (
-            <div>
-              <dt>性别</dt>
-              <dd>{patient.sexLabel}</dd>
-            </div>
-          ) : null}
-          {patient.visitId ? (
-            <div>
-              <dt>就诊号</dt>
-              <dd className="slice-mono">{patient.visitId}</dd>
-            </div>
-          ) : null}
-          {patient.locationLabel ? (
-            <div>
-              <dt>当前地点</dt>
-              <dd>{patient.locationLabel}</dd>
-            </div>
-          ) : null}
-          {patient.triageLabel ? (
-            <div>
-              <dt>分诊记录</dt>
-              <dd>{patient.triageLabel}</dd>
-            </div>
-          ) : null}
+          ))}
         </dl>
       </section>
 
@@ -176,7 +172,7 @@ export function SliceCaseEncounter({
             <h2 id={complaintHeadingId} className="slice-section-title">
               {chiefComplaintLabel}
             </h2>
-            <span className="slice-section-en">CHIEF CONCERN</span>
+            <span className="slice-section-en">{chiefComplaintCaption}</span>
           </div>
           <p className="slice-complaint__quote">{chiefComplaint}</p>
         </section>

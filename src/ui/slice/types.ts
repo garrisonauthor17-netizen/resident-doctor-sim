@@ -97,6 +97,8 @@ export interface SliceWorkbenchProps {
   children: ReactNode;
   /** 可选：再次查看科普复盘的入口 slot，渲染在 HUD 中。 */
   reopenSlot?: ReactNode;
+  /** 可选：由接入方注入的 HUD 附加卡片（例如职业切片的跨班次长期状态）。 */
+  hudExtra?: ReactNode;
   /** 可选：顶部退出/返回入口，由父层接管。 */
   onExit?: () => void;
   exitLabel?: string;
@@ -116,6 +118,16 @@ export interface SlicePatientSummary {
   locationLabel?: string;
   triageLabel?: string;
   tags?: string[];
+}
+
+/** 非患者的工作情境概要（例如职业切片中的合成班次遭遇）；只展示，不参与规则。 */
+export interface SliceSituationSummary {
+  /** 概要标题，例如“本班合成工作情境”。 */
+  heading: string;
+  /** 可选：概要先导标签，默认使用中性的合成工作情境标记。 */
+  kicker?: string;
+  tags?: string[];
+  facts?: Array<{ label: string; value: string; mono?: boolean }>;
 }
 
 export interface SliceCaseInfoItem {
@@ -176,12 +188,22 @@ export interface SliceCaseEncounterProps {
   caseTitle: string;
   /** 可选：标题上方的小标签。 */
   encounterLabel?: string;
+  /**
+   * 展示语域。默认 clinical-case，保留原病例/患者文案与全部既有证据；
+   * work-situation 用于不含患者的职业遭遇，改用 situation 字段与中性界面标签。
+   */
+  presentation?: 'clinical-case' | 'work-situation';
   /** 可选：当前遭遇阶段标签，例如“接诊中”“待复评”。 */
   phaseLabel?: string;
-  patient: SlicePatientSummary;
+  /** 临床病例概要；clinical-case 时必须提供。 */
+  patient?: SlicePatientSummary;
+  /** 工作情境概要；work-situation 时提供。 */
+  situation?: SliceSituationSummary;
   chiefComplaint: string;
   /** 可选：主诉区标题，默认“主诉”。 */
   chiefComplaintLabel?: string;
+  /** 可选：主诉区英文小标，默认“CHIEF CONCERN”。 */
+  chiefComplaintCaption?: string;
   infoItems: SliceCaseInfoItem[];
   updates?: SliceCaseUpdate[];
   /** 当前决策提示语。 */
@@ -243,6 +265,11 @@ export interface SliceEducationContent {
 
 export interface SliceEducationDebriefProps {
   education: SliceEducationContent;
+  /**
+   * 展示语域。case=原病例科普复盘，默认值，保持原证据与所有文案；
+   * shift=班次复盘（可承载非患者的合成占位内容，不称为正式科普）。
+   */
+  framing?: 'case' | 'shift';
   /** 可选：对应病例标题（展示追溯信息，不参与审校状态判断）。 */
   caseTitle?: string;
   /** 可选：上下文标签，例如“第 1 夜 · 占位病例 01”。 */

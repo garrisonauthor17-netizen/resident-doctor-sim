@@ -1,34 +1,52 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   CAREER_SLICE_AUTO_SLOT,
   CAREER_SLICE_STAT_KEYS,
   CAREER_SLICE_STAT_LABELS,
   buildCareerTimeline,
+  closeCareerSliceReview,
   completeCareerSliceShift,
   createCareerSliceSession,
   demoCareerCatalog,
   demoCareerSlicePack,
   getCareerPracticeOverview,
-  getCareerSliceChoiceAvailability,
   getCareerSliceEncounter,
+  markCareerSliceIntroSeen,
+  openCareerSliceReview,
   parseCareerSliceSave,
   resolveCareerSliceChoice,
   serializeCareerSliceSave,
   startCareerSliceShift,
+  type CareerPracticeOverview,
   type CareerSliceChoice,
-  type CareerSliceEncounter,
   type CareerSliceHistoryRecord,
-  type CareerSlicePhase,
-  type CareerSliceStatKey,
   type CareerSliceState,
+  type CareerSliceStats,
   type SaveStore,
-  type ShiftKind,
 } from '../index';
+import {
+  CAREER_SLICE_KIND_LABELS,
+  buildCareerSliceAuthorization,
+  buildCareerSliceClock,
+  buildCareerSliceEducationContent,
+  buildCareerSliceEncounterProps,
+  buildCareerSliceIdentity,
+  buildCareerSliceShiftContext,
+  careerSliceShiftNumber,
+} from './careerSliceAdapter';
+import { SliceCaseEncounter } from './slice/SliceCaseEncounter';
+import { SliceEducationDebrief } from './slice/SliceEducationDebrief';
+import { SliceWorkbench } from './slice/SliceWorkbench';
+import type { SliceCaseOption } from './slice/types';
 
 /**
- * v0.10 职业主线垂直切片的专用界面（ARCH，D-024）。
- * 它只消费 career/slice + career 内核的纯投影；不读取临床参考内核，
- * 不把夜班引擎的“必读复盘”或结局规则偷偷套到职业切片上。
+ * v0.10 职业主线垂直切片入口（ARCH，D-025）。
+ *
+ * 主区域使用 resident-ui-dev 的 SliceWorkbench / SliceCaseEncounter / SliceEducationDebrief；
+ * 状态只来自 career/slice 纯函数。此为全合成职业试玩，不含患者与医学内容：
+ * - 白班与夜班同等推进，急诊为主轴、多科室轮转；
+ * - 每个班次：开始 → 一次合成选择（立即确定性结算）→ 非模态复盘（可跳过）→ 确认后归档并推进；
+ * - 首次复盘提示、已确认/跳过与主动“再次查看”通过 debrief 字段存入独立自动存档。
  */
 interface CareerSliceViewProps {
   store: SaveStore | null;
@@ -43,32 +61,21 @@ interface SliceBoot {
 }
 
 const timeline = buildCareerTimeline(demoCareerCatalog);
-const practice = getCareerPracticeOverview(demoCareerCatalog);
 
-const PHASE_LABELS: Record<CareerSlicePhase, string> = {
-  'between-shifts': '班次之间',
-  decision: '等待选择',
-  debrief: '待确认复盘',
-  finished: '切片完成',
-};
+function requirePractice(): CareerPracticeOverview {
+  const value = getCareerPracticeOverview(demoCareerCatalog);
+  if (!value) throw new Error('演示职业目录缺少 practice 声明。');
+  return value;
+}
 
-const KIND_LABELS: Record<ShiftKind, string> = {
-  day: '白班',
-  outpatient: '门诊',
-  'ward-round': '查房',
-  emergency: '急诊',
-  'on-duty': '值班',
-  night: '夜班',
-  handover: '交接',
-  rest: '休息',
-  teaching: '教学',
-  other: '其他',
-};
+const practice = requirePractice();
+const TOTAL_SHIFTS = timeline.length;
+const ANCHOR_DEPARTMENT_ID = practice.shiftPolicy.anchorDepartmentId;
 
-const STAT_HINTS: Record<CareerSliceStatKey, string> = {
-  trust: '同组愿意协作与交托的占位测量，达到部分门槛后才可选对应做法。',
-  reputation: '他人眼中可靠与担当的占位测量，不等同于真实考核成绩。',
-  fatigue: '跨班次累积的消耗占位；疲劳越高，部分硬撑式选择会锁住。',
+const STAT_HINTS: Record<(typeof CAREER_SLICE_STAT_KEYS)[number], string> = {
+  trust: '同组愿意协作与交托的合成占位；只由所选的合成方案改变。',
+  reputation: '他人眼中可靠与担当的合成占位；不等同于真实考核成绩。',
+  fatigue: '跨班次累积的耗占位；部分硬撑式选项会被当前数值锁住。',
 };
 
 function errorText(error: unknown): string {
@@ -107,38 +114,64 @@ function loadBoot(store: SaveStore | null): SliceBoot {
   }
 }
 
-function StatMeter(props: { stat: CareerSliceStatKey; value: number }) {
+function choiceOf(choiceId: string | null, choices: CareerSliceChoice[]): CareerSliceChoice | null {
+  if (choiceId === null) return null;
+  return choices.find((choice) => choice.id === choiceId) ?? null;
+}
+
+function StatMeter(props: { stat: (typeof CAREER_SLICE_STAT_KEYS)[number]; value: number }) {
   const label = CAREER_SLICE_STAT_LABELS[props.stat];
+  const width = Math.min(100, Math.max(0, props.value));
   return (
-    <div className="meter">
-      <div className="meter__label">
+    <div className="career-hud-stat" data-stat={props.stat}>
+      <div className="career-hud-stat__head">
         <span>{label}</span>
-        <span className="meter__value">
-          {props.value}
+        <span className="career-hud-stat__value">
+          <strong>{props.value}</strong>
           <small> / 100</small>
         </span>
       </div>
       <div
-        className="meter__track"
+        className="career-hud-stat__track"
         role="progressbar"
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={props.value}
       >
-        <div className={`meter__fill meter__fill--${props.stat}`} style={{ width: `${props.value}%` }} />
+        <span className={`career-hud-stat__fill career-hud-stat__fill--${props.stat}`} style={{ width: `${width}%` }} />
       </div>
-      <p className="meter__hint">{STAT_HINTS[props.stat]}</p>
+      <p className="career-hud-stat__hint">{STAT_HINTS[props.stat]}</p>
     </div>
   );
 }
 
-function DeltaSummary(props: { choice: CareerSliceChoice }) {
+function CareerStatsHud(props: { stats: CareerSliceStats }) {
   return (
-    <ul className="career-delta" aria-label="本次选择的确定性状态变化">
-      {CAREER_SLICE_STAT_KEYS.map((key) => {
-        const value = props.choice.effects[key] ?? 0;
-        if (value === 0) return null;
+    <section className="slice-hud__card career-hud-stats" aria-labelledby="career-long-term-state-heading">
+      <div className="slice-hud__head">
+        <h2 id="career-long-term-state-heading">长期状态</h2>
+        <span className="slice-hud__stamp">跨班次保留</span>
+      </div>
+      {CAREER_SLICE_STAT_KEYS.map((key) => (
+        <StatMeter key={key} stat={key} value={props.stats[key]} />
+      ))}
+      <p className="career-hud-stats__note">
+        三项均为合成占位的 0–100 整数测量，只由已选方案确定性改变；不代表真实心理测评、职业考核或健康指标。
+      </p>
+    </section>
+  );
+}
+
+function DeltaChips(props: { delta: CareerSliceStats }) {
+  const changed = CAREER_SLICE_STAT_KEYS.filter((key) => props.delta[key] !== 0);
+  if (changed.length === 0) {
+    return <p className="career-delta-empty">本次选择未改变长期状态。</p>;
+  }
+  return (
+    <ul className="career-delta-chips" aria-label="已落盘的长期状态变化">
+      {changed.map((key) => {
+        const value = props.delta[key];
         return (
           <li key={key} data-stat={key} data-direction={value > 0 ? 'up' : 'down'}>
             <span>{CAREER_SLICE_STAT_LABELS[key]}</span>
@@ -153,41 +186,51 @@ function DeltaSummary(props: { choice: CareerSliceChoice }) {
   );
 }
 
-function choiceLabel(encounter: CareerSliceEncounter | undefined, choiceId: string): string {
-  return encounter?.choices.find((choice) => choice.id === choiceId)?.label ?? choiceId;
+function CareerHistory(props: { history: CareerSliceHistoryRecord[] }) {
+  return (
+    <ol className="career-record-list" aria-label="已完成班次记录">
+      {[...props.history].reverse().map((record) => {
+        const shift = timeline[record.shiftIndex];
+        if (!shift) return null;
+        const encounter = getCareerSliceEncounter(demoCareerSlicePack, record.shiftTemplateId);
+        const choice = choiceOf(record.choiceId, encounter.choices);
+        return (
+          <li key={record.shiftIndex} data-shift-index={record.shiftIndex}>
+            <div className="career-record__meta">
+              <span>
+                #{String(record.shiftIndex + 1).padStart(2, '0')} · {CAREER_SLICE_KIND_LABELS[shift.kind]} · {shift.departmentLabel}
+              </span>
+              <span>{careerSliceShiftNumber(shift.index, TOTAL_SHIFTS)}</span>
+            </div>
+            <strong>{encounter.title}</strong>
+            <p>你的选择：{choice?.label ?? record.choiceId}</p>
+            {choice ? <p className="career-record__outcome">{choice.outcome}</p> : null}
+            <div className="career-record__delta">
+              <span>确定性结算</span>
+              <DeltaChips delta={record.delta} />
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
 }
 
-function HistoryList(props: {
-  history: CareerSliceHistoryRecord[];
-  count: number;
-}) {
-  if (props.history.length === 0) {
-    return <p className="save-hint">还没有结束的班次。第一班完成后，选择与结果会留在这里，成为跨班次记录。</p>;
-  }
+function SliceMessages(props: { notice: string | null; errors: string[] }) {
+  if (!props.notice && props.errors.length === 0) return null;
   return (
-    <div className="career-history-wrap">
-      <ol className="career-history" aria-label="已完成班次记录">
-        {[...props.history].reverse().map((record) => {
-          const shift = timeline[record.shiftIndex];
-          if (!shift) return null;
-          const encounter = getCareerSliceEncounter(demoCareerSlicePack, record.shiftTemplateId);
-          const choice = encounter.choices.find((candidate) => candidate.id === record.choiceId);
-          return (
-            <li key={record.shiftIndex}>
-              <div className="career-history__meta">
-                <span>
-                  #{String(record.shiftIndex + 1).padStart(2, '0')} · {KIND_LABELS[shift.kind]}
-                </span>
-                <span>{shift.departmentLabel}</span>
-              </div>
-              <strong>{encounter.title}</strong>
-              <p>{choiceLabel(encounter, record.choiceId)}</p>
-              {choice ? <small>{choice.outcome}</small> : null}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="save-hint">已保存 {props.count} 个已结束班次的确定性记录。</p>
+    <div className="career-slice-messages" aria-live="polite">
+      {props.errors.length > 0 ? (
+        <div className="career-slice-messages__errors" role="alert">
+          <strong>操作未完成</strong>
+          <ul>
+            {props.errors.map((message, index) => (
+              <li key={`${index}-${message}`}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {props.notice ? <p className="career-slice-messages__notice">{props.notice}</p> : null}
     </div>
   );
 }
@@ -226,391 +269,426 @@ export function CareerSliceView(props: CareerSliceViewProps) {
     }
   }
 
-  function act(action: (current: CareerSliceState) => CareerSliceState, note: string): void {
-    if (!session) return;
+  function act(action: (current: CareerSliceState) => CareerSliceState, note: string): boolean {
+    if (!session) return false;
     try {
       const next = action(session);
       commit(next, note);
+      return true;
     } catch (error) {
       setErrors([errorText(error)]);
+      return false;
     }
   }
 
   if (!session) {
     return (
-      <div className="app-shell career-slice">
-        <header className="topbar">
-          <button type="button" className="brand" onClick={props.onExit}>
-            <span className="brand__mark" aria-hidden="true">
-              R/
-            </span>
-            <span>
-              <strong>规培医生</strong>
-              <small>RESIDENT DOCTOR SIMULATOR · DEV BUILD</small>
-            </span>
-          </button>
-          <div className="topbar__meta">
-            <span className="dev-tag">职业主线试玩切片 · 全合成占位</span>
-          </div>
-        </header>
-
-        <main className="career-intro">
-          <p className="kicker">FINAL RESIDENCY WEEK · PLAYABLE CAREER SLICE</p>
-          <h1>
-            规培最后一周，
-            <br />
-            从第一班开始。
-          </h1>
-          <p className="career-intro__lead">
-            你即将转为正式医师。接下来是 {timeline.length} 个白班、夜班与轮转班次：每班做一次合成占位选择，查看确定性结果，确认复盘后进入下一班。三项长期状态会跨班次保留，并随存档一起延续。
-          </p>
-          <div className="phase-note" role="note">
-            <strong>可玩的是工程流程，不是正式病例或医学内容</strong>
-            <span>{demoCareerSlicePack.disclaimer}</span>
-          </div>
-          {errors.length > 0 ? (
-            <div className="alert alert--error" role="alert">
-              <strong>未能读取职业切片存档：</strong>
-              <ul>
-                {errors.map((message) => (
-                  <li key={message}>{message}</li>
-                ))}
-              </ul>
+      <div className="slice-shell career-slice-boot" data-slice-phase="boot">
+        <section className="slice-summary career-slice-boot__card" aria-labelledby="career-slice-boot-title">
+          <header className="slice-summary__head">
+            <p className="slice-kicker">FINAL RESIDENCY WEEK · 规培最后一周</p>
+            <div className="slice-summary__titleline">
+              <h1 id="career-slice-boot-title" className="slice-summary__title">
+                规培最后一周，从第一班开始。
+              </h1>
+              <span className="slice-tag slice-tag--amber">全合成占位</span>
             </div>
-          ) : null}
-          {notice ? <p className="status-line">{notice}</p> : null}
-          <div className="career-intro__actions">
-            <button type="button" className="btn btn--primary" onClick={startNew}>
-              {errors.length > 0 ? '开始新的切片（覆盖无法读取的存档）' : '开始规培最后一周'}
-              <span aria-hidden="true">→</span>
+            <p className="slice-summary__lead">
+              你是正处在规培最后一周的住院医师，马上要转为正式医师。接下来试玩 16 个全合成占位班次：
+              白班与夜班同等重要，以急诊科为主轴，依次轮转六个科室。选择在授权范围内的一线工作取舍，结果由你确认。
+            </p>
+          </header>
+
+          <div className="career-boot-facts">
+            <div>
+              <span>职业阶段</span>
+              <strong>{practice.phaseLabel} → {practice.nextRoleLabel}</strong>
+            </div>
+            <div>
+              <span>当前授权</span>
+              <strong>{practice.authorization.label}</strong>
+            </div>
+            <div>
+              <span>排班结构</span>
+              <strong>16 班次 · 白班 5 / 夜班 5 · 急诊主轴</strong>
+            </div>
+          </div>
+
+          <div className="slice-summary__actions">
+            <button type="button" className="slice-btn slice-btn--primary" data-slice-action="start-new" onClick={startNew}>
+              开始规培最后一周
+              <span aria-hidden="true"> →</span>
             </button>
-            <button type="button" className="btn btn--ghost" onClick={props.onExit}>
+            <button type="button" className="slice-btn slice-btn--ghost" onClick={props.onExit}>
               返回标题
             </button>
           </div>
-          <p className="save-hint">
-            职业切片使用独立自动存档位；不会覆盖或读取早期夜班占位切片的存档。当前版本只支持本机存储。
+          <SliceMessages notice={notice} errors={errors} />
+          <p className="slice-summary__note">
+            当前只开放早期合成夜班兼容切片与职业主线合成切片；这不是正式剧情或医学模拟。
+            职业切片使用独立自动存档，不读取或覆盖旧夜班切片。初期规培受监督仅是前史与权限对照，当前阶段在授权范围内承担一线工作。
           </p>
-        </main>
+        </section>
       </div>
     );
   }
 
-  const active = session.career.activeShift;
-  const focusIndex = active ? active.shiftIndex : session.career.nextShiftIndex;
-  const currentShift = timeline[focusIndex] ?? null;
-  const encounter = currentShift
-    ? getCareerSliceEncounter(demoCareerSlicePack, currentShift.shiftTemplateId)
-    : null;
-  const pendingChoice =
-    session.phase === 'debrief' && encounter && session.pendingChoiceId
-      ? encounter.choices.find((choice) => choice.id === session.pendingChoiceId) ?? null
-      : null;
-  const done = session.history.length;
-  const completedTimeline = timeline.slice(0, done);
-  const dayDone = completedTimeline.filter((shift) => shift.kind === 'day').length;
-  const nightDone = completedTimeline.filter((shift) => shift.kind === 'night').length;
-  const currentStep = session.phase === 'finished' ? timeline.length : Math.min(timeline.length, done + 1);
+  const { career, stats, phase, history } = session;
+  const activeReview = phase === 'debrief' && career.activeShift !== null;
+  const reviewingArchive =
+    (phase === 'between-shifts' || phase === 'finished') &&
+    career.activeShift === null &&
+    history.length > 0 &&
+    session.debrief?.reviewOpen === true;
+  const canReopen =
+    history.length > 0 &&
+    (phase === 'between-shifts' || phase === 'finished') &&
+    career.activeShift === null;
 
-  return (
-    <div className="app-shell career-slice">
-      <header className="topbar">
-        <button type="button" className="brand" onClick={props.onExit}>
-          <span className="brand__mark" aria-hidden="true">
-            R/
-          </span>
-          <span>
-            <strong>规培医生</strong>
-            <small>RESIDENT DOCTOR SIMULATOR · CAREER SLICE</small>
-          </span>
-        </button>
-        <div className="topbar__meta">
-          <span className="dev-tag">职业主线试玩切片 · 全合成占位</span>
-          <span className="phase-pill">
-            <i aria-hidden="true" />
-            {PHASE_LABELS[session.phase]}
-          </span>
-        </div>
-      </header>
+  const lastRecord = history.length > 0 ? history[history.length - 1] : null;
+  let displayShift = timeline[Math.min(career.nextShiftIndex, TOTAL_SHIFTS - 1)];
+  if (reviewingArchive && lastRecord) {
+    displayShift = timeline[lastRecord.shiftIndex];
+  } else if (career.activeShift) {
+    displayShift = timeline[career.activeShift.shiftIndex];
+  } else if (phase === 'finished') {
+    displayShift = timeline[TOTAL_SHIFTS - 1];
+  }
 
-      <div className="run-strip career-run-strip">
-        <div>
-          <span>{active ? '正在进行 / 待确认' : session.phase === 'finished' ? '切片终点' : '下一班预览'}</span>
-          <strong>{currentShift ? `${currentShift.label} · ${currentShift.departmentLabel}` : '排班已走完'}</strong>
-        </div>
-        <div className="beat-indicator" aria-label="职业切片班次进度">
-          <span>最后一周排班进度</span>
-          <strong>
-            {session.phase === 'finished' ? timeline.length : currentStep} / {timeline.length} ·{' '}
-            {currentShift ? KIND_LABELS[currentShift.kind] : '切片终点'}
-          </strong>
-          <div className="beat-track" aria-hidden="true">
-            {timeline.map((shift, index) => (
-              <i
-                key={shift.index}
-                data-kind={shift.kind}
-                data-state={index < done ? 'done' : index === focusIndex && session.phase !== 'finished' ? 'current' : 'todo'}
-              />
-            ))}
+  const archivedShift = reviewingArchive && lastRecord ? timeline[lastRecord.shiftIndex] : null;
+  if (!displayShift) {
+    throw new Error('演示职业目录没有可显示的班次。');
+  }
+
+  let elapsedMinutes: number;
+  if (reviewingArchive || phase === 'finished') {
+    elapsedMinutes = displayShift.durationMinutes;
+  } else if (career.activeShift) {
+    elapsedMinutes = career.logicalMinute - career.activeShift.startedAtMinute;
+  } else {
+    elapsedMinutes = Math.max(0, career.logicalMinute - displayShift.startMinute);
+  }
+
+  const identityBase = buildCareerSliceIdentity(practice, phase);
+  const identity = reviewingArchive && lastRecord
+    ? {
+        ...identityBase,
+        phaseLabel: `${practice.phaseLabel} · 回看第 ${String(lastRecord.shiftIndex + 1).padStart(2, '0')} 班复盘`,
+      }
+    : identityBase;
+  const shiftContext = buildCareerSliceShiftContext(displayShift, TOTAL_SHIFTS, {
+    isAnchorDepartment: displayShift.departmentId === ANCHOR_DEPARTMENT_ID,
+    archivedReview: reviewingArchive,
+    completed: phase === 'finished',
+  });
+  const clock = buildCareerSliceClock(displayShift, elapsedMinutes);
+
+  function selectOption(option: SliceCaseOption): void {
+    if (!session || session.phase !== 'decision') return;
+    act(
+      (current) => resolveCareerSliceChoice(current, demoCareerSlicePack, demoCareerCatalog, option.id),
+      '选择已按合成效果结算，等待你确认复盘',
+    );
+  }
+
+  function beginShift(): void {
+    if (!session || session.phase !== 'between-shifts') return;
+    act((current) => startCareerSliceShift(current, demoCareerSlicePack, demoCareerCatalog), '本班已开始等待选择');
+  }
+
+  function acknowledgeIntro(): void {
+    if (!session) return;
+    act(
+      (current) => markCareerSliceIntroSeen(current, demoCareerSlicePack, demoCareerCatalog),
+      '已记录首次复盘提示已确认，本班仍等待确认',
+    );
+  }
+
+  function finishActiveReview(endTitle: string): void {
+    if (!session || session.phase !== 'debrief') return;
+    act(
+      (current) =>
+        completeCareerSliceShift(
+          markCareerSliceIntroSeen(current, demoCareerSlicePack, demoCareerCatalog),
+          demoCareerSlicePack,
+          demoCareerCatalog,
+        ),
+      endTitle,
+    );
+  }
+
+  function reopenArchivedReview(): void {
+    if (!session) return;
+    act(
+      (current) => openCareerSliceReview(current, demoCareerSlicePack, demoCareerCatalog),
+      '已打开上一班的归档复盘，不推进时钟',
+    );
+  }
+
+  function closeArchivedReview(): void {
+    if (!session) return;
+    act(
+      (current) => closeCareerSliceReview(current, demoCareerSlicePack, demoCareerCatalog),
+      '已收起归档复盘，保留当前进度',
+    );
+  }
+
+  let mainContent: ReactNode;
+  let reviewMode: 'active' | 'archived' | null = null;
+  let visiblePhase: string = phase;
+
+  if (phase === 'decision' && career.activeShift) {
+    const encounter = getCareerSliceEncounter(demoCareerSlicePack, displayShift.shiftTemplateId);
+    mainContent = (
+      <SliceCaseEncounter
+        {...buildCareerSliceEncounterProps(session, demoCareerSlicePack, encounter, {
+          shift: displayShift,
+          total: TOTAL_SHIFTS,
+          isAnchorDepartment: displayShift.departmentId === ANCHOR_DEPARTMENT_ID,
+          practice,
+        })}
+        onSelect={selectOption}
+      />
+    );
+  } else if (activeReview && career.activeShift) {
+    reviewMode = 'active';
+    const encounter = getCareerSliceEncounter(demoCareerSlicePack, displayShift.shiftTemplateId);
+    const choice = choiceOf(session.pendingChoiceId, encounter.choices);
+    if (!choice) throw new Error('当前待确认复盘缺少对应的合成选择。');
+    const introSeen = session.debrief?.introSeen ?? false;
+    mainContent = (
+      <SliceEducationDebrief
+        framing="shift"
+        education={buildCareerSliceEducationContent(encounter, choice)}
+        caseTitle={encounter.title}
+        contextLabel={`第 ${careerSliceShiftNumber(displayShift.index, TOTAL_SHIFTS)} 班 · ${displayShift.departmentLabel} · ${CAREER_SLICE_KIND_LABELS[displayShift.kind]} · 已结算待确认`}
+        introSeen={introSeen}
+        onIntroSeen={acknowledgeIntro}
+        onSkip={() => finishActiveReview('已跳过逐项阅读并确认结束本班')}
+        skipLabel="跳过复盘，完成本班"
+        onCollapse={() => finishActiveReview('已收起复盘并确认结束本班')}
+        collapseLabel="收起复盘，完成本班"
+      />
+    );
+  } else if (reviewingArchive && archivedShift && lastRecord) {
+    reviewMode = 'archived';
+    visiblePhase = 'archive-review';
+    const encounter = getCareerSliceEncounter(demoCareerSlicePack, lastRecord.shiftTemplateId);
+    const choice = choiceOf(lastRecord.choiceId, encounter.choices);
+    if (!choice) throw new Error('归档班次记录缺少对应的合成选择。');
+    mainContent = (
+      <SliceEducationDebrief
+        framing="shift"
+        education={buildCareerSliceEducationContent(encounter, choice)}
+        caseTitle={encounter.title}
+        contextLabel={`已归档 · 第 ${careerSliceShiftNumber(archivedShift.index, TOTAL_SHIFTS)} 班 · ${archivedShift.departmentLabel} · ${CAREER_SLICE_KIND_LABELS[archivedShift.kind]} · 再次查看`}
+        introSeen={session.debrief?.introSeen ?? true}
+        onIntroSeen={acknowledgeIntro}
+        onSkip={closeArchivedReview}
+        skipLabel={phase === 'finished' ? '关闭复盘，回到切片终点' : '关闭复盘，返回班次之间'}
+        onCollapse={closeArchivedReview}
+        collapseLabel="收起归档复盘"
+      />
+    );
+  } else if (phase === 'finished') {
+    const dayCount = history.filter((record) => timeline[record.shiftIndex]?.kind === 'day').length;
+    const nightCount = history.filter((record) => timeline[record.shiftIndex]?.kind === 'night').length;
+    mainContent = (
+      <section className="slice-summary career-summary" aria-labelledby="career-finished-title" data-slice-phase="finished">
+        <header className="slice-summary__head">
+          <p className="slice-kicker">SLICE COMPLETE · OPEN PROTOTYPE ENDING · 规培最后一周</p>
+          <div className="slice-summary__titleline">
+            <h1 id="career-finished-title" className="slice-summary__title">
+              {TOTAL_SHIFTS} 个班次走完了，白班与夜班都算数。
+            </h1>
+            <span className="slice-tag slice-tag--mint">合成试玩终点</span>
           </div>
-          <small>白班与夜班同等计入 · 按轨道逐班推进</small>
-        </div>
-        <dl>
+          <p className="slice-summary__lead">
+            你走完了这条试玩排班：急诊为主轴，多个科室轮转，白班和夜班留下同等份量的记录。规培最后一周就此翻页，
+            但这里不宣布唯一固定的正式结局，也不替你写好转正之后的故事——正式主线、病例、关系与多种收束仍由后续内容接入。
+          </p>
+        </header>
+
+        <dl className="career-result-grid" aria-label="职业切片合成结果概览">
           <div>
             <dt>已结束班次</dt>
-            <dd>{String(done).padStart(2, '0')}</dd>
+            <dd>{history.length} / {TOTAL_SHIFTS}</dd>
           </div>
           <div>
-            <dt>已完成白班</dt>
-            <dd>{dayDone}</dd>
+            <dt>白班 / 夜班</dt>
+            <dd>{dayCount} / {nightCount}</dd>
           </div>
           <div>
-            <dt>已完成夜班</dt>
-            <dd>{nightDone}</dd>
+            <dt>团队信任</dt>
+            <dd>{stats.trust} / 100</dd>
           </div>
           <div>
-            <dt>已做选择</dt>
-            <dd>{done}</dd>
+            <dt>职业声誉</dt>
+            <dd>{stats.reputation} / 100</dd>
+          </div>
+          <div>
+            <dt>疲劳</dt>
+            <dd>{stats.fatigue} / 100</dd>
           </div>
         </dl>
-      </div>
 
-      {errors.length > 0 ? (
-        <div className="alert alert--error" role="alert">
-          <strong>操作未生效，当前进度保持不变：</strong>
-          <ul>
-            {errors.map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      <main className="play-layout career-play-layout">
-        <div className="stage">
-          {session.phase === 'between-shifts' && currentShift && encounter ? (
-            <article className="event-card career-card" key={`between-${currentShift.index}`}>
-              <div className="event-card__meta">
-                <span>SHIFT {String(currentShift.index + 1).padStart(2, '0')} / {timeline.length} · BETWEEN SHIFTS</span>
-                <span>{currentShift.stageLabel} · {currentShift.departmentLabel}</span>
-              </div>
-              <h1>{currentShift.label}</h1>
-              <p className="event-card__body">
-                {currentShift.rotationLabel}的这一班已排入你的最后一周。下一班开始时，你会面对一份完全合成的占位遭遇；先看清楚班次类型，再决定如何分配自己的精力。
-              </p>
-              <dl className="career-brief">
-                <div>
-                  <dt>班次类型</dt>
-                  <dd>{KIND_LABELS[currentShift.kind]}</dd>
-                </div>
-                <div>
-                  <dt>科室 / 阶段</dt>
-                  <dd>{currentShift.departmentLabel} · {currentShift.stageLabel}</dd>
-                </div>
-                <div>
-                  <dt>计划时长</dt>
-                  <dd>{Math.round(currentShift.durationMinutes / 60)} 小时（占位）</dd>
-                </div>
-                <div>
-                  <dt>当前授权</dt>
-                  <dd>{practice?.authorization.label ?? '规培末期 · 一线授权内工作'}</dd>
-                </div>
-              </dl>
-              <div className="career-decision-actions">
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  onClick={() => act((current) => startCareerSliceShift(current, demoCareerSlicePack, demoCareerCatalog), '本班已开始，等待你的选择')}
-                >
-                  开始本班次
-                  <span aria-hidden="true">→</span>
-                </button>
-                <span className="save-hint">开始后逻辑时钟停留本班起点；确认复盘时再推进并结束本班。</span>
-              </div>
-              <p className="event-card__foot">本班遭遇标题预告：{encounter.title}。这是占位试玩流程，不提供真实临床任务或医学结论。</p>
-            </article>
-          ) : null}
-
-          {session.phase === 'decision' && currentShift && encounter ? (
-            <article className="event-card career-card" key={`decision-${currentShift.index}`}>
-              <div className="event-card__meta">
-                <span>CAREER ENCOUNTER · SYNTHETIC PLACEHOLDER · {encounter.id}</span>
-                <span>{KIND_LABELS[currentShift.kind]} · {currentShift.departmentLabel}</span>
-              </div>
-              <h1>{encounter.title}</h1>
-              <p className="event-card__body">{encounter.body}</p>
-              <div className="choices-heading">
-                <span>你的决定</span>
-                <small>确定性占位结果 · 门槛只读当前状态，不做随机惩罚</small>
-              </div>
-              <ol className="choices">
-                {encounter.choices.map((choice, index) => {
-                  const availability = getCareerSliceChoiceAvailability(session.stats, choice);
-                  return (
-                    <li key={choice.id}>
-                      <button
-                        type="button"
-                        className="choice career-choice"
-                        disabled={!availability.available}
-                        title={availability.available ? undefined : availability.unmet.join('；')}
-                        onClick={() => act((current) => resolveCareerSliceChoice(current, demoCareerSlicePack, demoCareerCatalog, choice.id), '选择已结算，等待确认复盘')}
-                      >
-                        <span className="choice__index">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="career-choice__text">
-                          <span className="choice__label">{choice.label}</span>
-                          {choice.detail ? <small className="career-choice__detail">{choice.detail}</small> : null}
-                          {!availability.available ? (
-                            <small className="career-choice__locked">当前不可选：{availability.unmet.join('；')}</small>
-                          ) : null}
-                        </span>
-                        <span className="choice__state">{availability.available ? '选择 →' : '未满足门槛'}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-              <p className="event-card__foot">选择会立即结算长期状态并写入自动存档；你还需要在复盘页明确确认，才会结束本班并推进排班。</p>
-            </article>
-          ) : null}
-
-          {session.phase === 'debrief' && currentShift && encounter && pendingChoice ? (
-            <article className="event-card career-card career-card--debrief" key={`debrief-${currentShift.index}`}>
-              <div className="event-card__meta">
-                <span>SHIFT DEBRIEF · 等待确认 · {encounter.id}</span>
-                <span>{currentShift.label}</span>
-              </div>
-              <p className="kicker career-debrief__kicker">本班占位复盘</p>
-              <h1>{pendingChoice.label}</h1>
-              <p className="event-card__body">{pendingChoice.outcome}</p>
-              <div className="career-result">
-                <div className="career-result__heading">
-                  <span>确定性结算</span>
-                  <small>结果仅来自你的选择；没有骰子、随机失误或隐藏惩罚。</small>
-                </div>
-                <DeltaSummary choice={pendingChoice} />
-                <p className="save-hint">
-                  长期状态已更新并写入存档。确认复盘前，逻辑时钟仍停在起点，本班尚未计入已完成班次与累计次数。
-                </p>
-              </div>
-              <div className="career-decision-actions">
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  onClick={() => act((current) => completeCareerSliceShift(current, demoCareerSlicePack, demoCareerCatalog), '已确认复盘，本班结束并推进到下一班')}
-                >
-                  {done + 1 >= timeline.length ? '确认复盘，走完最后一周 →' : '确认复盘，结束本班 →'}
-                </button>
-              </div>
-              <p className="event-card__foot">这里是职业切片的合成结算页，不是正式病例科普或医学结论，也不声称提供真实医院制度。</p>
-            </article>
-          ) : null}
-
-          {session.phase === 'finished' ? (
-            <article className="event-card career-card career-card--finished">
-              <div className="event-card__meta">
-                <span>SLICE COMPLETE · OPEN PROTOTYPE ENDING</span>
-                <span>{practice?.phaseLabel} → {practice?.nextRoleLabel}</span>
-              </div>
-              <p className="kicker career-debrief__kicker">规培最后一周 · 合成试玩终点</p>
-              <h1>{timeline.length} 个班次走完了，白班与夜班都算数。</h1>
-              <p className="event-card__body">
-                你走完了这条试玩排班：急诊为主轴，多个科室轮转，白班和夜班留下同等份量的记录。最后一周就此翻页，但这里不宣布唯一固定的正式结局，也不替你写好转正之后的故事——正式主线、病例、关系与多种收束仍由后续内容接入。
-              </p>
-              <dl className="career-final-stats">
-                <div>
-                  <dt>已结束班次</dt>
-                  <dd>{done} / {timeline.length}</dd>
-                </div>
-                <div>
-                  <dt>白班 / 夜班</dt>
-                  <dd>{dayDone} / {nightDone}</dd>
-                </div>
-                {CAREER_SLICE_STAT_KEYS.map((key) => (
-                  <div key={key}>
-                    <dt>{CAREER_SLICE_STAT_LABELS[key]}</dt>
-                    <dd>{session.stats[key]}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="career-decision-actions">
-                <button type="button" className="btn btn--primary" onClick={startNew}>
-                  重新开始最后一周
-                  <span aria-hidden="true">↻</span>
-                </button>
-                <button type="button" className="btn btn--ghost" onClick={props.onExit}>
-                  返回标题（保留本局档案）
-                </button>
-              </div>
-              <p className="event-card__foot">重新开始会用新一局的初始状态覆盖本切片的自动存档，不会影响旧夜班切片存档。当前原型不包含正式结局、真实病例或医学结论。</p>
-            </article>
-          ) : null}
-
-          {!currentShift && session.phase !== 'finished' ? (
-            <div className="alert alert--error" role="alert">没有可显示的排班班次；请返回标题后重试。</div>
-          ) : null}
-
-          {notice ? <p className="status-line status-line--run">{notice}</p> : null}
-          <div className="run-actions">
-            <button type="button" className="btn btn--text" onClick={props.onExit}>
-              ← 返回标题（保留职业切片进度）
+        <div className="slice-summary__actions">
+          <button type="button" className="slice-btn slice-btn--primary" data-slice-action="restart" onClick={startNew}>
+            重新开始最后一周
+            <span aria-hidden="true"> ↺</span>
+          </button>
+          {canReopen ? (
+            <button type="button" className="slice-btn slice-btn--ghost" data-slice-action="reopen-inline" onClick={reopenArchivedReview}>
+              再次查看上轮复盘
             </button>
-            <span>职业主线试玩切片 · 独立本地自动存档 · 不读取旧夜班进度</span>
-          </div>
+          ) : null}
         </div>
+        <p className="slice-summary__note">
+          重新开始会用新一局的初始状态覆盖本切片独立自动存档，不影响旧夜班占位切片存档。
+          这是开放的原型停止点：未接入正式临床内核、正式病例或唯一主线结局，所有数值与文案均为合成占位。
+        </p>
+        <details className="career-history-details">
+          <summary>已完成的班次记录 · {history.length} 条</summary>
+          <CareerHistory history={history} />
+        </details>
+      </section>
+    );
+  } else if (phase === 'between-shifts') {
+    const latest = lastRecord ? timeline[lastRecord.shiftIndex] : null;
+    const latestEncounter = lastRecord
+      ? getCareerSliceEncounter(demoCareerSlicePack, lastRecord.shiftTemplateId)
+      : null;
+    const latestChoice = lastRecord && latestEncounter ? choiceOf(lastRecord.choiceId, latestEncounter.choices) : null;
+    mainContent = (
+      <section className="slice-summary career-summary" aria-labelledby="career-between-title" data-slice-phase="between-shifts">
+        <header className="slice-summary__head">
+          <p className="slice-kicker">
+            {lastRecord ? 'SHIFT COMPLETE · 班次已归档' : 'FINAL RESIDENCY WEEK · 规培最后一周'}
+          </p>
+          <div className="slice-summary__titleline">
+            <h1 id="career-between-title" className="slice-summary__title">
+              {lastRecord ? '这一班已经归档，下一班等你开始。' : '规培最后一周，从第一班开始。'}
+            </h1>
+            <span className="slice-tag slice-tag--mint">{lastRecord ? '班次之间' : '排班起点'}</span>
+            <span className="slice-tag slice-tag--amber">全合成占位</span>
+          </div>
+          <p className="slice-summary__lead">
+            {lastRecord && latest && latestEncounter && latestChoice
+              ? `上一班是第 ${careerSliceShiftNumber(latest.index, TOTAL_SHIFTS)} 班 · ${latest.departmentLabel} · ${CAREER_SLICE_KIND_LABELS[latest.kind]}。` +
+                '你的选择和结果已经写入独立自动存档；复盘可以随时从右侧再次打开，首次提示不会重复出现。'
+              : `你是规培最后一年的住院医师，马上转为正式医师。接下来 ${TOTAL_SHIFTS} 个合成占位班次中，白班与夜班同等重要，急诊科为主轴、多科室轮转。` +
+                '每班只有一次确定性合成取舍，结果由你确认后归档。'}
+          </p>
+        </header>
 
-        <aside className="hud career-hud" aria-label="职业切片长期状态">
-          <section className="panel">
-            <div className="panel__heading">
-              <h2>长期状态</h2>
-              <span>跨班次保留</span>
+        {lastRecord && latest && latestEncounter && latestChoice ? (
+          <div className="slice-summary__grid">
+            <section className="slice-summary__block">
+              <p className="slice-kicker">上一班 · {careerSliceShiftNumber(latest.index, TOTAL_SHIFTS)}</p>
+              <h2>{latestEncounter.title}</h2>
+              <p>你的选择：{latestChoice.label}</p>
+            </section>
+            <section className="slice-summary__block">
+              <p className="slice-kicker">确定性结算 · 已落盘</p>
+              <DeltaChips delta={lastRecord.delta} />
+              <p>{latestChoice.outcome}</p>
+            </section>
+          </div>
+        ) : (
+          <div className="career-boot-facts">
+            <div>
+              <span>职业阶段</span>
+              <strong>{practice.phaseLabel} → {practice.nextRoleLabel}</strong>
             </div>
-            <div className="meters">
-              {CAREER_SLICE_STAT_KEYS.map((key) => (
-                <StatMeter key={key} stat={key} value={session.stats[key]} />
-              ))}
+            <div>
+              <span>当前授权</span>
+              <strong>{practice.authorization.label}</strong>
             </div>
-            <p className="save-hint">三项均为合成占位的 0–100 整数测量，只由已选方案确定性改变；不代表真实心理测评、职业考核或健康指标。</p>
-          </section>
+            <div>
+              <span>班次结构</span>
+              <strong>{TOTAL_SHIFTS} 班次 · 白班 5 / 夜班 5 · 急诊主轴</strong>
+            </div>
+          </div>
+        )}
 
-          <section className="panel">
-            <div className="panel__heading">
-              <h2>当前定位</h2>
-              <span>排班与授权</span>
-            </div>
-            <dl className="plain-values">
-              <div>
-                <dt>职业阶段</dt>
-                <dd>{practice?.phaseLabel ?? '规培最后一周'} → {practice?.nextRoleLabel ?? '正式医师'}</dd>
-              </div>
-              <div>
-                <dt>当前授权</dt>
-                <dd>{practice?.authorization.label ?? '规培末期 · 一线授权内工作'}</dd>
-              </div>
-              <div>
-                <dt>当前班次</dt>
-                <dd>{currentShift ? `${currentShift.departmentLabel} · ${KIND_LABELS[currentShift.kind]}` : '已走完全部班次'}</dd>
-              </div>
-              <div>
-                <dt>切片阶段</dt>
-                <dd>{PHASE_LABELS[session.phase]}</dd>
-              </div>
-              <div>
-                <dt>逻辑时钟</dt>
-                <dd>{session.career.logicalMinute} 分钟（占位）</dd>
-              </div>
-            </dl>
-            <p className="save-hint">授权口径沿用职业内核：初期规培受监督仅是前史，当前在授权内承担一线工作，超出范围仍应请示或协作。</p>
-          </section>
+        <div className="slice-summary__actions">
+          <button type="button" className="slice-btn slice-btn--primary" data-slice-action="begin-shift" onClick={beginShift}>
+            {lastRecord ? '开始下一班' : '开始第一班'}
+            <span aria-hidden="true"> →</span>
+          </button>
+          {canReopen ? (
+            <button type="button" className="slice-btn slice-btn--ghost" data-slice-action="reopen-inline" onClick={reopenArchivedReview}>
+              再次查看上轮复盘
+            </button>
+          ) : null}
+        </div>
+        <p className="slice-summary__note">
+          {lastRecord
+            ? '下一班在确认复盘后才会成为当前班次；现在仍停留在班次之间，逻辑时钟不自动流逝。'
+            : '仅初期规培受监督是前史与权限对照；当前阶段在授权范围内承担一线工作，超出范围仍须请示、会诊或审核。'}
+          这里是职业主线合成试玩，不是正式剧情或医学模拟。
+        </p>
+      </section>
+    );
+  } else {
+    mainContent = (
+      <section className="slice-summary career-summary" aria-live="polite">
+        <p className="slice-kicker">职业主线切片</p>
+        <h1 className="slice-summary__title">当前进度暂不可显示。</h1>
+        <p className="slice-summary__lead">请返回标题后重新进入，或使用主按钮重新开始最后一周。</p>
+        <div className="slice-summary__actions">
+          <button type="button" className="slice-btn slice-btn--primary" data-slice-action="restart" onClick={startNew}>
+            重新开始最后一周
+          </button>
+        </div>
+      </section>
+    );
+  }
 
-          <section className="panel">
-            <div className="panel__heading">
-              <h2>班次记录</h2>
-              <span>{done} / {timeline.length}</span>
-            </div>
-            <HistoryList history={session.history} count={done} />
-          </section>
-        </aside>
-      </main>
-    </div>
+  const reopenSlot =
+    canReopen && !reviewingArchive ? (
+      <button
+        type="button"
+        className="slice-reopen"
+        data-slice-action="reopen"
+        aria-label="再次查看上轮复盘"
+        onClick={reopenArchivedReview}
+      >
+        <span className="slice-reopen__icon" aria-hidden="true">
+          ↺
+        </span>
+        <span className="slice-reopen__copy">
+          <span className="slice-reopen__title">再次查看上轮复盘</span>
+          <span className="slice-reopen__hint" aria-hidden="true">
+            已归档 · 第 {String((lastRecord?.shiftIndex ?? 0) + 1).padStart(2, '0')} 班 · 合成占位
+          </span>
+        </span>
+      </button>
+    ) : undefined;
+
+  return (
+    <SliceWorkbench
+      className="career-slice-workbench"
+      identity={identity}
+      shift={shiftContext}
+      authorization={buildCareerSliceAuthorization()}
+      clock={clock}
+      todos={[]}
+      hudExtra={<CareerStatsHud stats={stats} />}
+      reopenSlot={reopenSlot}
+      onExit={props.onExit}
+      exitLabel="返回标题（保留切片进度）"
+      devNotice="职业主线试玩切片 · 全合成占位"
+    >
+      <div
+        className="career-slice-view"
+        data-slice-phase={visiblePhase}
+        data-review-mode={reviewMode ?? 'none'}
+        data-review-open={reviewMode !== null ? 'true' : 'false'}
+      >
+        {mainContent}
+        <SliceMessages notice={notice} errors={errors} />
+      </div>
+    </SliceWorkbench>
   );
 }

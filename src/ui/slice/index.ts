@@ -6,6 +6,7 @@ export { SliceWorkbench } from './SliceWorkbench';
 export { SliceCaseEncounter } from './SliceCaseEncounter';
 export {
   SliceEducationDebrief,
+  SLICE_DEBRIEF_FRAMINGS,
   SLICE_EDUCATION_FIELDS,
   SLICE_REVIEW_PRESENTATION,
 } from './SliceEducationDebrief';
@@ -49,6 +50,7 @@ export type {
   SliceReviewStatus,
   SliceShiftContext,
   SliceShiftKind,
+  SliceSituationSummary,
   SliceTodoItem,
   SliceTodoPriority,
   SliceTodoStatus,

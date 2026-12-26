@@ -43,6 +43,46 @@ export const SLICE_REVIEW_PRESENTATION: Readonly<Record<SliceReviewStatus, Slice
   },
 };
 
+export interface SliceDebriefFraming {
+  kicker: string;
+  fallbackTitle: string;
+  /** 关联标题前缀；空字符串表示直接展示已传入的标题。 */
+  relatedPrefix: string;
+  shortcut: string;
+  continueLabel: string;
+  intro: (skipLabel: string) => string;
+  footer: string;
+}
+
+/**
+ * 两种展示语域共用同一套 B 案交互与审校提示。shift 只改界面框架措辞，
+ * 不改变 review_status 的含义，也不把任何内容认证为科普/医学结论。
+ */
+export const SLICE_DEBRIEF_FRAMINGS: Readonly<Record<'case' | 'shift', SliceDebriefFraming>> = {
+  case: {
+    kicker: 'CASE DEBRIEF · 病例结束后默认展示 · 可跳过',
+    fallbackTitle: '病例科普与复盘',
+    relatedPrefix: '对应病例：',
+    shortcut: '八个字段默认展开，可逐项收起；按 Esc 可跳过并继续。',
+    continueLabel: '继续（不强制阅读）',
+    intro: (skipLabel) =>
+      `第一次遇到病例科普复盘：内容默认展开，可逐项收起或展开；也可以随时点“${skipLabel}”直接继续。这条提示只出现一次。`,
+    footer:
+      '不强制阅读：可逐项收起、收起整条复盘，或直接继续。跳过不会改动已记录的病例结果，之后可从工作台再次查看科普。',
+  },
+  shift: {
+    kicker: 'SHIFT DEBRIEF · 班次复盘占位 · 可跳过',
+    fallbackTitle: '班次复盘与知识占位',
+    relatedPrefix: '对应班次：',
+    shortcut: '八个占位字段默认展开，可逐项收起；按 Esc 可跳过并继续。',
+    continueLabel: '继续下一班（不强制阅读）',
+    intro: (skipLabel) =>
+      `第一次遇到班次复盘：这里只有未审校的工程占位，内容默认展开，可逐项收起或展开；也可以随时点“${skipLabel}”直接继续。这条提示只出现一次。`,
+    footer:
+      '不强制阅读：可逐项收起、收起整条复盘，或直接继续。跳过不会改动已结算的选择结果，之后可从工作台再次查看这份班次复盘占位。',
+  },
+};
+
 type EducationFieldId =
   | 'diagnosis_plain'
   | 'red_flags'
@@ -146,6 +186,7 @@ function renderFieldBody(fieldId: EducationFieldId, education: SliceEducationCon
  */
 export function SliceEducationDebrief({
   education,
+  framing = 'case',
   caseTitle,
   contextLabel,
   introSeen = false,
@@ -185,7 +226,8 @@ export function SliceEducationDebrief({
   });
 
   const presentation = SLICE_REVIEW_PRESENTATION[education.review_status];
-  const resolvedSkipLabel = skipLabel ?? '跳过科普，继续';
+  const frame = SLICE_DEBRIEF_FRAMINGS[framing];
+  const resolvedSkipLabel = skipLabel ?? (framing === 'shift' ? '跳过复盘，继续' : '跳过科普，继续');
 
   function markIntroSeen() {
     if (!introVisible) return;
@@ -231,10 +273,10 @@ export function SliceEducationDebrief({
     >
       <header className="slice-debrief__head">
         <div className="slice-debrief__heading">
-          <p className="slice-kicker">CASE DEBRIEF · 病例结束后默认展示 · 可跳过</p>
+          <p className="slice-kicker">{frame.kicker}</p>
           <div className="slice-debrief__titleline">
             <h1 id={titleId} className="slice-debrief__title">
-              {education.title ?? '病例科普与复盘'}
+              {education.title ?? frame.fallbackTitle}
             </h1>
             <span className={cx('slice-review-badge', `slice-review-badge--${education.review_status}`)}>
               {presentation.label}
@@ -244,10 +286,10 @@ export function SliceEducationDebrief({
             <p className="slice-debrief__context">
               {contextLabel}
               {contextLabel && caseTitle ? ' · ' : ''}
-              {caseTitle ? `对应病例：${caseTitle}` : ''}
+              {caseTitle ? `${frame.relatedPrefix}${caseTitle}` : ''}
             </p>
           ) : null}
-          <p className="slice-debrief__shortcut">八个字段默认展开，可逐项收起；按 Esc 可跳过并继续。</p>
+          <p className="slice-debrief__shortcut">{frame.shortcut}</p>
         </div>
         <div className="slice-debrief__actions">
           <button
@@ -287,10 +329,7 @@ export function SliceEducationDebrief({
         <div className="slice-debrief__intro" data-slice-intro="true" role="note">
           <div className="slice-debrief__intro-copy">
             <span className="slice-tag slice-tag--amber">首次提示</span>
-            <p>
-              第一次遇到病例科普复盘：内容默认展开，可逐项收起或展开；也可以随时点“{resolvedSkipLabel}”
-              直接继续。这条提示只出现一次。
-            </p>
+            <p>{frame.intro(resolvedSkipLabel)}</p>
           </div>
           <button
             type="button"
@@ -352,16 +391,14 @@ export function SliceEducationDebrief({
       </div>
 
       <footer className="slice-debrief__foot">
-        <p>
-          不强制阅读：可逐项收起、收起整条复盘，或直接继续。跳过不会改动已记录的病例结果，之后可从工作台再次查看科普。
-        </p>
+        <p>{frame.footer}</p>
         <button
           type="button"
           className="slice-btn slice-btn--primary"
           data-slice-action="skip-footer"
           onClick={handleSkip}
         >
-          继续（不强制阅读）
+          {frame.continueLabel}
           <span aria-hidden="true"> →</span>
         </button>
       </footer>

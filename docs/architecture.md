@@ -1,6 +1,6 @@
-# 架构说明（第 0 波 → 第 0.10 波增量）
+# 架构说明（第 0 波 → 第 0.10 波增量，含 UI 首切片 v0.10.1 整合补记）
 
-> 状态：v0.10.0（2026-12-26，D-020 定位 + D-021 难度分层 + D-022 科普契约及后续“可读可跳过”实现 + D-024 职业主线可玩垂直切片），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程，以及接入主入口的职业主线合成试玩切片**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.10.1（2026-12-26；在 v0.10.0 工程基线的 D-020 定位、D-021 难度分层、D-022 科普契约及 D-023 可读可跳过、D-024 职业主线可玩垂直切片之上，完成 **D-025 UI 首切片 PR #1 整合**，见 §23），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程，以及接入主入口的职业主线合成试玩切片与 UI 首切片**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
 > **v0.10 阅读导航**：§3–§7 为旧引擎流程与存档契约（已含 `clinical?`、`schedule.activeCase.stage?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置；**§21 科普复盘契约（D-022）**为 v0.9 新增，原“不可跳过”门控后来由 D-023 改为旧引擎内的待展示邀请、界面可读可跳过（见 §21 顶部勘误与 §22.7）；**§22 职业主线可玩垂直切片（D-024）**为 v0.10 新增：主入口可走完 16 个排班班次、选择→确定性结算→确认复盘→跨班次独立存档。D-019 的早期职业成长口径仅作历史记录，以 D-020 为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站参考内核仍未接入主流程；v0.10 主入口是职业轨道加合成遭遇切片，不含正式病例、正式科普文本、完整临床/医嘱事务、随机池或正式结局。
 
@@ -1030,3 +1030,43 @@ createCareerSliceSession
 - **作者内容**：后续 NAR 在自有正式目录生产原创遭遇/班次/叙事；`demoCareerSlicePack.ts` 仅开发夹具，不把正式病例塞入 demo。正式文本仍须符合 D-020 的白夜同权/急诊主轴/授权分层，医学主张交 MED；工程不写术语或结论。编辑器在自有 `src/editor/career/**` 先做表单/预览/校验原型，根 schema 变更由 ARCH 集中合入。
 - **系统桥接**：后续由 ARCH 提契约将 `CareerSliceState` 与旧 `GameState`、临床/培训/工作站、来源/难度/科普、RNG 和正式结局整合；在未设计迁移/统一状态前，保持两套主入口并列，不用“改个 import”制造两套真相。新增字段优先独立可选/版本化并提供旧档兼容或显式拒绝策略。
 - **UI/QA**：UI 在 `src/ui/career/**` 做正式演出、响应式/无障碍、字号/减少动态等增强原型，不抢写共享 `CareerSliceView.tsx`/`App.tsx`/全局 CSS；QA 在 `tests/qa/career/**`、`tests/e2e/career/**` 建立可重复真实浏览器测试，覆盖首班到终点、刷新各阶段、坏档、两槽隔离、键盘/缩放/屏幕阅读器与静态离线壳，不把本次临时冒烟当完整 E2E。
+
+## 23. v0.10 UI 首切片整合：PR #1、引擎适配与 B 案持久化（v0.10.1，D-025）
+
+> 生效说明：§22.6–§22.8 记录的是 v0.10 初版手写 `CareerSliceView` 的历史架构；其“只做桌面冒烟/脚本不入库/复盘只有确认按钮”等描述已被本节取代。引擎契约、独立存档键与 16 班合成范围不变。
+
+### 23.1 合入范围与依赖方向
+
+- **已审阅合入**：UI Worker `resident-ui-dev` 的 PR #1（分支 `feat/slice-ui-01`，提交 `aafe851979cb64d794e0baed152bed7e9d032a54`）提供 `src/ui/slice/**`、`src/styles/slice.css`、`tests/ui/slice/**`、`src/ui/slice/evidence/**`（原始 14 张截图与浏览器报告）及 `INTEGRATION.md`。它基于 v0.10 引擎提交 `e38d3dd`，由 ARCH 经 GitHub 合并，merge commit 为 `6db698d`；合并时 36 个新文件/改动，随后由 ARCH 在同一 `main` 工作区接线，不另开重复分支。
+- **三层方向**：纯核心 `src/career/slice.ts` + `src/domain/career.ts` + 合成演示目录/包（无 React、无 DOM、无存储）；纯适配 `src/ui/careerSliceAdapter.ts`（只做引擎读模型到展示 props 的投影，不持有状态、不结算、不掷骰、不写正式文案）；呈现层 `src/ui/slice/{SliceWorkbench,SliceCaseEncounter,SliceEducationDebrief,...}.tsx`（只通过 props/事件收发，不导入切片内核、不读写存档）。`src/ui/CareerSliceView.tsx` 是唯一集成容器，导入公共核心与适配器，拥有会话状态与所有状态迁移；React 只是它的渲染载体。`src/styles/career-slice.css` 只做与旧 `base.css` 隔离的集成版式，`src/main.tsx` 加载既有 `base.css`、UI 首切片 `slice.css` 与 `career-slice.css`，无外部样式/脚本/图标。
+
+### 23.2 数据流与事件形状
+
+| 环节 | 纯投影 / 动作 | 边界说明 |
+| --- | --- | --- |
+| 启动/读档 | `loadBoot(store)` 使用既有 `parseCareerSliceSave` 与当前 demo 包/目录；控制台无会话时展示 `career-slice-boot` 引言，已有可恢复会话直接展示对应阶段 | 标题返回是 `App` 全页导航，回标题后重新点主入口即可读回独立档；坏档仍走既有严格拒绝，不静默修复 |
+| 外壳 HUD | `buildCareerSliceIdentity`、`buildCareerSliceShiftContext`、`buildCareerSliceAuthorization`、`buildCareerSliceClock`、`CareerStatsHud` → `SliceWorkbench` 的 `identity/shift/authorization/clock/todos/hudExtra/reopenSlot/onExit` | 身份/阶段/授权来自 `getCareerPracticeOverview`；班次索引/类型/名义时长来自排班；当前授权的 `pendingReviewCount` 为 UI 占位 0，不表示已有正式审签模块；归档查看时显示上一班并注明“回看复盘” |
+| 遭遇与选择 | `buildCareerSliceEncounterProps(state, pack, encounter, options)` → `SliceCaseEncounter`；`onSelect(option)` 仅把 `option.id` 交给 `resolveCareerSliceChoice` | props 明示 `presentation: 'work-situation'`、无患者合成情境、合成取舍；每项文案直接列出确定性效果；引擎锁定项被 `disabled` 并带可读理由。适配器不计算可选性，直接调用 `getCareerSliceChoiceAvailability` |
+| 待确认复盘 | `buildCareerSliceEducationContent(encounter, choice)` → `SliceEducationDebrief(framing="shift")`；`onSkip` 或 `onCollapse` 调用同一 `finishActiveReview` | 八字段齐全的**合成复盘占位**，`review_status: 'placeholder'`，来源 id 为 `slice-placeholder-*`，不写医学知识。`onSkip` 明示“跳过复盘，完成本班”是结束班次，不是跳过引擎的 `skipCaseEducation`；`finishActiveReview` 先 `markCareerSliceIntroSeen` 再 `completeCareerSliceShift`，仅一次结算、推逻辑时钟、归档历史 |
+| 归档再开 | `openCareerSliceReview` / `closeCareerSliceReview` → 同一 `SliceEducationDebrief` 传 `framing="shift"`、已归档班次与上一班内容 | 只在 `between-shifts` 或 `finished` 且存在已归档历史时可打开；只切 `debrief.reviewOpen`（打开同时视作已看过首次说明），不改三状态、历史、排班/时钟、下次索引、包版本；关闭回原班间或终点，不产生新确认 |
+| 终点/恢复 | 终点仍由 `CareerSliceView` 渲染既有 `slice-summary career-summary` 开放原型说明与“重新开始最后一周 / 返回标题（保留本局档案）”；班间/终点提供 `reopenSlot`（`data-slice-action="reopen"`）与归档页内收起/关闭按钮 | 重新开始创建新切片会话并覆盖同一独立自动档；旧夜班槽仍不改。只提供上一条历史的回看入口，不假装有完整结局/病例图鉴系统 |
+
+所有状态变更均走 `act` → 纯函数返回新 `CareerSliceState` → `commit` 更新 React 会话并调用 `serializeCareerSliceSave` 写同一自动槽；若把新状态写盘失败，只明示写入失败，不报告已保存。`src/ui/slice/index.ts` 仍可只读导入展示组件/类型作原型，但正式挂载使用本适配路径；原先的 `SlicePrototype` 演示状态不是游戏存档。
+
+### 23.3 B 案的持久化契约
+
+- `CareerSliceState` 追加**可选** `debrief?: { introSeen: boolean; reviewOpen: boolean }`，仍为 `schemaVersion: 1`、同 `packId/packVersion`、同一 `career-slice-auto` 槽；不新增存储键、不改 `CareerSaveEnvelope` 版本号、不改旧 `GameState`/科普数据结构。v0.10 初版没有该字段的合法切片档继续可读（读取路径按未看过/未展开处理，下一次合法状态写入自然补齐）；非法值、非布尔、缺/多键、没有已确认首次说明却 `reviewOpen: true`、以及没有已归档历史或阶段不对应的 `reviewOpen` 均由 `validateCareerSliceState` 拒绝（错误码沿用 `CAREER_SLICE_INVALID_STATE` / 非法阶段操作等）。
+- `markCareerSliceIntroSeen(state, pack, catalog)`：只将 `introSeen` 置真并保留 `reviewOpen`；已为真时幂等。`openCareerSliceReview`：仅班间/终点且有历史允许，未确认时一并置 `introSeen: true, reviewOpen: true`；重复调用幂等。`closeCareerSliceReview`：仅清 `reviewOpen`、保留 `introSeen`；未打开时幂等。选择进入新的待确认复盘时保留历史 `introSeen`、关闭临时 `reviewOpen`；所有非法调用抛类型化 `CareerSliceError` 且不改原状态。
+- 三状态只由显式选择效果在 `resolveCareerSliceChoice` 更新；首次提示的接触/确认不是效果，不参与数值门槛。`validateCareerSliceState` 重放历史时仍核对三状态/真实 delta/快照，确认后的可选 UI 元数据不得改变确定性回放、历史计数或逻辑时钟。
+- **B 案体验**：首次进入待确认复盘时，`SliceEducationDebrief` 在默认可见的复盘内容前显示一次性、非模态、不锁焦点/滚动的说明条；点击“知道了”仅记 `introSeen`，不结束班次。之后可自由阅读/滚动或用“跳过复盘，完成本班”/收起完成；再次打开归档时不重播说明；关闭/收起归档不结束已完成班次。组件保持原有 Tab 顺序/焦点与 `prefers-reduced-motion` 约束，颜色之外另有文字/语义标签。
+
+### 23.4 验证与证据
+
+- `npm run check` 实测通过：**17 个测试文件、217 项测试全部通过**；Vite 生产构建成功，`verify:dist` 通过（预缓存全部存在非空、仅同源相对资源）。新增 `tests/ui/careerSliceView.test.tsx` 11 项：原有 8 项覆盖排班/情境/选项的真实映射、空档职业起点、进行中的界面、选后待确认复盘默认显示八字段合成占位且无 `role=dialog`/`aria-modal` 与说明条一次、说明隐藏后完成并出现重开入口、归档重开不改跨班统计与时钟且收起返回原阶段、16 班终点与开放原型说明；追加 3 项覆盖旧档缺 `debrief` 仍可读写并只补 UI 元数据、非法 `debrief`/无历史打开标记拒绝、确认提示/再开/收起幂等且不改三状态/历史/排班时钟或完成计数。`tests/careerSlice.test.ts` 14 项、UI PR 的 30 项与所有旧夜班/科普/存档/内核测试均保留并通过。
+- **入库的真实浏览器冒烟** `scripts/smoke-ui.mjs` 连接隔离临时用户目录的桌面 Edge、预览本地生产构建，只用 Node 22 内置 `WebSocket`，无新依赖。用环境变量 `NSHIFT_CDP_PORT`、`NSHIFT_APP_URL`（可选 `NSHIFT_EVIDENCE_DIR`、`NSHIFT_REPORT_PATH`）运行；只在目标 preview origin 清除自己临时档以新开局。README 提供命令。脚本实证 239 项检查、10 张截图（`evidence/v0.10/`，1440×1200；终点另截 390×844 无横向溢出；`debrief-first` 为整页），0 浏览器异常/console error。覆盖：标题双入口、引言、首班三选项、状态 50/50/20 → 52/51/23、待确认不提前结束、首次提示出现一次、刷新经标题重入恢复待确认且数值不重结、说明确认后刷新仍只出现一次、跳过/确认各只归档一次、归档再开不改数值/不重播、关闭返回原阶段、连夜班接续、真实 DOM 走完 16 班及白/夜各 5 完成数、终点 83/68/79 与归档操作。
+- **未覆盖/不夸大**：冒烟没有点真实“重新开始最后一周”按钮（纯函数/SSR 已覆盖 restart，终点归档与其他行为已测）；未完成键盘全流程、屏幕阅读器、高对比、200% 浏览器缩放或 axe 认证。390×844 只验证终点无横向溢出并截图，不等于全套移动端验收。PR #1 原有 14 张证据仍在 `src/ui/slice/evidence/` 保留为历史组件原型证据；新证据是主入口整合后的实测，不互相替换。
+
+### 23.5 首切片正式内容闸门（D-025）
+
+- 医学侧交付 `D:/night_shift_medical/docs/slice01/epilogues.json`（`approved`，内部 AI 双审；仅推荐 CS-01 急性胸痛与 CS-06 急性上消化道出血，首选 CS-01）和叙事返修候选 `v1.1-cross-review-response-draft02`（`draft / pending_medical_recheck`）均按外部只读交接处理。医学 `approved` 不传递给叙事改写文本、待审提示或工程 UI；旧“只是胃不舒服”初稿/旧根稿不是现行输入。
+- 本波没有把任何正式或待审病例文本接入可玩内容，也没有把已审胸痛/消化道出血科普绑定到合成工作情境。详细来源状态、禁止事项、接入顺序与候补工作包见 [content-gates-slice01.md](./content-gates-slice01.md)；任务板 §14 与 ownership §12 同步。正式内容接入需 MED 复核锁定 → NAR 映射 → 新版本化内容契约与单一写入者 → QA 核对，不通过修改 demo 包绕过。

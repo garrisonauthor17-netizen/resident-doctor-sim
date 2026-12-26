@@ -1,6 +1,6 @@
 {
   "name": "resident-doctor-sim",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "description": "《规培医生》：原创非商业 PC 浏览器文字决策游戏——主角在规培最后一周、即将转正；白班与夜班同等重要，多科室轮换且急诊为主轴。",
   "type": "module",

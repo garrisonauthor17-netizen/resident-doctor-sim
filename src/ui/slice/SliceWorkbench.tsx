@@ -27,6 +27,7 @@ export function SliceWorkbench({
   todos,
   children,
   reopenSlot,
+  hudExtra,
   onExit,
   exitLabel,
   devNotice,
@@ -262,6 +263,7 @@ export function SliceWorkbench({
             )}
           </section>
 
+          {hudExtra ? <div className="slice-hud__extra">{hudExtra}</div> : null}
           {reopenSlot ? <div className="slice-hud__slot">{reopenSlot}</div> : null}
         </aside>
       </div>

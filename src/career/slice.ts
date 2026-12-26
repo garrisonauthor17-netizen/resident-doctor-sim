@@ -80,6 +80,17 @@ export interface CareerSliceHistoryRecord {
   statsAfter: CareerSliceStats;
 }
 
+/**
+ * UI 交付状态：只记录复盘 B 案的跨挂载/跨刷新行为，不参与数值结算。
+ * - introSeen：首次提示已经展示并被确认（或首次接触时一并处理），此后不再出现；
+ * - reviewOpen：班次之间/切片终点主动再次打开上一条历史复盘，关闭前保持打开。
+ * v0.10 旧存档没有该字段；读取时按 false/false 处理，下一次状态变更自动补齐。
+ */
+export interface CareerSliceDebriefState {
+  introSeen: boolean;
+  reviewOpen: boolean;
+}
+
 export interface CareerSliceState {
   schemaVersion: typeof CAREER_SLICE_SCHEMA_VERSION;
   packId: string;
@@ -89,6 +100,7 @@ export interface CareerSliceState {
   pendingChoiceId: string | null;
   history: CareerSliceHistoryRecord[];
   career: CareerState;
+  debrief?: CareerSliceDebriefState;
 }
 
 export interface CareerSliceIssue {
@@ -454,6 +466,7 @@ export function createCareerSliceSession(
     pendingChoiceId: null,
     history: [],
     career: createCareerState(catalog),
+    debrief: { introSeen: false, reviewOpen: false },
   };
 }
 
@@ -501,7 +514,13 @@ export function startCareerSliceShift(
     throw new CareerSliceError('CAREER_SLICE_INVALID_STATE', '没有可开始的下一班次。');
   }
   getCareerSliceEncounter(pack, scheduled.shiftTemplateId);
-  return { ...state, phase: 'decision', pendingChoiceId: null, career };
+  return {
+    ...state,
+    phase: 'decision',
+    pendingChoiceId: null,
+    career,
+    debrief: { introSeen: state.debrief?.introSeen ?? false, reviewOpen: false },
+  };
 }
 
 /**
@@ -545,7 +564,57 @@ export function resolveCareerSliceChoice(
     stats: applyCareerSliceDelta(state.stats, choice.effects),
     phase: 'debrief',
     pendingChoiceId: choice.id,
+    debrief: { introSeen: state.debrief?.introSeen ?? false, reviewOpen: false },
   };
+}
+
+/** 首次提示已确认：立即持久化，不结束班次、不改动逻辑时钟或数值。 */
+export function markCareerSliceIntroSeen(
+  state: CareerSliceState,
+  pack: CareerSlicePack,
+  catalog: CareerScheduleCatalog,
+): CareerSliceState {
+  assertReady(state, pack, catalog);
+  if (state.debrief?.introSeen) return state;
+  return {
+    ...state,
+    debrief: { introSeen: true, reviewOpen: state.debrief?.reviewOpen ?? false },
+  };
+}
+
+/**
+ * 在班次之间/切片终点再次打开上一条历史复盘。首次触发视为已接触复盘提示，
+ * 不修改任何结算、历史或排班数据；打开状态写入同一份存档。
+ */
+export function openCareerSliceReview(
+  state: CareerSliceState,
+  pack: CareerSlicePack,
+  catalog: CareerScheduleCatalog,
+): CareerSliceState {
+  assertReady(state, pack, catalog);
+  if (state.phase !== 'between-shifts' && state.phase !== 'finished') {
+    throw new CareerSliceError(
+      'CAREER_SLICE_INVALID_PHASE',
+      '只能在两个班次之间或切片终点再次打开已归档的复盘。',
+      'phase',
+    );
+  }
+  if (state.history.length === 0) {
+    throw new CareerSliceError('CAREER_SLICE_INVALID_PHASE', '还没有已归档的班次，不能再次查看复盘。', 'history');
+  }
+  if (state.debrief?.reviewOpen && state.debrief.introSeen) return state;
+  return { ...state, debrief: { introSeen: true, reviewOpen: true } };
+}
+
+/** 关闭再次查看的归档复盘，回到原来的班次之间/切片终点画面。 */
+export function closeCareerSliceReview(
+  state: CareerSliceState,
+  pack: CareerSlicePack,
+  catalog: CareerScheduleCatalog,
+): CareerSliceState {
+  assertReady(state, pack, catalog);
+  if (!state.debrief?.reviewOpen) return state;
+  return { ...state, debrief: { introSeen: state.debrief.introSeen, reviewOpen: false } };
 }
 
 /**
@@ -590,6 +659,7 @@ export function completeCareerSliceShift(
     pendingChoiceId: null,
     history: [...state.history, record],
     career,
+    debrief: { introSeen: state.debrief?.introSeen ?? false, reviewOpen: false },
   };
 }
 
@@ -642,6 +712,43 @@ export function validateCareerSliceState(
       'state.pendingChoiceId',
       'pendingChoiceId 必须是 null 或非空选择 id。',
     );
+  }
+  if (state.debrief !== undefined) {
+    const debrief = state.debrief;
+    if (!isRecord(debrief)) {
+      add('CAREER_SLICE_INVALID_STATE', 'state.debrief', 'debrief 必须是包含复盘界面状态的对象。');
+    } else {
+      const keys = Object.keys(debrief);
+      if (
+        keys.length !== 2 ||
+        !keys.includes('introSeen') ||
+        !keys.includes('reviewOpen') ||
+        typeof debrief.introSeen !== 'boolean' ||
+        typeof debrief.reviewOpen !== 'boolean'
+      ) {
+        add(
+          'CAREER_SLICE_INVALID_STATE',
+          'state.debrief',
+          'debrief 必须且只能包含布尔值 introSeen 与 reviewOpen。',
+        );
+      } else {
+        if (debrief.reviewOpen && !debrief.introSeen) {
+          add('CAREER_SLICE_INVALID_STATE', 'state.debrief.reviewOpen', '再次查看复盘时首次提示应已确认。');
+        }
+        if (
+          debrief.reviewOpen &&
+          ((state.phase !== 'between-shifts' && state.phase !== 'finished') ||
+            !Array.isArray(state.history) ||
+            state.history.length === 0)
+        ) {
+          add(
+            'CAREER_SLICE_INVALID_STATE',
+            'state.debrief.reviewOpen',
+            '只有在班次之间或切片终点、且已有归档班次时才能再次打开复盘。',
+          );
+        }
+      }
+    }
   }
   if (!isRecord(state.career)) {
     add('CAREER_SLICE_INVALID_STATE', 'state.career', 'career 必须是职业排班运行态对象。');

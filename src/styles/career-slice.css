@@ -1,0 +1,406 @@
+/* ==========================================================================
+   《规培医生》v0.10 职业主线切片 · 接入层自有样式
+   只补充职业切片专属区域；视觉组件主体沿用 slice.css，不覆盖临床原型样式。
+   ========================================================================== */
+
+.slice-shell.career-slice-workbench,
+.slice-shell.career-slice-boot {
+  background:
+    radial-gradient(1100px 640px at 88% -8%, rgba(45, 112, 96, 0.28), transparent 62%),
+    radial-gradient(860px 560px at -6% 32%, rgba(244, 195, 106, 0.06), transparent 65%),
+    radial-gradient(900px 620px at 60% 108%, rgba(30, 82, 68, 0.2), transparent 70%),
+    var(--bg);
+}
+
+.slice-shell.career-slice-workbench {
+  min-height: 100vh;
+}
+
+.slice-shell.career-slice-boot {
+  max-width: none;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 5vw, 56px) clamp(12px, 4vw, 40px);
+}
+
+.career-slice-boot__card {
+  width: min(100%, 1020px);
+  padding: clamp(22px, 4vw, 48px);
+}
+
+.career-slice-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.career-slice-view > * {
+  min-width: 0;
+}
+
+.career-summary .slice-summary__lead {
+  max-width: 60em;
+}
+
+.slice-hud__extra {
+  min-width: 0;
+}
+
+/* ── HUD：跨班次长期状态 ───────────────────────────────────────────────── */
+
+.career-hud-stats .slice-hud__head h2 {
+  margin: 0;
+}
+
+.career-hud-stat {
+  padding-top: 11px;
+  margin-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.career-hud-stat__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: #e4ede7;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.career-hud-stat__value {
+  flex: none;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.career-hud-stat__value strong {
+  color: #f7f2e5;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.career-hud-stat__track {
+  height: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(188, 218, 204, 0.13);
+}
+
+.career-hud-stat__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 240ms ease;
+}
+
+.career-hud-stat__fill--trust {
+  background: var(--mint);
+}
+
+.career-hud-stat__fill--reputation {
+  background: var(--accent);
+}
+
+.career-hud-stat__fill--fatigue {
+  background: var(--danger);
+}
+
+.career-hud-stat__hint {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.73rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.career-hud-stats__note {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  color: #8da197;
+  font-size: 0.73rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* ── 起点的三枚事实卡 / 阶段摘要 ───────────────────────────────────────── */
+
+.career-boot-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.career-boot-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 2px solid rgba(244, 195, 106, 0.58);
+  border-radius: 2px;
+  background: rgba(7, 19, 16, 0.5);
+}
+
+.career-boot-facts span {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+
+.career-boot-facts strong {
+  color: #f1ead9;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+/* ── 确定性结算徽标 ────────────────────────────────────────────────────── */
+
+.career-delta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.career-delta-chips li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: rgba(7, 19, 16, 0.55);
+  color: #c5d5cc;
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.career-delta-chips strong {
+  color: var(--accent-strong);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.career-delta-empty {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+/* ── 开放原型终点概览 ──────────────────────────────────────────────────── */
+
+.career-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 8px;
+  margin: 18px 0 0;
+}
+
+.career-result-grid > div {
+  min-width: 0;
+  padding: 11px 13px 12px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgba(7, 19, 16, 0.5);
+}
+
+.career-result-grid dt {
+  color: var(--ink-faint);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+
+.career-result-grid dd {
+  margin: 4px 0 0;
+  color: #f5efdf;
+  font-family: var(--mono);
+  font-size: 1.18rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ── 班次记录（可展开/可滚动，不挤占复盘与决策主区） ───────────────────── */
+
+.career-history-details {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.career-history-details > summary {
+  width: fit-content;
+  max-width: 100%;
+  color: var(--accent-strong);
+  font-size: 0.84rem;
+  line-height: 1.7;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.career-slice-workbench summary:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+.career-record-list {
+  display: grid;
+  gap: 8px;
+  max-height: 380px;
+  margin: 12px 0 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(188, 218, 204, 0.3) transparent;
+  list-style: none;
+}
+
+.career-record-list li {
+  min-width: 0;
+  padding: 11px 13px 12px;
+  border: 1px solid var(--line);
+  border-left: 2px solid rgba(123, 216, 182, 0.52);
+  border-radius: 2px;
+  background: rgba(7, 19, 16, 0.5);
+}
+
+.career-record__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 10px;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.04em;
+  line-height: 1.65;
+}
+
+.career-record-list li > strong {
+  display: block;
+  margin-top: 4px;
+  color: #f2ead9;
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.career-record-list li > p {
+  margin: 4px 0 0;
+  color: #c5d5cc;
+  font-size: 0.81rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.career-record-list li > p.career-record__outcome {
+  color: var(--ink-muted);
+}
+
+.career-record__delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 10px;
+  margin-top: 7px;
+}
+
+.career-record__delta > span {
+  color: var(--ink-faint);
+  font-size: 0.7rem;
+}
+
+.career-record__delta .career-delta-chips {
+  margin-top: 0;
+}
+
+.career-record__delta .career-delta-chips li {
+  padding: 2px 7px;
+  font-size: 0.72rem;
+}
+
+/* ── 持久 notice / 错误（操作后立刻可见，不伪装为正式审校结论） ───────── */
+
+.career-slice-messages {
+  min-width: 0;
+  padding: 10px 13px;
+  border-left: 2px solid var(--mint);
+  border-radius: 2px;
+  background: rgba(123, 216, 182, 0.055);
+  color: #b9ccc2;
+  font-size: 0.8rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.career-slice-boot__card .career-slice-messages {
+  margin-top: 14px;
+}
+
+.career-slice-messages__notice {
+  margin: 0;
+}
+
+.career-slice-messages__errors {
+  border-left-color: var(--danger);
+  color: #ffd2c8;
+}
+
+.career-slice-messages__errors strong {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.career-slice-messages__errors ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.career-slice-messages__errors + .career-slice-messages__notice {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+@media (max-width: 700px) {
+  .slice-shell.career-slice-boot {
+    align-items: flex-start;
+  }
+
+  .career-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .career-slice-view .slice-summary__actions .slice-btn {
+    flex: 1 1 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-hud-stat__fill {
+    transition: none;
+  }
+}
