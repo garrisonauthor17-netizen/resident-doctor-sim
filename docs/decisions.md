@@ -483,6 +483,29 @@
 
 ---
 
+## D-027 P1 双病例首急诊白班：独立参考内核、确定性因果与未接入边界【架构决策 · v0.12.0 已落盘】
+
+**日期/背景**：2026-12-26 晚。主人要求在既有合成主线之外先落一个 P1“双病例首急诊白班”的纯逻辑参照：两病例同班并存、可切换聚焦，点击/团队回传/等待按逻辑时间推进，规则与终局确定，有可选处置项和可跳过复盘。当前阶段只交工程契约/校验/内核、合成夹具与验证，不新增正式病例、医学结论或产品 UI；具体临床依据、叙事文本与审校状态由 MED/NAR 冻结输入。此前 v0.11.0 基线为 PR #1 最终头与可选音频契约，主入口是 16 班合成职业切片；本决定不改写 D-019–D-026。
+
+**决定**：
+
+1. **独立模块，不清洗进主循环**：新增 `src/emergency/{contract,validate,kernel}.ts` 并从 `src/index.ts` 公开导出。固定契约 `schemaVersion: 1`、`kind: 'p1-first-emergency-day-shift'`、急诊白班第 1 班、双病例 `CS-01` / `CS-06`；不复用或改动 `src/engine/**`、`src/career/**`、`GameState`、职业切片存档或 UI 容器。当前没有 P1 主入口、localStorage 槽、迁移、编辑器或难度配置；跨夜持久化与真实内容装配另立决定。测试夹具 `tests/fixtures/emergencyFixture.ts` 是 `synthetic-test-fixture` / `synthetic-fixture`，不冒充正式已审病例。
+2. **内容只作不透明引用，不写医学断言**：动作/选项/终局/复盘只通过 `contentRef`、`outcomeRef`、`educationId`、追溯引用等指向外部版本化叙事与审校包；工程不内联正式患者文案、剂量、阈值或干预结论，也不因 ID `CS-01/CS-06` 推导任何临床含义。`release.track: 'P0'` 表示沿用 P0 轨迹来源血缘的版本字段，不代表本仓库已交付 P0 正式内容。
+3. **P0 权限与订单模式数据化**：`R-OWN`/`R-ACTIVATE`/`R-REQUEST`/`TEAM-ONLY`/`BLOCKED` 标签约束可执行入口。`direct` 属于本人直接动作（权限含 `R-OWN`、执行者含 `PLAYER`，不得混入 `R-REQUEST`/`TEAM-ONLY`）；`staged` 点击与执行分离（`R-ACTIVATE`/`R-REQUEST`、执行者不得含 `PLAYER`），`afterMin` 为相对点击时刻的累计分钟且单调不减，首阶段不早于点击耗时，最后阶段事件为终局；`team-report` 仅 `TEAM-ONLY`、玩家不可点击、不接受非空玩家选项，只记录合法执行者的团队终局回执。`BLOCKED` 不是可执行权限。
+4. **两病例各自的逻辑时钟与确定性状态机**：每个病例有独立 `clockMin`、`values`、追加 `records`、动作运行态、待执行阶段、事件、效果审计、已触发规则与终局。`clickEmergencyAction` 以当前逻辑时钟记账，直接动作或分阶段点击会推进到相应完成/点击耗时，`advanceEmergencyClock` 仅推进当前聚焦且未终局病例，团队回传不推进时钟；不读取墙钟/RNG/网络。`settleEpisode` 按逻辑时间结算已到期的阶段、事件后果、时钟规则并评估终局；补记跨大步等待回归，确保较早到期后果不被较晚终局跳过，较晚规则不提前触发。时间算术要求安全非负整数，异常选择/非法操作抛 `EmergencyShiftError` 并保持原状态。
+5. **后果确定、选项不暗扣**：效果只有 `set` / `increment` / `append`，追加审计 `ledger`，每条后果规则每病例最多一次；`evidenceTag` 仅展示，不转分数、不施加隐藏偏好或随机惩罚。动作若声明非空 `options`，执行时必须提交唯一可用选项；无选项动作不得提交选项。是否应扣分/延时/触发不良结局由审校后的作者规则显式表达，工程不凭标签推断。
+6. **静态校验与发布门禁分离**：`validateEmergencyShiftPack` 严格拒绝坏形状、未知键、标识冲突、权限/执行者/模式错配、重复/非法模板、错误引用及非 B 案复盘；`compileEmergencyShiftPack` 对任何内核入口先验包。事件模板记录所属病例，未知或跨病例触发被拒绝；`team-report` 的非法玩家选项/执行者被拒绝。`getEmergencyPublishabilityIssues` 与 `assertPublishableEmergencyShiftPack` 只让 `origin: 'formal'`、`approved-locked`、四类摘要齐全且格式为 `sha256:<64位小写hex>` 的内容成为发布候选，测试夹具/待审/缺锁一律不可发布。但内核不读取外部内容、不重算锁文件哈希、不替代 MED 的独立医学审核。
+7. **B 案复盘是内核呈现记忆，不是结算**：终局后复盘默认可展示、可略过/确认、可再次打开；一次性提示已读、跳过、已读和打开状态存入 `EmergencyEducationMemory`，不影响临床值、时钟或终局。`skipped` 与 `acknowledged` 是独立历史标志（允许先跳过、后重开并标记已读），不写成互斥。当前这段记忆只在内存中，未接存档/跨夜；与已上线 `CareerSliceState.debrief` 元数据不同名、不同形状、不共享槽。
+8. **合成夹具与工程验证**：新增 `tests/emergency-validator.test.ts` 9 项和 `tests/emergency-kernel.test.ts` 22 项，覆盖契约/门禁、初始态、聚焦、条件、直接/分阶段/团队回传、可选处置、非法输入原状态不变、重复使用、因果时序、终局优先级与复盘记忆。修复了事件模板跨病例归属与 `team-report` 非空选项漏洞，并补强运行期 `disposition`／时长防护。最终 `npm run check` 实际 20 测试文件 267 项通过、Vite 77 模块构建与 `verify:dist` 通过，无新增运行时依赖；`package.json`/lock 版本升至 `0.12.0`。这是逻辑/构建验证，不是临床验证或浏览器验收。
+
+**理由**：先冻结一个与 UI/存档解耦的参考状态机，使后续内容作者、MED/NAR、UI/ENG/QA 可围绕同一可测试契约协作；把时间、终局、使用次数、来源归属和发布候选校验放在纯内核可避免 UI 复制规则或以表现标签暗改结算。把正式叙事、医学裁量和复盘文案留在外部冻结包，避免工程侧凭空造术语或把合成占位冒充正式内容。
+
+**影响/迁移**：新增 `src/emergency/**`、`tests/emergency-*.test.ts`、`tests/fixtures/emergencyFixture.ts`、公共导出；package/lock `0.11.0 → 0.12.0`。无旧存档/旧内容包/UI/路由/字体/素材/依赖变更，零迁移。`README.md`、`docs/{architecture,decisions,task-board,ownership}.md` 同步至 §25 / D-027 / §16 / §14。后续真实内容接入、P1 根存档与跨夜、UI/无障碍、难度标签、编辑器或真实计时必须另派工作包与决定，保持现有合成主线和存档槽不变。
+
+**取代/关联**：承接 D-020（规培最后一周、急诊主轴）、D-021（难度只作内容标签、不随机惩罚）、D-022/D-023（病例后科普可读可跳过），沿用 D-024/D-025/D-026 的主入口隔离与证据原则；不修改这些决定的适用范围，不批准任何正式病例、真实音频或医学结论。
+
+---
+
 ## 变更模板（未来追加）
 
 ```text

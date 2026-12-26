@@ -1,8 +1,10 @@
-# 架构说明（第 0 波 → 第 0.10 波增量，含 UI 首切片 v0.10.1 整合与 v0.11.0 可选音频契约补记）
+# 架构说明（第 0 波 → 第 0.12 波增量，含 UI 首切片 v0.11.0 整合与 v0.12.0 P1 首急诊白班内核）
 
-> 状态：v0.11.0（2026-12-26；在 v0.10.1 D-025 UI 集成之上，并入 UI Worker 在 PR #1 分支后续交付的**可选音频展示/事件契约**，见 §24 与 D-026），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程，以及接入主入口的职业主线合成试玩切片与 UI 首切片**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.12.0（2026-12-26；在 v0.11.0 的 UI/可选音频契约基线之上，新增**独立 P1 双病例首急诊白班参考内核**，见 §25 与 D-027），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程、接入主入口的职业主线合成试玩切片与 UI 首切片，以及尚未接入主入口的 P1 急诊双病例参考内核**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
 > **v0.10 阅读导航**：§3–§7 为旧引擎流程与存档契约（已含 `clinical?`、`schedule.activeCase.stage?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置；**§21 科普复盘契约（D-022）**为 v0.9 新增，原“不可跳过”门控后来由 D-023 改为旧引擎内的待展示邀请、界面可读可跳过（见 §21 顶部勘误与 §22.7）；**§22 职业主线可玩垂直切片（D-024）**为 v0.10 新增：主入口可走完 16 个排班班次、选择→确定性结算→确认复盘→跨班次独立存档。D-019 的早期职业成长口径仅作历史记录，以 D-020 为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站参考内核仍未接入主流程；v0.10 主入口是职业轨道加合成遭遇切片，不含正式病例、正式科普文本、完整临床/医嘱事务、随机池或正式结局。
+>
+> **v0.12.0 补记**：§24/§23 的 UI 整合与可选音频契约继续有效；**§25 的 `src/emergency/**` 是独立参考内核**。它尚未接入 `App.tsx`、`CareerSliceView.tsx`、职业切片或旧引擎的存档槽，不改变主入口玩法、UI 或测试基线；不得把内核的测试夹具当成已发布病例。
 
 ## 1. 目标与非目标
 
@@ -1107,3 +1109,70 @@ createCareerSliceSession
 ### 24.5 后续独立工作包
 
 后续工作包见 [task-board.md](./task-board.md) §15。真实音频控制器/素材接入（等待音频线 PR #3 的权利、素材与实现审阅，由单一集成者注入）；UI 原型进一步可访问性/音效演出设计（只写自有原型，不能直接改冻结证据或共享切片挂载）；QA 对新绑定做真实浏览器/键盘/降级与无障碍独立验收。统一临床/难度/工作站桥接、正式病例/科普和编辑器接入仍是后续独立 ADR，不由本决定完成。
+
+## 25. v0.12.0 P1 双病例首急诊白班参考内核（D-027）
+
+### 25.1 定位与边界
+
+- P1 是**一个独立、纯函数、可测试的急诊白班机制包**：一个班次设置内有两个病例（`EMERGENCY_EPISODE_IDS = ['CS-01', 'CS-06']`），支持聚焦切换、两病例并存的逻辑时钟、点击/团队回传、延迟阶段、后果规则、终局判定、可选处置项与复盘呈现内存。ID 是双病例的稳定外部契约，不代表临床排序、正确接诊顺序或真实病例内容。
+- 模块只承载**标识、状态形状、不透明内容引用和机制**；没有面向患者的正式文案、剂量、阈值或正式结局。`contentRef`、`outcomeRef`、`numericCardRefs`、`verificationRefs` 是不透明引用，由冻结的外部叙述/医学审校包解释；本仓库不含正式 P1 内容。公开导出来自 `src/index.ts`（`export * from './emergency/{contract,validate,kernel}'`）。
+- `release.track: 'P0'` 标明 P1 沿用的 P0 轨迹版本/审校血缘，不表示已发布 P0 内容或完成真实来源校验。内核本身不判断“医学正确”；`tests/fixtures/emergencyFixture.ts` 仅是可运行工程夹具，`origin: 'synthetic-test-fixture'`、`reviewStatus: 'synthetic-fixture'`，不含真实病例文案，不构成医学建议。
+- 当前**未接入**：主入口/UI、职业切片、旧夜班引擎、`GameState`、`localStorage` 自动存档、编辑器、正式难度调度或真实内容加载。`src/emergency/kernel.ts` 的输入/输出都是内存态；持久化桥接、跨系统状态合并、正式内容门禁需另立任务与决定。
+
+### 25.2 数据契约（`src/emergency/contract.ts`）
+
+| 结构 | 关键字段 / 语义 |
+| --- | --- |
+| `EmergencyShiftRelease` | `track: 'P0'`、`trajectoryVersion`、`contentVersion`、`origin`（`formal` / `synthetic-test-fixture`）、`reviewStatus`（`approved-locked` / `pending-review` / `synthetic-fixture`）及 4 个可空锁定摘要（轨迹清单、叙事、医学教育、内容） |
+| `EmergencyShiftPack` | `schemaVersion: 1`、`kind: 'p1-first-emergency-day-shift'`、`packId`、`release`、`setting`（`emergency`、`day`、`ordinal: 1`）、`episodes`、`actions`、`education`、`rules` |
+| `EmergencyActionDefinition` | 稳定 `id`、所属 `episodeId`、非空 `category`、允许的 P0 `permissions`、真实执行者 `executors`、`order` 异步订单、可选 `options/requires/effects`、可选 `maxUses`（默认 1）与不透明追溯引用 |
+| `EmergencyActionOption` | `id`、可选 `contentRef`、仅展示/元数据用途的 `evidenceTag`（不转分数）、`requires` 与确定性 `effects`；可执行动作若有选项，必须选择一个可用项 |
+| `EmergencyOrderDefinition` | 三种：`direct`（属于 `R-OWN`，点击者在 `clickDurationMin` 后完成本人动作）；`staged`（`R-ACTIVATE`/`R-REQUEST`，点击发出后由执行者按阶段推进至终态，`afterMin` 是相对点击时刻的**累计**逻辑分钟，须单调不减、首个不早于点击耗时、最后一个阶段为终局事件）；`team-report`（仅 `TEAM-ONLY`，玩家不可点击，由团队回传完成） |
+| `EmergencyEffect` | `set` / `increment` / `append`，明确、确定、追加审计；不做随机惩罚或自动偏好扣分 |
+| `EmergencyConsequenceRule` | 归属某病例，`trigger` 为事件或病例逻辑时钟；可选 `when`，有 `effects`；每病例每条规则至多触发一次 |
+| `EmergencyEpisodeDefinition` | `terminalRules[]`，声明顺序即优先顺序；`outcomeRef`/`educationId` 为不透明引用，判定只读事件/标志/时钟等已声明条件 |
+| `EmergencyEducationDefinition` | B 案契约：`contentRef`、`skippable: true`、`defaultShow: true`、归属病例；无内联正式科普正文 |
+| `EmergencyShiftState` | `packId/contentVersion`、`activeEpisodeId`、`contactOrder`、`focusHistory`、各病例运行态、`education` 呈现内存、`nextOrderSeq`；无墙钟时间或 RNG |
+| `EmergencyEpisodeState` | `entered`、病例锚定 `clockMin`、标量 `values`、追加 `records`、每动作 `actions` 运行态、待执行 `pending` 队列、`events`、效果 `ledger`、已触发规则与可选 `terminal` |
+| `EmergencyEducationRecord` / `Memory` | `triggered`、`presentations`、`skipped`、`acknowledged`；根内存 `firstNoticeShown`、`openId`。与临床值/时钟/结算完全分离，设计上作为跨夜保留的呈现记忆 |
+
+权限是数据标签：`R-OWN` 才可直接完成本人动作；`R-ACTIVATE`/`R-REQUEST` 仅走推进阶段；`TEAM-ONLY` 仅接受团队回传；`BLOCKED` 永不成为可执行动作。执行者中的 `PLAYER` 只允许出现在 `direct` 且权限含 `R-OWN` 的动作中。重复使用动作须声明 `maxUses`，事件模板含 `{n}`（运行时替换为第几次使用）以避免重复事件碰撞。
+
+### 25.3 静态校验与发布门禁（`src/emergency/validate.ts`）
+
+- `validateEmergencyShiftPack(input: unknown): string[]`：严格校验未知字段/类型、版本与班次设置、两病例身份与顺序、全局唯一标识空间、事件模板、权限/订单模式/执行者一致、目标、条件引用、效果字段/数值、规则归属、终局/教育引用与 B 案约束。无信任夹具的默认值，不接受未知键或缺失必需结构。
+- `compileEmergencyShiftPack(input)`：校验失败抛 `EmergencyContentError`（含完整 issues）；成功返回同一已验证内容包。内核入口均先编译校验，避免非法数据进入状态机。
+- **事件归属**：每个事件模板记住发射它的病例；引用必须已声明且属于同一病例。规则不得因另一病例的同名事件被误触发，动作/执行者事件不得跨病例串线。终局事件必须是该病例声明的模板；错误会在校验阶段报告。
+- **团队回传边界**：`team-report` 是不可点击动作，只接受带合法执行者的团队回传；不得声明非空玩家选项；`direct` 须含 `R-OWN` 且执行者含 `PLAYER`，不得混入 `R-REQUEST`/`TEAM-ONLY`；`staged` 的执行者不得含 `PLAYER`，`clickDurationMin` 与阶段 `afterMin` 均为非负安全整数，最后阶段事件等于终局事件。
+- **发布可用性**：`getEmergencyPublishabilityIssues(pack)` 汇总结构错误与正式发布缺项；`assertPublishableEmergencyShiftPack(pack)` 只对正式且 `approved-locked`、带完整来源锁的内容放行。只有 `origin: 'formal'`、`reviewStatus: 'approved-locked'`、`track: 'P0'` 且四类锁定摘要都是合法 `sha256:` 前缀加 64 位小写十六进制，才是可发布候选；正式/锁定状态但摘要缺失或合成夹具均被拒绝。**发布门禁不等于独立医学审核通过**；不校验外部引用文件的实际哈希或内容，不证明已获权利/审校，真实装配前仍需证据核对。
+- 这些是工程不变量，不把“延迟越多/偏好越保守/顺序越自由”编码为优劣。若内容包需要真实世界的临床标准、时间窗或数值，须由 MED/NAR 给出并冻结版本，工程不自行创造。
+
+### 25.4 运行语义与确定性（`src/emergency/kernel.ts`）
+
+- **入口**：`createEmergencyShiftState(pack)`、`focusEmergencyEpisode(state, pack, episodeId)`、`getEmergencyActionAvailability(state, pack, episodeId, actionId, optionId?)`、`evaluateEmergencyCondition(episode, condition, now)`、`clickEmergencyAction(state, pack, { episodeId, actionId, optionId? })`、`recordEmergencyTeamReport(state, pack, { episodeId, actionId, eventId, actor })`、`advanceEmergencyClock(state, pack, episodeId, minutes)`、`isEmergencyShiftComplete(state)`、`getEpisodeTerminalRule(pack, episodeId, outcomeRef)` 等。所有改变状态的操作返回新对象；输入非法或动作不可用抛 `EmergencyShiftError` 且不改原状态。
+- **双病例**：二者各自有独立时钟（以首次接触 FMC 为零）、值/记录/动作/审计；`contactOrder` 记录第一次进入顺序（可自由选择先看哪个，不是正确性评分）；切换聚焦只改变当前操作病例，不把两个病例的时钟或值合并。两病例都到终局前 `complete` 为假。
+- **时间只由显式操作推进**：命令不携带宿主时间，`clickEmergencyAction` 以该病例当前 `clockMin` 为点击时刻；`direct` 登记完成到期并把时钟前移到 `clickedAtMin + clickDurationMin`，`staged` 在点击时刻记录 `clickEvent`、把时钟前移 `clickDurationMin` 并登记首阶段到期点 `clickedAtMin + afterMin`。`advanceEmergencyClock` 仅能推进当前聚焦且未终局的病例，按时间顺序结算到期阶段、事件后果与时钟规则；`recordEmergencyTeamReport` 在当前病例的现有 `clockMin` 记录团队终态回执，不推进时间，校验动作类型为 `team-report`、执行者在 `executors` 中、前置条件与使用次数、回执事件匹配及病例未终局。没有墙钟、RNG、隐式心跳；不得通过自动睡眠/现实时间触发较晚的后果。
+- **因果结算**：每次时间游标移动后按时间顺序结算已到期事件、阶段与时钟规则（同一时刻按稳定顺序），再评估终局。早到期的时钟规则不会被较晚终局“跳过”，未来才到期的规则也不会提前触发。重复使用订单有独立 `orderSeq/useNumber`、阶段索引和到期时间；完成/取消/锁定使用次数受状态守卫。
+- **条件语言**：事件已发生、标量标志相等/至少/低于、病例时钟至少/低于，以及 `all`/`any`/`not`；条件只读当前病例状态，不读 React/DOM/宿主时钟，不调用外部网络或模型。
+- **终局**：只评当前病例按声明顺序第一条满足的终局规则，记录 `outcomeRef`、`educationId`、`atMin`；终局后该病例不再接受点击/回传/时钟推进。一个病例终局不结束另一个病例，只有两个病例都已终局且终局复盘记录已触发，`isEmergencyShiftComplete(state)` 才为真（呈现/调度仍可另行扩展）。
+- **副作用审计**：规则和动作的效果写入 `ledger`（`sourceId`、`atMin`、效果），`append` 保留序列；`set`/`increment` 是确定性状态操作，错误/非法效果在入口拒绝，不静默修正。测试中的毒化/缺失值用于验证稳健性，不代表要求正式内容使用这类值。
+
+### 25.5 可选处置项与证据标签
+
+- 选项 `requires` 只按上述条件在当前病例求值；可用选项为闭集，`getEmergencyActionAvailability` 返回原因（归属/非活动/终局/团队专有/待完成/次数耗尽/条件未满足/无可用项/必须选/未知项/项锁定）。
+- 可执行动作若声明非空 `options` 必须提交恰好一个当前可用 `optionId`；若没有选项则不得提交。非法/缺失/锁定选项不消耗次数、不产生事件/效果，原状态不变。
+- `evidenceTag`（`preferred`/`acceptable`/`conditional`/`incorrect`/`dangerous`）**只供呈现**，内核不根据它自动加分、扣分或判负；正式判断与反馈由叙事/医学审核后的内容引用表达。`deferrals`/`preferences` 不自动受罚；需要后果时由作者显式写入确定性规则/效果。
+- 选项效果按声明顺序执行并审计，资源限制/多问题并发等难度来自作者内容，不来自随机惩罚。当前无难度层级参数接入本内核；若要按 D-021 暴露标签，应另立内容契约，不在 P1 代码里生成。
+
+### 25.6 复盘记忆（B 案契约，仅内核）
+
+- `triggered` 在某病例终局后为真，内核同时登记该终局对应复盘的首次呈现（`presentations: 1`、`openId` 指向该复盘）。教育/复盘默认可展示但**永远可略过/关闭，不是强制流程门控**；`presentations` 统计首次呈现及此后明确再次打开的次数，纯呈现计数，不改变病例状态、时钟、值或终局。
+- `acknowledgeEmergencyEducationNotice(state)`：显式消费一次性说明，只把 `firstNoticeShown` 记忆为真，重复调用返回原引用；`reopenEmergencyEducation(state, pack, educationId)`：只能打开已触发的复盘，递增呈现次数，再次查看不重播一次性提示、不改历史临床表现；`dismissEmergencyEducation(state, pack, educationId, 'skipped' | 'acknowledged')`：显式放弃/已读，只改对应记录及关闭状态，不能 dismiss 未触发的复盘，重复相同 dismiss 结果幂等。
+- `getEmergencyEducationBinding(state, educationId)` 返回 `EducationPresentationBinding { educationId, triggered, archived, open, introSeen, skipped, acknowledged }` 供未来 UI 适配。`skipped` 与 `acknowledged` 是两个独立的历史标志，不互斥：可先跳过，之后再次查看并标记已读；未触发的默认均 false。具体复制文本由外部审校包提供。
+- 该记忆**当前不持久化**：没有 localStorage 键、存档 schema 迁移或跨夜桥接。§22.7 的 `CareerSliceState.debrief` 是已接入主入口的独立 UI 元数据，不与这里的 `EmergencyEducationMemory` 共用状态；后续若统一必须设计版本化迁移与双槽隔离，不覆盖旧档。
+
+### 25.7 测试夹具、验证记录与扩展点
+
+- `tests/fixtures/emergencyFixture.ts` 是纯合成双病例夹具：含直接动作、分阶段动作、团队专有动作、重复使用、条件选项、时钟/事件后果与教育记录，全部标识/引用为工程占位。测试文件 `tests/emergency-validator.test.ts`（9 项）与 `tests/emergency-kernel.test.ts`（22 项）覆盖：两病例初始态与聚焦、所有条件/效果/选项可用性、直接与分阶段时序、团队回传与防伪造、次数限制/非法输入原状态不变、晚到时钟后果的因果顺序、终局声明优先级与教育记忆/幂等及发布门禁。
+- v0.12.0 实测基线（2026-12-26，本环境）：`npm test` = **20 文件 267 项全部通过**（其中 P1 两文件 31 项）；`npm run check` = 类型检查、全量测试、Vite 7.2.2 静态构建 77 模块、`verify:dist`（7 预缓存/6 同源）全过。P1 是 TypeScript/Vitest 纯逻辑测试，不含真实浏览器、UI、无障碍或正式内容/医学审核证明；本波未新增依赖。
+- 后续接入建议：ENG 负责双病例状态桥接/根存档封套与迁移测试；UI 只读 binding/availability/ledger/复盘 DTO，不复制时间/终局/计分；MED/NAR 提供冻结的外部叙事/审校包与稳定 `contentRef`，正式内容装配不得走测试夹具别名；QA 独立核验正式来源锁、坏档原状态、跨夜长期记忆。各包见 task-board §16，路径边界见 ownership §14。

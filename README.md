@@ -1,6 +1,6 @@
 # 规培医生 · Resident Doctor Simulator
 
-> 原创、非商业、PC 浏览器优先的医疗文字决策游戏（v0.11.0，UI 首切片及可选音频展示契约已整合，全合成开发占位）。
+> 原创、非商业、PC 浏览器优先的医疗文字决策游戏（v0.12.0，在 v0.11.0 的 UI 首切片与可选音频展示契约基线上，新增**尚未接入主入口的 P1 首急诊白班双病例参考内核**；可玩内容仍为全合成开发占位）。
 > 工作标题曾为《夜班未结束》（`night-shift-unfinished`）；自 v0.6 起对外工作名、包名与仓库名统一为《规培医生 / Resident Doctor Simulator》与 `resident-doctor-sim`。
 
 ## 项目定位
@@ -10,6 +10,8 @@
 这是一条跨班次、跨科室、面向转正后继续展开的长线职业模拟，不是单夜关卡。**v0.10 已把职业轨道接成可玩的主入口“职业主线试玩切片”**：从规培最后一周的第一班出发，走完 `demoCareerCatalog` 实际排定的 16 个合成班次，每班做出选择、查看确定性结算、确认复盘，再把结果带进下一班并写入独立自动存档。v0.10 的 **UI 首切片 PR #1 已审阅合入并完成引擎适配**：主入口现使用 `SliceWorkbench`、`SliceCaseEncounter`、`SliceEducationDebrief` 展示真实引擎状态。v0.11.0 又合入 PR #1 后续的**可选音频展示/事件契约**（`SliceAudioControls`、`SliceAudioSceneSync`、场景/SFX 映射与 19 项测试）；主入口不传 `audio`，所以当前游戏**不显示音量控件、不播放声音、不创建音频对象**，仓库也不包含真实音频引擎或音频素材（由后续 PR #3/集成决定）。它是**全合成的工程占位垂直切片**，用于验证主循环、状态持久化与呈现，不是正式剧情、完整病例库、正式结局或医学结论；此模型暂无正式病例、正式特效演出、真实音频、转正后的独立阶段与结局内容。
 
 旧夜班引擎与标题页的“旧兼容入口”继续保留，用于回归抽取、病例池、科普复盘等能力；它不再是主入口。仓库中所有病例、数值、科室、班次、选择与规则样例均为原创合成占位，不构成医学建议、诊疗规范或任何真实医院/规培制度依据。
+
+**v0.12.0 工程增量**：新增 `src/emergency/**` 的 P1“双病例首急诊白班”纯函数参考内核（D-027），支持两个病例并行、各自逻辑时钟、点击/团队回传、延迟阶段、确定性规则与终局、可选处置项和可跳过复盘的呈现记忆。它目前**只在内存中运行并由工程测试夹具验证，未接入标题页、职业切片、旧引擎、UI 或自动存档**；所以本版主入口的玩法、画面和存档行为不变，也不代表正式病例、科普或内容发布门禁已完成。
 
 ## 主人决策与产品边界（现行口径）
 
@@ -29,11 +31,11 @@
 | 流程 | 仅参考通用诊疗协作抽象（接诊、医嘱、检查、会诊、转诊、回传等），由医学与内容审校另行把关；不照搬厂商界面、logo 或真实患者数据 |
 | 分工 | 架构、引擎、UI、内容包/编辑器、叙事、医学审校、QA 分属不同所有权域，按任务板并行 |
 
-完整决策见 [docs/decisions.md](./docs/decisions.md)（D-020 为 2026-12-26 15:40 主人最终口径，取代 D-019 的旧主角/阶段表述；D-021 承载 15:42 的难度配置要求；D-022 承载病例后科普复盘与少量冷知识的要求；D-024 记录 v0.10 可玩职业切片；D-025 记录 UI 首切片初次整合、B 案持久化与正式内容接入闸门；**D-026 补记 PR #1 后续音频展示/事件契约的合入、只读展示边界与实际接线范围**；历史条目保留原文）。首切片内容交接状态另见 [docs/content-gates-slice01.md](./docs/content-gates-slice01.md)。
+完整决策见 [docs/decisions.md](./docs/decisions.md)（D-020 为 2026-12-26 15:40 主人最终口径，取代 D-019 的旧主角/阶段表述；D-021 承载 15:42 的难度配置要求；D-022 承载病例后科普复盘与少量冷知识的要求；D-024 记录 v0.10 可玩职业切片；D-025 记录 UI 首切片初次整合、B 案持久化与正式内容接入闸门；D-026 补记 PR #1 后续音频展示/事件契约的合入、只读展示边界与实际接线范围；**D-027 记录 P1 双病例首急诊白班纯函数内核的契约、确定性语义、发布门禁与未接入边界**；历史条目保留原文）。首切片内容交接状态另见 [docs/content-gates-slice01.md](./docs/content-gates-slice01.md)。
 
 ## 快速开始
 
-环境：Node.js ≥ 22.12、npm；仓库含 `package-lock.json`。当前包名 `resident-doctor-sim`，版本 `0.11.0`。
+环境：Node.js ≥ 22.12、npm；仓库含 `package-lock.json`。当前包名 `resident-doctor-sim`，版本 `0.12.0`。
 
 ```bash
 npm ci
@@ -50,7 +52,7 @@ npm run check       # typecheck → test → build → verify:dist
 
 真实浏览器冒烟的脚本已入库为 `scripts/smoke-ui.mjs`，零新增依赖（Node 22 的 WebSocket + 已启动的 Edge/Chromium CDP + 已运行的预览服务器）。它需要显式提供 `NSHIFT_CDP_PORT` 与 `NSHIFT_APP_URL`，默认写 `evidence/v0.10/`；这是本地验收工具，不随 `npm test` 启动浏览器，也不是 CI 或无障碍认证。
 
-## 已实现内容（截至 v0.10，含 UI 首切片整合）
+## 已实现内容（截至 v0.12.0，含 P1 独立内核）
 
 - **工程底座**：React 19 + Vite 7 + TypeScript 5.9 + Vitest 4，原生 CSS，无运行期后端；内容包静态校验、不可变纯函数、带 schema 版本与严格校验的 localStorage 自动存档。旧引擎支持开放、循环与收束三类结束，开放停顿可继续。
 - **随机病例池（v0.2）**：拍点 `scripted` / `case-pool`、权重抽取、病例变体、确定性种子（`mulberry32-v1`）、同夜队列与随机进度随存档保留；`source` / `reviewStatus` 字段让未审校占位不能冒充正式医学内容。
@@ -79,16 +81,24 @@ npm run check       # typecheck → test → build → verify:dist
   - 只有 `review_status: approved`（且来源列表非空）才会被界面标成“已标记审校通过”；`placeholder / draft / in-review` 明确显示对应占位或未审校提示，不冒充正式科普。结构校验只检查字段与来源声明，不等于医学审核通过。
   - 在旧夜班兼容入口中，当前病例的最后一个选择先结算一次；旧引擎在运行时补记为 `education.pending` 邀请队列，不冻结普通选择，初版 `awaiting-education` 只保留为迁移兼容读取。复盘默认展示合成占位内容；在界面中可点“我已读完，继续”或显式“跳过科普，继续”，二者都不再次结算、不扣数值，跳过不改变已经确定的处置结果。底层 `acknowledgeCaseEducation` 与显式 `skipCaseEducation` 只处理邀请/计数，`markEducationIntroSeen` 只关说明；当前职业主线切片没有接入旧夜班的这些科普条目。
   - 旧夜班入口使用 `caseEducationDemoPack`，它只在既有六个合成占位病例上补明确标注的全占位科普，`casePoolDemoPack` 保留不变；全部不是正式病例、医学结论或面向患者的诊疗/求助建议。
+- **P1 双病例首急诊白班参考内核（v0.12.0 / D-027，独立模块，未接主入口）**：
+  - `src/emergency/contract.ts` 定义版本化内容包与运行态：固定双病例 `CS-01` / `CS-06`、急诊白班设置、`P0` 权限模式标签（`R-OWN` / `R-ACTIVATE` / `R-REQUEST` / `TEAM-ONLY` / `BLOCKED`）、`direct` / `staged` / `team-report` 三种订单、纯数据条件与 `set` / `increment` / `append` 确定性效果、后果规则、终局规则、可选处置项（`contentRef`/`evidenceTag`）以及 `EmergencyEducationMemory`。所有正式文案、临床数值和结局只通过不透明引用指向外部冻结内容，仓库不内嵌正式病例文本或医学结论。
+  - `src/emergency/validate.ts` 提供 `validateEmergencyShiftPack`、`compileEmergencyShiftPack`、`getEmergencyPublishabilityIssues`、`assertPublishableEmergencyShiftPack`：严格校验结构、标识唯一性、病例归属、事件模板、权限与执行者/订单匹配、时间/阶段单调、引用完整性及复盘可跳过 B 案契约。正式发布候选必须为 `origin: 'formal'`、`approved-locked` 并具备四类合法 `sha256:` 锁定摘要；合成夹具和待审/缺锁内容不能通过，但该门禁不替代独立医学审核或外部文件校验。
+  - `src/emergency/kernel.ts` 提供纯函数状态机：`createEmergencyShiftState`、`focusEmergencyEpisode`、`getEmergencyActionAvailability`、`clickEmergencyAction`、`recordEmergencyTeamReport`、`advanceEmergencyClock`、`acknowledgeEmergencyEducationNotice`、`reopenEmergencyEducation`、`dismissEmergencyEducation`、`getEmergencyEducationBinding`、`isEmergencyShiftComplete` 等。两病例各自有以首次接触为零的逻辑时钟和值/记录/动作/审计；聚焦切换、点击、团队回传与显式等待均确定、可重放，不做随机惩罚；非法输入被拒绝且不修改原状态。
+  - 结算考虑延迟与因果：阶段和时钟规则按逻辑时间顺序处理，早到期的后果不因较晚终局被跳过；选项的 `evidenceTag` 只是元数据，不转成评分或隐藏扣分；只有该病例声明顺序中第一条满足的终局规则生效，两病例均终局且复盘触发后才算整班完成。复盘默认展示但可略过/确认，可重开归档，不改变病例值、时钟或终局。
+  - 本版没有 P1 专用 UI、存档槽、跨夜持久化或内容编辑器，也没有把 P1 难度层级、正式叙事/审校文本、真实计时、音频或主循环接入；`tests/fixtures/emergencyFixture.ts` 是纯合成夹具。后续工作包与文件归属见 [task-board §16](./docs/task-board.md) / [ownership §14](./docs/ownership.md)。
 
 ### 验证状态
 
-- 最近一次全量验证（v0.11.0 合入 PR #1 最新头之后）：`npm run check` 通过（TypeScript 严格检查；**18 个测试文件、236 项测试**；Vite 静态构建到 `dist/`；`verify:dist` 全通过）。新增 UI 集成套件 `tests/ui/careerSliceView.test.tsx` 11 项覆盖复盘首提示八字段与非模态呈现、一次性提示/归档重开持久化、跳过/收起结算、16 班终点，以及旧档缺 `debrief` 兼容读取、非法 UI 元数据拒绝、标记/打开/收起幂等且不改结算与时钟；PR #1 的 UI 单测合计 49 项（`slice-state` 10、`slice-encounter` 5、`slice-education` 6、`slice-workbench` 9、`slice-audio` 19）、v0.10 切片/存档核心与旧引擎测试全部保留。真实 Edge 对重建产物冒烟 239 项检查、10 图、0 异常；只证明无音频注入的整合流程，不是独立音频真实引擎验收。此前 v0.10.1 全量为 17 文件 217 项，v0.10 初版为 12 文件 176 项。
+- 最近一次全量验证（v0.12.0 P1 内核完成后）：`npm run check` 通过（TypeScript 严格检查；**20 个测试文件、267 项测试**；Vite 7.2.2 静态构建 77 个模块到 `dist/`；`verify:dist` 7 项预缓存/6 个同源资源检查全通过）。本版新增 `tests/emergency-validator.test.ts` 9 项与 `tests/emergency-kernel.test.ts` 22 项，合计 **31 项 P1 测试**；其余 v0.11.0 的 18 文件 236 项保留。此前总基线：v0.10.1 为 17 文件 217 项、v0.10 初版 12 文件 176 项。
+- v0.11.0 历史验证记录（UI 首切片与可选音频契约合入时）：真实 Edge 对重建产物冒烟 239 项检查、10 图、0 异常；只证明无音频注入的整合流程，不是独立音频真实引擎验收。该浏览器证据是 v0.11.0 的证据，**v0.12.0 未重跑、不改写也不据此宣称 P1 有 UI/浏览器覆盖**。详见 [architecture §24](./docs/architecture.md) 与 [architecture §25](./docs/architecture.md)。
 - 玩家路径已在 2026-12-26 用隔离用户数据目录的真实桌面 Edge（CDP 自动化，生产构建 preview，入库脚本 `scripts/smoke-ui.mjs`）冒烟：从标题主入口进入，首个急诊白班合成选择后三项状态 50/50/20 → 52/51/23；待确认复盘首次出现一次性说明；刷新后经标题主入口读档恢复待确认状态且数值不重结；确认后只归档一次；再次查看归档不改数值、不重播提示；随后真实 DOM 完成其余班次，最终白班 5、夜班 5、16 次确认、历史 16 条，终点 83/68/79 进入开放原型终点。共 **239 项检查、10 张 1440×1200 截图、0 浏览器异常/console error**，报告在 [evidence/v0.10/browser-smoke-report.json](./evidence/v0.10/browser-smoke-report.json)。390×844 终点无横向溢出已截图；真实“重新开始”按钮、完整键盘/屏幕阅读器/高对比/200% 缩放未在该脚本完成，不等同于完整无障碍或 E2E 认证。
 - 以上为开发时实测记录；贡献前请重跑，以命令输出为准。
 
 ### 尚待后续工作包完成
 
 - **正式职业主线内容与系统融合**：当前 16 班仍是工程占位，没有正式病例、临床与工作站调用、随机池/来源/难度、完整关系/恐惧/长期线索、正式科普或惊悚演出。首切片医学侧已交接两项病例与 `approved` 的 `epilogues.json`，叙事返修候选 v1.1 仍为 `draft / pending_medical_recheck`，尚不能作为正式已审内容接入；工程目前没有把任何正式/待审病例文本粘进合成遭遇，详见 [首切片内容接入闸门](./docs/content-gates-slice01.md)。将职业切片与旧引擎、临床/培训/工作站、正式内容包和统一进度接起来需要 NAR/MED 锁定版本，ARCH 先扩展契约，再由 ENG/UI/NAR/MED/QA 分线实现。
+- **P1 参考内核的产品化接入**：`src/emergency/**` 目前是独立内存内核；缺少根存档封套/跨夜桥接、P1 专用 UI（双病例切换、事件/审计时间线、B 案复盘呈现）、正式内容加载/来源锁验证、编辑器/难度元数据、无障碍与真实浏览器验收。需由 ENG/UI/MED/NAR/QA 按 task-board §16 指派推进，不得把测试夹具或锁摘要校验当作已获医学批准；在此之前主入口仍是 v0.11.0 的合成职业切片。
 - **转正式医师后的独立阶段、多阶段继续、能力成长与转正/开放继续分支**：v0.10 只走到规培最后一周的原型终点，不能把它当游戏最终结局；正式多阶段主线、更多夜班/白班与多种收束仍待内容与契约。
 - **正式难度内容与编辑/展示**：NAR 与 MED 定义难度来源/标准并另行审校，再产出正式病例；UI 只读标签、难度预设、编辑器表单与分布验证为独立可并行工作包。
 - **正式科普内容、统一门禁与体验增强**：正式病例逐例配备通俗复盘、常见误区、求助提示、可选少量冷知识与可追溯来源，由 NAR 供稿、MED 审校；编辑器字段、术语一致性、发布门禁与无障碍/长文阅读原型见任务板。占位复盘不能当作医疗建议或已审校知识。
@@ -111,13 +121,14 @@ npm run check       # typecheck → test → build → verify:dist
 | `src/content/` | 内容包契约与校验、占位夹具、职业目录 schema、合成演示职业目录、合成 `demoCareerSlicePack`（ARCH/EDITOR/内容所有者边界见文档） |
 | `src/engine/` | 不可变事件/节点引擎、条件、效果、随机数；旧夜班病例结算后的科普待读/确认/跳过支持 |
 | `src/clinical/`、`src/workstation/` | 临床/培训校验与工作站参考内核（独立于 UI，未接主流程） |
+| `src/emergency/` | v0.12.0 P1 双病例首急诊白班参考内核：`contract.ts` 类型/契约、`validate.ts` 静态校验与发布可用性、`kernel.ts` 确定性内存状态机、复盘呈现记忆；未接 UI/存档/主循环（ARCH→ENG） |
 | `src/persistence/` | 旧引擎存档封套、`careerSliceSave.ts` 职业切片独立存档封套、浏览器存储 |
 | `src/ui/`、`src/styles/`、`public/` | React 页面（`App.tsx` 标题与旧入口、`CareerSliceView.tsx` 状态控制、`careerSliceAdapter.ts` 纯适配、`slice/**` 已合入的 UI 首切片、`EducationView.tsx` 旧科普）、原生 CSS、原创 PWA 图标与 manifest |
-| `tests/` | 工程、随机病例池、临床/培训/工作站、职业轨道与 `careerSlice` 切片、难度、科普复盘、存档测试，以及 `tests/ui/slice/**`（PR #1，含 `slice-audio.test.tsx` 19 项）与 `tests/ui/careerSliceView.test.tsx`（v0.10 集成）（全部使用合成/纯绑定夹具） |
-| `docs/architecture.md` | 模块边界、数据模型、状态机与扩展点；职业口径见 §19，难度见 §20，科普契约见 §21，v0.10 职业切片见 §22，v0.10 UI 首切片整合见 §23 |
-| `docs/decisions.md` | 主人决策与架构取舍；D-020 定位、D-021 难度、D-022 科普、D-023 运行时补记、D-024 v0.10 职业切片、D-025 UI 整合与内容闸门、D-026 可选音频契约与真实引擎未接入边界，历史 D-001–D-019 保留 |
-| `docs/task-board.md` | 可直接派发的工作包、依赖、验收与所有权；v0.10 职业切片见 §13，v0.10.1 UI 整合与后续并行包见 §14，v0.11.0 音频契约合入与后续包见 §15，历史计划见 §1–§12 |
-| `docs/ownership.md` | 各 Worker 可写范围、共享契约变更流程；v0.10 切片路径见 §11，v0.10 UI 首切片合入后的路径归属见 §12，历史范围见前文 |
+| `tests/` | 工程、随机病例池、临床/培训/工作站、职业轨道与 `careerSlice` 切片、难度、科普复盘、存档测试，以及 `tests/ui/slice/**`（PR #1，含 `slice-audio.test.tsx` 19 项）与 `tests/ui/careerSliceView.test.tsx`（v0.10 集成）；v0.12 新增 `tests/emergency-validator.test.ts` 9 项、`tests/emergency-kernel.test.ts` 22 项及纯合成夹具 `tests/fixtures/emergencyFixture.ts` |
+| `docs/architecture.md` | 模块边界、数据模型、状态机与扩展点；职业口径见 §19，难度见 §20，科普契约见 §21，v0.10 职业切片见 §22，v0.10 UI 首切片整合见 §23，v0.11 可选音频契约见 §24，**v0.12 P1 双病例首急诊白班内核见 §25** |
+| `docs/decisions.md` | 主人决策与架构取舍；D-020 定位、D-021 难度、D-022 科普、D-023 运行时补记、D-024 v0.10 职业切片、D-025 UI 整合与内容闸门、D-026 可选音频契约与真实引擎未接入边界、**D-027 P1 双病例首急诊白班内核**，历史 D-001–D-019 保留 |
+| `docs/task-board.md` | 可直接派发的工作包、依赖、验收与所有权；v0.10 职业切片见 §13，v0.10.1 UI 整合与后续并行包见 §14，v0.11.0 音频契约合入与后续包见 §15，**v0.12 P1 内核交付与后续并行包见 §16**，历史计划见 §1–§12 |
+| `docs/ownership.md` | 各 Worker 可写范围、共享契约变更流程；v0.10 切片路径见 §11，v0.10 UI 首切片合入后的路径归属见 §12，v0.11 音频契约归属见 §13，**v0.12 P1 内核路径与保护边界见 §14** |
 | `docs/content-gates-slice01.md` | 首切片 NAR/MED 交付来源、审校状态与正式接入前置条件（只记录交接，不收录待审正文） |
 | `scripts/` | 静态产物校验、原创图标生成与真实浏览器冒烟 `smoke-ui.mjs` |
 
@@ -131,4 +142,4 @@ npm run check       # typecheck → test → build → verify:dist
 
 ## 参与协作
 
-先读 [ownership.md](./docs/ownership.md)、[task-board.md](./docs/task-board.md) 与 [decisions.md](./docs/decisions.md) 的 D-020、D-021、D-022、D-024、D-025、D-026。不要直接修改其他所有者路径；公共契约与集成变更由 ARCH 统一处理。正式内容接入前先核对 [首切片内容闸门](./docs/content-gates-slice01.md)，不得将未过审叙事或旧占位稿直接接入；真实音频引擎/音频素材仍须单独审阅来源与权利后由指定集成者注入，不能只凭可选控件合入就宣称游戏已有声音。提交前运行 `npm run check`（或按任务要求完成局部校验并报告），保留可复现验证记录，不提交 `dist/`、`node_modules/`、凭据或真实患者数据。
+先读 [ownership.md](./docs/ownership.md)、[task-board.md](./docs/task-board.md) 与 [decisions.md](./docs/decisions.md) 的 D-020、D-021、D-022、D-024、D-025、D-026、D-027。不要直接修改其他所有者路径；公共契约与集成变更由 ARCH 统一处理。正式内容接入前先核对 [首切片内容闸门](./docs/content-gates-slice01.md)，不得将未过审叙事或旧占位稿直接接入；真实音频引擎/音频素材仍须单独审阅来源与权利后由指定集成者注入，不能只凭可选控件合入就宣称游戏已有声音。P1 参考内核的夹具、测试、内容引用或发布门禁通过都不能替代 NAR/MED 的正式审校。提交前运行 `npm run check`（或按任务要求完成局部校验并报告），保留可复现验证记录，不提交 `dist/`、`node_modules/`、凭据或真实患者数据。

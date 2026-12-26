@@ -454,3 +454,31 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 2. 默认入口必须保持不注入 `audio` 的零音频行为；任何真实注入需主智能体另派、素材与实现审阅、显式手势启停及失败降级，不以 UI 单测/临时证据替代。
 3. B 案与 D-025 核心不变量继续保护：framing=`shift` 的合成复盘不冒充医学，说明一次且非模态，跳过/收起只结算一次，归档重开不改数值/时钟、不重播提示；音频可选 props 不改变存档 schema 或默认流程。
 4. 只有指定单一写入者改共享集成面；自有原型/QA 路径互不重叠。提交前自检范围与测试；最终由 ARCH/主智能体完成 `npm run check`、冒烟、diff/远端与干净状态核验并 report.py 上报。证据冻结，任何新实测写新位置并注明来源、日期、范围。
+
+## 14. v0.12.0 P1 双病例首急诊白班参考内核路径与保护边界（D-027；优先于前文冲突归属）
+
+> 2026-12-26 晚。ARCH 新增独立 P1 内存参考内核，未把它接入现有 UI、职业切片、旧引擎或任何存档槽。§13 的 PR #1/可选音频基线、B 案、内容闸门、证据冻结与单写者规则全部继续有效。本节列出的现有文件是**已落盘 ARCH 基线**；其他 Worker 只读复用，发现缺陷请在自有区写复现/建议补丁，由 ARCH/ENG 按新派工集成。
+
+| 路径 / 文件 | 当前所有者 | 允许的修改与边界 |
+| --- | --- | --- |
+| `src/emergency/contract.ts` | **ARCH（P1 契约所有者）** | P1 双病例 pack/state/错误/常量/不透明引用类型；改字段、状态形状、权限枚举或版本必须新增 ADR/兼容与迁移测试。不得在契约内塞正式临床文案、剂量/阈值或 UI 组件。 |
+| `src/emergency/validate.ts` | **ARCH（P1 校验/发布门禁所有者）** | 静态结构与归属校验、发布候选检查；不得放宽事件跨病例、执行者/选项、B 案或摘要门禁以让未审内容通过。外部文件哈希验证/正式导入工具另立任务。 |
+| `src/emergency/kernel.ts` | **ARCH（P1 内核所有者）** | 纯函数时间/条件/效果/终局/复盘呈现逻辑；不在 React、DOM、localStorage、网络、真实时钟或 RNG 内隐式调用。ENG 获派后才可另建持久化/适配层，改核心语义需 ARCH 审核与性质/回归测试。 |
+| `src/index.ts` 中 emergency 公共导出 | ARCH | 只导出稳定公共 API；其他线不通过深层私有符号绕过校验。 |
+| `tests/emergency-validator.test.ts`、`tests/emergency-kernel.test.ts` | ARCH/ENG 内核回归基线 | 可追加断言但不得削弱原安全/确定性断言；作者本人验证仅据实报告。独立 QA 不直接改这两个文件，写自有 `tests/qa/emergency/**`。 |
+| `tests/fixtures/emergencyFixture.ts` | ARCH 合成夹具 | 全部为工程占位；不得填入真实患者数据、未审正式病例/科普或把 `synthetic-fixture` 改为正式已审。演示/预览若要扩展夹具，另建自有文件并保持可追溯。 |
+| `src/ui/emergency-lab/**`、`docs/ui/p1-*.md` | **尚未创建、未分配**（可派 UI 自有原型） | 只写只读原型/提案，消费内核投影，不复制规则，不改共享 `src/ui/slice/**`、`App.tsx`、`CareerSliceView.tsx`、`src/styles/**` 或根入口；正式接线由指定单一集成者完成。 |
+| `tests/qa/emergency/**`、`scripts/qa/emergency/**`、`docs/qa/emergency.md`、`docs/qa/p1-*.md` | **尚未创建、未分配**（可派 QA 自有验证） | 只读公共 API 与夹具，独立测性质/坏输入/因果/复盘；不改内核/夹具/既有证据，不把合成测试当临床或真实浏览器验收。测试文件所有权与实现分开。 |
+| `tests/e2e/emergency/**`、`tests/ui/emergency/**`、`docs/qa/p1-browser-*.md` 等未来 UI 验收 | **尚未创建、待派** | 仅在 P1 容器有正式挂载/数据后由 QA/UI 各写自己的验收文件；需新的真实浏览器证据路径，不覆写 `evidence/v0.10/**`、`src/ui/slice/evidence/**` 或作者旧证据。 |
+| `src/emergency/persistence*.ts`、未来 P1 根存档封套/迁移与适配器 | **ARCH 设计接口；ENG 获派后实现** | 不得由内容/UI/QA 顺手写入；不得改 `src/persistence/careerSliceSave.ts`、`careerSliceSave` 键、旧 `night-shift-unfinished` 槽或用 P1 状态覆盖已上线切片档。新增槽/版本/跨夜映射需单独 ADR、严格读档与无原档损坏回归。 |
+| `src/emergency/**` 的正式内容加载、难度/调度/真实计时扩展、编辑器文件、`content/packs/p1/**` 等 | **尚未创建/未分配；MED/NAR 仅自有审校/叙事输入** | 正式内容须 MED/NAR 冻结并由 ARCH 定义版本/来源锁与校验，再由指定 ENG/EDITOR 接入；工程不做医学结论/随机惩罚，不把 `README`/夹具中占位或人工摘要当正式已审内容。未派前不自行新增。 |
+| `src/ui/{App.tsx,CareerSliceView.tsx,careerSliceAdapter.ts}`、`src/ui/slice/**`、`src/styles/{base,slice,career-slice}.css`、`src/career/**`、`src/engine/**`、`src/persistence/**` | 原有所有者（见 §11–§13） | 本波**均未改动**。P1 接线只能另立 ADR 并指定单一集成者；不得借内核任务重写主入口、切换 UI 或引入真实音频/素材。 |
+| `package.json`、`package-lock.json`、`README.md`、`docs/{architecture,decisions,task-board,ownership}.md` | ARCH | 本波版本升 `0.12.0`（无新增依赖），文档同步 D-027/§25/§16/本节；其他 Worker 不改全局版本/文档，不提交 `dist/`。 |
+| `evidence/v0.10/**`、`src/ui/slice/evidence/**`、任何既存报告/截图 | 冻结历史证据（各自原作者/ARCH 记录） | 不手改、不覆盖、不把旧截图当 v0.12.0 实测。P1 内核本轮为 Node/Vitest 逻辑与构建验证，无新增浏览器证据。 |
+
+**v0.12.0 守则**
+
+1. 开工先读 D-027、architecture §25、task-board §16、本节及 D-020/D-021/D-025 的现行边界。P1 已落盘的只是**独立参考内核与合成测试**，不是已接入 UI 的正式游戏模式，也不是正式内容/医学审核通过。
+2. 公共内核继续以纯函数、不可变更新、严格包校验、确定性时间与 B 案可跳过复盘为不变量。正式 `approved-locked` 摘要只是发布候选门禁，不验证外部文件/权利/医学结论；内容引用和叙事/审校材料各自归 MED/NAR。
+3. 两病例 `CS-01`/`CS-06` 是契约 ID；顺序、证据标签、偏好或等待不是自动评分。难度/资源限制/多重问题应由 MED/NAR 通过显式规则和内容表达；工程不加入随机惩罚、隐藏扣分或未经审校的术语/数值。
+4. P1 UI、根存档、跨夜、正式内容加载、编辑器与 QA 独立验证按 task-board §16 另行派工；共享 `src/emergency/**`、既有 UI/存档、根配置和全局文档不因并行多写。个人报告只列自己实际修改/运行范围，最终集成和 `npm run check`/远端核验由 ARCH/指定单一集成者处理。
