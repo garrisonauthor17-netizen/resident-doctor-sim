@@ -1,0 +1,683 @@
+import { useState, type ReactNode } from 'react';
+import {
+  GameRuleError,
+  applyChoice,
+  compileContentPack,
+  continueFromOpenEnding,
+  createBrowserSaveStore,
+  createRun,
+  createSaveEnvelope,
+  getChoiceAvailability,
+  getCurrentNode,
+  getDisplayNightNumber,
+  parseSave,
+  placeholderPack,
+  serializeSave,
+  type EndingDefinition,
+  type EndingKind,
+  type EventNode,
+  type GameState,
+  type SaveStore,
+} from '../index';
+
+const compiled = compileContentPack(placeholderPack);
+const AUTO_SLOT = 'autosave';
+
+const KIND_LABELS: Record<EndingKind, string> = {
+  final: '收束',
+  open: '开放停顿',
+  cycle: '循环',
+};
+
+type Screen = 'title' | 'game';
+
+function errorText(error: unknown): string {
+  if (error instanceof GameRuleError) return `${error.message}（${error.code}）`;
+  if (error instanceof Error) return error.message;
+  return '发生未知错误。';
+}
+
+function resolveStore(): SaveStore | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    return createBrowserSaveStore(window.localStorage);
+  } catch {
+    return null;
+  }
+}
+
+function endingTitle(endingId: string | null): string {
+  if (!endingId) return '无结局命中';
+  return compiled.endingIndex.get(endingId)?.title ?? endingId;
+}
+
+function endingSummary(endingId: string | null): string {
+  if (!endingId) return '没有预设的最终结论；当前状态作为一次开放停顿被保留。';
+  return compiled.endingIndex.get(endingId)?.summary ?? '';
+}
+
+function Meter(props: {
+  label: string;
+  value: number;
+  min?: number;
+  max?: number;
+  hint?: string;
+}) {
+  const min = props.min ?? 0;
+  const max = props.max ?? 100;
+  const ratio = max > min ? (props.value - min) / (max - min) : 0;
+  const percentage = Math.min(100, Math.max(0, ratio * 100));
+  const shown = Number.isInteger(props.value) ? props.value : props.value.toFixed(1);
+  return (
+    <div className="meter">
+      <div className="meter__label">
+        <span>{props.label}</span>
+        <span className="meter__value">
+          {shown}
+          <small>
+            {' '}
+            / {max}
+          </small>
+        </span>
+      </div>
+      <div
+        className="meter__track"
+        role="progressbar"
+        aria-label={props.label}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={props.value}
+      >
+        <div className="meter__fill" style={{ width: `${percentage}%` }} />
+      </div>
+      {props.hint ? <p className="meter__hint">{props.hint}</p> : null}
+    </div>
+  );
+}
+
+function Section(props: { title: string; aside?: string; children: ReactNode }) {
+  return (
+    <section className="panel">
+      <div className="panel__heading">
+        <h2>{props.title}</h2>
+        {props.aside ? <span>{props.aside}</span> : null}
+      </div>
+      {props.children}
+    </section>
+  );
+}
+
+function TitleScreen(props: {
+  hasSave: boolean;
+  storeAvailable: boolean;
+  errors: string[];
+  status: string | null;
+  onStart: () => void;
+  onLoad: () => void;
+}) {
+  return (
+    <main className="title-screen">
+      <div className="title-hero">
+        <div>
+          <p className="kicker">ORIGINAL · NON-COMMERCIAL · PC BROWSER</p>
+          <h1>
+            夜班
+            <br />
+            未结束
+            <span className="title-dot">。</span>
+          </h1>
+          <p className="title-en">NIGHT SHIFT UNFINISHED</p>
+          <p className="title-lead">
+            一个虚构医院里的多夜班文字决策游戏。交班不等于结束，选择会被带进下一夜。
+          </p>
+        </div>
+        <div className="title-art" aria-hidden="true">
+          <div className="title-art__grid" />
+          <div className="title-art__code">
+            <span>SHIFT LOG // DEV BUILD</span>
+            <strong>23:47</strong>
+            <span>STATUS: UNFINISHED</span>
+            <span>NEXT NIGHT: PENDING</span>
+          </div>
+          <div className="title-art__ring" />
+        </div>
+      </div>
+
+      <div className="phase-note" role="note">
+        <strong>第 0 波工程占位</strong>
+        <span>
+          当前内容包只含开发用占位事件、占位数值与占位结局，不是正式剧情，也不构成任何医学结论。
+        </span>
+      </div>
+
+      {props.errors.length > 0 ? (
+        <div className="alert alert--error" role="alert">
+          <strong>未能读取或执行：</strong>
+          <ul>
+            {props.errors.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="title-actions">
+        <button type="button" className="btn btn--primary" onClick={props.onStart}>
+          {props.hasSave ? '从第一夜重新开始' : '开始占位流程'}
+          <span aria-hidden="true">→</span>
+        </button>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={props.onLoad}
+          disabled={!props.hasSave}
+        >
+          读取自动存档
+        </button>
+        <span className="save-hint">
+          {!props.storeAvailable
+            ? '当前环境无法使用本地存储，只能内存试玩。'
+            : props.hasSave
+              ? `检测到本机自动存档（内容包 ${compiled.pack.id} · v${compiled.pack.version}）`
+              : '尚无自动存档；进行中的每次选择都会写入本机。'}
+        </span>
+      </div>
+      {props.status ? <p className="status-line">{props.status}</p> : null}
+
+      <div className="title-features">
+        <article>
+          <span className="feature-index">01</span>
+          <h2>跨夜持续状态</h2>
+          <p>声誉、恐惧、疲劳、关系与长期线索随存档保留；夜班结束不清空。</p>
+        </article>
+        <article>
+          <span className="feature-index">02</span>
+          <h2>三种结束形态</h2>
+          <p>收束、循环与开放停顿都由数据条件判定；没有命中结局也能保留为开放状态。</p>
+        </article>
+        <article>
+          <span className="feature-index">03</span>
+          <h2>内容与引擎分离</h2>
+          <p>节点、条件、效果与结局是纯数据；界面只渲染运行态与内容包声明。</p>
+        </article>
+      </div>
+      <p className="title-foot">
+        点击“重新开始”会开启新的一局，并在第一次选择时覆盖本机自动存档。
+      </p>
+    </main>
+  );
+}
+
+function RunHud(props: { state: GameState }) {
+  const { persistent } = props.state;
+  const numericVariables = [...compiled.variables.values()].filter(
+    (definition) => definition.kind === 'number',
+  );
+  const nonNumericVariables = [...compiled.variables.values()].filter(
+    (definition) => definition.kind !== 'number',
+  );
+  const clues = Object.values(persistent.clues);
+
+  return (
+    <aside className="hud" aria-label="夜班状态">
+      <Section title="夜班体征" aside="跨夜保留">
+        <div className="meters">
+          {numericVariables.map((definition) => (
+            <Meter
+              key={definition.id}
+              label={definition.label}
+              value={persistent.variables[definition.id] as number}
+              min={definition.min}
+              max={definition.max}
+              hint={definition.description}
+            />
+          ))}
+        </div>
+        {nonNumericVariables.length > 0 ? (
+          <dl className="plain-values">
+            {nonNumericVariables.map((definition) => (
+              <div key={definition.id}>
+                <dt>{definition.label}</dt>
+                <dd>{String(persistent.variables[definition.id])}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </Section>
+
+      <Section title="关系" aside="占位关系值">
+        <div className="meters">
+          {[...compiled.relationships.values()].map((definition) => (
+            <Meter
+              key={definition.id}
+              label={definition.label}
+              value={persistent.relationships[definition.id] ?? 0}
+              min={definition.min}
+              max={definition.max}
+              hint={definition.description}
+            />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="长期线索" aside={`${clues.length} / ${compiled.clues.size}`}>
+        {clues.length === 0 ? (
+          <p className="empty-note">尚未记录线索。未记录时仍可自然进入开放停顿。</p>
+        ) : (
+          <ul className="clue-list">
+            {clues.map((clue) => {
+              const definition = compiled.clues.get(clue.clueId);
+              return (
+                <li key={clue.clueId}>
+                  <div className="clue-list__top">
+                    <strong>{definition?.label ?? clue.clueId}</strong>
+                    <span className={`clue-tag clue-tag--${clue.status}`}>
+                      {clue.status === 'open'
+                        ? '待确认'
+                        : clue.status === 'confirmed'
+                          ? '已确认'
+                          : '暂不采信'}
+                    </span>
+                  </div>
+                  {definition?.description ? (
+                    <p className="clue-list__desc">{definition.description}</p>
+                  ) : null}
+                  {clue.note ? <p className="clue-list__note">{clue.note}</p> : null}
+                  <small>
+                    第 {clue.discoveredOnNight} 夜记录 · 第 {clue.updatedOnNight} 夜更新
+                  </small>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Section>
+
+      <Section title="结局档案" aside={`${props.state.endingHistory.length} 条记录`}>
+        {props.state.endingHistory.length === 0 ? (
+          <p className="empty-note">还没有完成任何一夜。</p>
+        ) : (
+          <ol className="history-list">
+            {props.state.endingHistory.map((record, index) => (
+              <li key={`${record.endingId}-${index}`}>
+                <span className="history-list__index">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <div>
+                  <strong>{endingTitle(record.endingId)}</strong>
+                  <small>
+                    第 {record.nightNumber} 夜结算 · {KIND_LABELS[record.kind]} · 累计循环{' '}
+                    {record.loopNumber}
+                  </small>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Section>
+
+      <details className="pack-details">
+        <summary>内容包与规则索引</summary>
+        <dl>
+          <div>
+            <dt>内容包</dt>
+            <dd>{compiled.pack.id}</dd>
+          </div>
+          <div>
+            <dt>版本</dt>
+            <dd>{compiled.pack.version}</dd>
+          </div>
+          <div>
+            <dt>夜班 / 节点 / 结局</dt>
+            <dd>
+              {compiled.nights.size} / {compiled.nodes.size} / {compiled.endings.length}
+            </dd>
+          </div>
+          <div>
+            <dt>已完成 / 循环</dt>
+            <dd>
+              {persistent.nightsCompleted} / {persistent.loops}
+            </dd>
+          </div>
+        </dl>
+        <p>所有数值均为占位默认值，正式平衡由后续内容包与审校流程决定。</p>
+      </details>
+    </aside>
+  );
+}
+
+function EndingView(props: {
+  state: GameState;
+  onContinue: () => void;
+  onRestart: () => void;
+}) {
+  const { state } = props;
+  const completion = state.lastCompletion;
+  const ending: EndingDefinition | undefined = completion?.endingId
+    ? compiled.endingIndex.get(completion.endingId)
+    : undefined;
+  const kind = completion?.kind ?? null;
+
+  return (
+    <section className={`ending ending--${kind ?? 'pause'}`} aria-live="polite">
+      <p className="kicker">
+        {kind ? `${KIND_LABELS[kind]} / ${kind.toUpperCase()}` : 'OPEN PAUSE / NO ENDING MATCHED'}
+      </p>
+      <h2>{ending ? ending.title : '夜班停在未被定义的地方'}</h2>
+      <p className="ending__summary">{endingSummary(completion?.endingId ?? null)}</p>
+      {ending ? (
+        <p className="ending__meta">
+          第 {completion?.nightNumber} 夜结算 · 已完整经历 {state.persistent.nightsCompleted} 夜 · 已
+          记录 {state.endingHistory.length} 次结束形态
+        </p>
+      ) : null}
+      {kind === 'open' ? (
+        <div className="ending__framing">
+          <strong>开放不是失败，也不是强制终局。</strong>
+          <p>
+            本段占位流程没有把故事写死为单一结局。你可以停在这里，也可以在下一步选择继续；是否继续只由当前开放状态与待续夜班决定。
+          </p>
+        </div>
+      ) : null}
+      {kind === 'cycle' ? (
+        <div className="ending__framing">
+          <strong>循环已被计数，而不是隐藏。</strong>
+          <p>
+            引擎按优先级结算循环结局并自动回到下一夜，同时保留此前所有变量、关系、线索与结局档案。达到占位上限后，将由下一优先级条件接管。
+          </p>
+        </div>
+      ) : null}
+      {kind === 'final' ? (
+        <div className="ending__framing">
+          <strong>这是本内容包声明的其中一个收束分支。</strong>
+          <p>
+            它不是唯一写法：同一引擎还支持开放停顿与循环。换一份内容包，或走另一组条件，结束形态可以完全不同。
+          </p>
+        </div>
+      ) : null}
+      {kind === null ? (
+        <div className="ending__framing">
+          <strong>没有硬造最终结局。</strong>
+          <p>
+            本次结算没有结局条件成立，当前夜班也没有登记下一夜。引擎保留全部跨夜状态，并将控制权交还给玩家。
+          </p>
+        </div>
+      ) : null}
+
+      <div className="ending__actions">
+        {state.phase === 'open-ended' && state.pendingNextNightId ? (
+          <button type="button" className="btn btn--primary" onClick={props.onContinue}>
+            主动继续到下一夜
+            <span aria-hidden="true">→</span>
+          </button>
+        ) : null}
+        <button type="button" className="btn btn--ghost" onClick={props.onRestart}>
+          从第一夜重新开始
+        </button>
+      </div>
+      {state.phase === 'open-ended' && !state.pendingNextNightId ? (
+        <p className="save-hint">当前状态没有登记的下一夜；可以重新开始，或返回标题保留这份档案。</p>
+      ) : null}
+    </section>
+  );
+}
+
+export default function App() {
+  const [store] = useState<SaveStore | null>(() => resolveStore());
+  const [screen, setScreen] = useState<Screen>('title');
+  const [state, setState] = useState<GameState | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [status, setStatus] = useState<string | null>(null);
+  const [hasSave, setHasSave] = useState<boolean>(() => {
+    try {
+      return store?.load(AUTO_SLOT) !== null && store?.load(AUTO_SLOT) !== undefined;
+    } catch {
+      return false;
+    }
+  });
+
+  function commit(next: GameState, note: string): void {
+    setState(next);
+    setErrors([]);
+    if (!store) {
+      setStatus(`${note}；本机存储不可用，本次进度仅在内存中。`);
+      return;
+    }
+    try {
+      store.save(AUTO_SLOT, serializeSave(createSaveEnvelope(next, compiled)));
+      setHasSave(true);
+      setStatus(`${note}；已写入本机自动存档。`);
+    } catch (error) {
+      setStatus(`${note}；但自动存档写入失败：${errorText(error)}`);
+    }
+  }
+
+  function startNew(): void {
+    const next = createRun(compiled);
+    setState(next);
+    setErrors([]);
+    setStatus('新的一局已就绪；第一次选择后写入自动存档。');
+    setScreen('game');
+  }
+
+  function loadSave(): void {
+    if (!store) {
+      setErrors(['当前环境无法读取本地自动存档。']);
+      return;
+    }
+    let raw: string | null;
+    try {
+      raw = store.load(AUTO_SLOT);
+    } catch (error) {
+      setErrors([`无法访问本地存储：${errorText(error)}`]);
+      return;
+    }
+    if (raw === null) {
+      setErrors(['没有找到自动存档。']);
+      return;
+    }
+    const result = parseSave(raw, compiled);
+    if (!result.ok) {
+      setErrors(
+        result.errors.map(
+          (issue) => `${issue.path}：${issue.message} [${issue.code}]`,
+        ),
+      );
+      return;
+    }
+    setState(result.state);
+    setErrors([]);
+    setStatus('已读取并校验自动存档。');
+    setScreen('game');
+  }
+
+  function choose(choiceId: string): void {
+    if (!state) return;
+    try {
+      const next = applyChoice(state, compiled, choiceId);
+      if (next.phase === 'in-night' && next.night) {
+        const node = getCurrentNode(next, compiled);
+        commit(next, node ? `已进入「${node.title ?? node.id}」。` : '已记录选择。');
+      } else if (next.phase === 'in-night') {
+        commit(next, '已进入下一夜。');
+      } else {
+        commit(next, '本夜已结算，跨夜状态保留。');
+      }
+    } catch (error) {
+      setErrors([errorText(error)]);
+    }
+  }
+
+  function resume(): void {
+    if (!state) return;
+    try {
+      commit(continueFromOpenEnding(state, compiled), '已从开放停顿继续到下一夜。');
+    } catch (error) {
+      setErrors([errorText(error)]);
+    }
+  }
+
+  if (screen === 'title' || !state) {
+    return (
+      <div className="app-shell">
+        <TitleScreen
+          hasSave={hasSave}
+          storeAvailable={store !== null}
+          errors={errors}
+          status={status}
+          onStart={startNew}
+          onLoad={loadSave}
+        />
+      </div>
+    );
+  }
+
+  const active = state.phase === 'in-night' && state.night !== null;
+  let currentNode: EventNode | null = null;
+  let choices: ReturnType<typeof getChoiceAvailability> = [];
+  if (active) {
+    try {
+      currentNode = getCurrentNode(state, compiled);
+      choices = getChoiceAvailability(state, compiled);
+    } catch (error) {
+      choices = [];
+      currentNode = null;
+    }
+  }
+  const phaseLabel =
+    state.phase === 'in-night'
+      ? '夜班进行中'
+      : state.phase === 'open-ended'
+        ? '开放停顿'
+        : '已收束';
+  const currentNight = state.night
+    ? compiled.nights.get(state.night.nightId)
+    : state.lastCompletion
+      ? compiled.nights.get(state.lastCompletion.nightId)
+      : undefined;
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <button
+          type="button"
+          className="brand"
+          onClick={() => {
+            setScreen('title');
+            setErrors([]);
+          }}
+        >
+          <span className="brand__mark" aria-hidden="true">
+            N/
+          </span>
+          <span>
+            <strong>夜班未结束</strong>
+            <small>NIGHT SHIFT UNFINISHED · DEV BUILD</small>
+          </span>
+        </button>
+        <div className="topbar__meta">
+          <span className="dev-tag">开发占位包 · 非正式剧情</span>
+          <span className="phase-pill">
+            <i aria-hidden="true" />
+            {phaseLabel}
+          </span>
+        </div>
+      </header>
+
+      <div className="run-strip">
+        <div>
+          <span>当前 / 最近夜班</span>
+          <strong>{currentNight?.title ?? '—'}</strong>
+        </div>
+        <dl>
+          <div>
+            <dt>展示夜序</dt>
+            <dd>{String(getDisplayNightNumber(state)).padStart(2, '0')}</dd>
+          </div>
+          <div>
+            <dt>已完成夜班</dt>
+            <dd>{state.persistent.nightsCompleted}</dd>
+          </div>
+          <div>
+            <dt>累计循环</dt>
+            <dd>{state.persistent.loops}</dd>
+          </div>
+          <div>
+            <dt>本夜决策</dt>
+            <dd>{state.night?.decisionsMade ?? '—'}</dd>
+          </div>
+        </dl>
+      </div>
+
+      {errors.length > 0 ? (
+        <div className="alert alert--error" role="alert">
+          <strong>操作未生效，当前进度保持不变：</strong>
+          <ul>
+            {errors.map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <main className="play-layout">
+        <div className="stage">
+          {active && currentNode ? (
+            <article className="event-card">
+              <div className="event-card__meta">
+                <span>NODE // {currentNode.id.toUpperCase()}</span>
+                <span>{currentNight?.title ?? state.night?.nightId}</span>
+              </div>
+              <h1>{currentNode.title ?? '未命名占位节点'}</h1>
+              <p className="event-card__body">{currentNode.body}</p>
+              <div className="choices-heading">
+                <span>你的决定</span>
+                <small>选项条件不满足时将锁定；引擎会拒绝绕过界面的非法选择。</small>
+              </div>
+              <ol className="choices">
+                {choices.map((choice, index) => (
+                  <li key={choice.choiceId}>
+                    <button
+                      type="button"
+                      className="choice"
+                      disabled={!choice.available}
+                      onClick={() => choose(choice.choiceId)}
+                    >
+                      <span className="choice__index">{String(index + 1).padStart(2, '0')}</span>
+                      <span className="choice__label">{choice.label}</span>
+                      <span className="choice__state">
+                        {choice.available ? '选择 →' : '条件未满足'}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <p className="event-card__foot">
+                占位文本仅用于验证界面与流程，不代表正式剧情或任何医学判断。
+              </p>
+            </article>
+          ) : (
+            <EndingView state={state} onContinue={resume} onRestart={startNew} />
+          )}
+
+          {status ? <p className="status-line status-line--run">{status}</p> : null}
+          <div className="run-actions">
+            <button
+              type="button"
+              className="btn btn--text"
+              onClick={() => {
+                setScreen('title');
+                setErrors([]);
+              }}
+            >
+              ← 返回标题（保留自动存档）
+            </button>
+            <span>本地离线占位流程 · 存档仅在当前浏览器可用</span>
+          </div>
+        </div>
+
+        <RunHud state={state} />
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,16 @@
+/**
+ * 可供测试、内容工具与未来编辑器复用的无界面公共入口。
+ * 运行时 UI 不通过 Node API 读取内容；所有内容包必须是纯数据。
+ */
+export * from './domain/types';
+export * from './domain/state';
+export * from './content/schema';
+export * from './content/validate';
+export * from './content/compile';
+export * from './content/demoPack';
+export * from './engine/errors';
+export * from './engine/conditions';
+export * from './engine/effects';
+export * from './engine/engine';
+export * from './persistence/save';
+export * from './persistence/browserSaveStore';
