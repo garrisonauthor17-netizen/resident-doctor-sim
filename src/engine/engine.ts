@@ -56,8 +56,8 @@ export interface ActiveCaseContext {
 }
 
 /**
- * D-022 必读科普门槛的可序列化只读投影。它只描述当前待确认的结局旁白，
- * 不更改行动结果；acknowledgeCaseEducation 会将其清除并继续队列/拍点。
+ * D-023 可跳过的病例后科普复盘只读投影。它由已结算病例的待展示邀请
+ * 还原，不挂起当前遭遇，也不影响选项、队列、时钟或随机数。
  */
 export interface PendingCaseEducation extends ActiveCaseContext {
   readonly education: CaseEducationDefinition;
@@ -678,26 +678,37 @@ export function getActiveCaseContext(
 }
 
 /**
- * 当前是否停在“病例科普与复盘”待确认态；否则返回 null。
- * 不修改状态，不消耗随机数；可直接用于 UI 分支、存档恢复与测试。
+ * 返回队首待展示的科普复盘；没有则返回 null。复盘在病例结算时入队，
+ * 默认由 UI 展示，但当前节点/行动始终可读可用，不构成引擎门控。
+ * 不修改状态，不消耗随机数；可直接用于 UI、存档恢复与测试。
  */
 export function getPendingCaseEducation(
   state: GameState,
   compiled: CompiledContentPack,
 ): PendingCaseEducation | null {
-  const context = getActiveCaseContext(state, compiled);
-  if (!context || context.encounter.stage !== 'awaiting-education') return null;
-  if (!context.definition.education) {
+  const offer = state.education?.pending[0];
+  if (!offer) return null;
+  const definition = compiled.cases.get(offer.encounter.caseId);
+  const variant = definition?.variants.find((item) => item.id === offer.encounter.variantId);
+  if (!definition || !variant) {
     throw new GameRuleError(
       'INVALID_CASE_ENCOUNTER',
-      `病例 "${context.definition.id}" 处于 awaiting-education，但缺少 education。`,
+      `待展示科普复盘的病例遭遇 "${offer.encounter.caseId}" 无法解析。`,
+    );
+  }
+  if (!definition.education) {
+    throw new GameRuleError(
+      'INVALID_CASE_ENCOUNTER',
+      `病例 "${definition.id}" 预约了科普复盘，但缺少 education。`,
     );
   }
   return {
-    ...context,
-    education: context.definition.education,
-    nightId: state.night!.nightId,
-    nightNumber: state.persistent.nightsCompleted + 1,
+    definition,
+    variant,
+    encounter: offer.encounter,
+    education: definition.education,
+    nightId: offer.nightId,
+    nightNumber: offer.nightNumber,
   };
 }
 
@@ -706,19 +717,19 @@ export function getCurrentNode(
   compiled: CompiledContentPack,
 ): EventNode | null {
   const resolved = resolveCurrentEvent(state, compiled);
-  if (!resolved || resolved.caseContext?.encounter.stage === 'awaiting-education') return null;
-  return resolved.node;
+  return resolved?.node ?? null;
 }
 
 /**
- * 返回当前节点全部选项及可选性；非 in-night 或待确认科普复盘时返回空数组。
+ * 返回当前节点全部选项及可选性；非 in-night 时返回空数组。
+ * 待展示的科普复盘不影响行动可用性。
  */
 export function getChoiceAvailability(
   state: GameState,
   compiled: CompiledContentPack,
 ): ChoiceAvailability[] {
   const resolved = resolveCurrentEvent(state, compiled);
-  if (!resolved || resolved.caseContext?.encounter.stage === 'awaiting-education') return [];
+  if (!resolved) return [];
   return resolved.node.choices.map((choice) => ({
     choiceId: choice.id,
     label: choice.label,
@@ -733,7 +744,7 @@ export function getAvailableChoices(
   compiled: CompiledContentPack,
 ): ChoiceDefinition[] {
   const resolved = resolveCurrentEvent(state, compiled);
-  if (!resolved || resolved.caseContext?.encounter.stage === 'awaiting-education') return [];
+  if (!resolved) return [];
   return resolved.node.choices.filter(
     (choice) =>
       choice.conditions === undefined ||
@@ -770,9 +781,38 @@ function completeActiveCase(
   return advanceAfterBeat(state, compiled, schedule.beatIndex + 1);
 }
 
+/** 将一次已完成病例的复盘邀请入队；调用方传入已克隆且仍持有活动遭遇的状态。 */
+function enqueueEducationOffer(state: GameState): void {
+  const activeCase = state.night?.schedule?.activeCase;
+  if (!activeCase) {
+    throw new GameRuleError('INVALID_STATE', '预约科普复盘时缺少活动遭遇。');
+  }
+  const completedEncounter: ActiveCaseEncounter = {
+    caseId: activeCase.caseId,
+    variantId: activeCase.variantId,
+    phase: activeCase.phase,
+    nodeId: activeCase.nodeId,
+    visitedNodeIds: [...activeCase.visitedNodeIds],
+    decisionsMade: activeCase.decisionsMade,
+  };
+  const ledger = state.education ?? {
+    pending: [],
+    introSeen: false,
+    acknowledgedCount: 0,
+    skippedCount: 0,
+  };
+  ledger.pending.push({
+    encounter: completedEncounter,
+    nightId: state.night!.nightId,
+    nightNumber: state.persistent.nightsCompleted + 1,
+  });
+  state.education = ledger;
+}
+
 /**
- * D-022：仅当病例以科普复盘收束时才暂缓完成；效果已经在最后一次选择时结算，
- * 本函数不重复结算、不推进拍点、不抽取下一例，只把遭遇标为待确认。
+ * D-023：科普复盘是结算后的旁路展示，不暂停状态机。
+ * 若病例声明了 education，先把复盘邀请入队，再立即完成遭遇、进入下一例/下一拍
+ * 或夜班结算。效果已在最后一次选择时结算一次，这里不重复结算、不消耗随机数。
  */
 function settleEndOfCase(state: GameState, compiled: CompiledContentPack): GameState {
   const activeCase = state.night?.schedule?.activeCase;
@@ -784,10 +824,9 @@ function settleEndOfCase(state: GameState, compiled: CompiledContentPack): GameS
     throw new GameRuleError('INVALID_CASE_ENCOUNTER', '活动病例遭遇无法解析。');
   }
   if (definition.education !== undefined) {
-    activeCase.stage = 'awaiting-education';
-    return state;
+    enqueueEducationOffer(state);
   }
-  // v0.1–v0.8 未声明 education 的旧内容包保持既有行为，无需迁移。
+  // 未声明 education 的内容包不产生复盘账本，保持旧形状。
   return completeActiveCase(state, compiled);
 }
 
@@ -802,12 +841,6 @@ export function applyChoice(
 ): GameState {
   if (state.phase !== 'in-night' || !state.night) {
     throw new GameRuleError('NOT_IN_NIGHT', '当前不在夜班事件进行中。');
-  }
-  if (state.night.schedule?.activeCase?.stage === 'awaiting-education') {
-    throw new GameRuleError(
-      'EDUCATION_NOT_ACKNOWLEDGED',
-      '当前病例的科普与复盘尚未确认读完，不能执行或跳过后续选择。',
-    );
   }
   const resolved = resolveCurrentEvent(state, compiled);
   if (!resolved) {
@@ -890,13 +923,11 @@ export function applyChoice(
   return next;
 }
 
-/**
- * D-022：玩家确认已读完当前病例的科普与复盘后，才真正完成遭遇并继续
- * 同夜队列、下一拍点或夜班结算。无待确认复盘时抛错；纯函数，不消耗 RNG。
- */
-export function acknowledgeCaseEducation(
+/** D-023：移除队首已确认读完的复盘邀请；不推进游戏、不改其他状态。 */
+function dismissEducationOffer(
   state: GameState,
   compiled: CompiledContentPack,
+  outcome: 'acknowledged' | 'skipped',
 ): GameState {
   if (!getPendingCaseEducation(state, compiled)) {
     throw new GameRuleError(
@@ -904,7 +935,77 @@ export function acknowledgeCaseEducation(
       '当前没有待确认的病例科普与复盘。',
     );
   }
-  return completeActiveCase(cloneState(state), compiled);
+  const next = cloneState(state);
+  const ledger = next.education;
+  if (!ledger) {
+    throw new GameRuleError('NO_PENDING_EDUCATION', '当前没有科普复盘账本。');
+  }
+  ledger.pending.shift();
+  ledger.introSeen = true;
+  if (outcome === 'acknowledged') ledger.acknowledgedCount += 1;
+  else ledger.skippedCount += 1;
+  return next;
+}
+
+/**
+ * D-023：玩家读完并确认当前队首复盘。游戏状态此前已经推进；这里只消费邀请，
+ * 不重复结算效果，不推进节点，不消耗 RNG。无待展示复盘时抛 NO_PENDING_EDUCATION。
+ */
+export function acknowledgeCaseEducation(
+  state: GameState,
+  compiled: CompiledContentPack,
+): GameState {
+  return dismissEducationOffer(state, compiled, 'acknowledged');
+}
+
+/**
+ * D-023 B 版：显式跳过当前队首复盘，与读完确认一样只移除邀请并计数；
+ * 不惩罚、不重放效果、不影响行动可用性。
+ */
+export function skipCaseEducation(
+  state: GameState,
+  compiled: CompiledContentPack,
+): GameState {
+  return dismissEducationOffer(state, compiled, 'skipped');
+}
+
+/**
+ * 玩家关闭首次出现时的一次性提示。只置 introSeen，不移除复盘；无效输入
+ * （尚无教育账本或已提示过）原样返回。
+ */
+export function markEducationIntroSeen(state: GameState): GameState {
+  if (!state.education || state.education.introSeen) return state;
+  const next = cloneState(state);
+  next.education!.introSeen = true;
+  return next;
+}
+
+/**
+ * 兼容 v0.9.0（D-022 A 版）存档：旧档可能停在 activeCase.stage 为
+ * awaiting-education 的强制门控。把它转换为一次待展示的复盘邀请，并立即
+ * 完成该遭遇，得到与 D-023 正常游玩等价的可继续状态。新版状态原样返回。
+ */
+export function normalizeLegacyEducationState(
+  state: GameState,
+  compiled: CompiledContentPack,
+): GameState {
+  if (
+    state.phase !== 'in-night' ||
+    state.night?.schedule?.activeCase?.stage !== 'awaiting-education'
+  ) {
+    return state;
+  }
+  const activeCase = state.night.schedule.activeCase;
+  const definition = compiled.cases.get(activeCase.caseId);
+  if (!definition?.education) {
+    throw new GameRuleError(
+      'INVALID_CASE_ENCOUNTER',
+      '旧档的 awaiting-education 遭遇缺少对应的 education 内容。',
+    );
+  }
+  const next = cloneState(state);
+  enqueueEducationOffer(next);
+  return completeActiveCase(next, compiled);
 }
 
 function finishNight(

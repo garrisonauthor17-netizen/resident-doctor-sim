@@ -1,8 +1,8 @@
-# 架构说明（第 0 波 → 第 0.9 波增量）
+# 架构说明（第 0 波 → 第 0.10 波增量）
 
-> 状态：v0.9.0（2026-12-26 第 0.9 波增量，D-020 定位 + D-021 难度分层 + D-022 病例后必读科普复盘），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核，以及病例结案后的必读科普复盘流程**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.10.0（2026-12-26，D-020 定位 + D-021 难度分层 + D-022 科普契约及后续“可读可跳过”实现 + D-024 职业主线可玩垂直切片），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核、规培轮转/岗位权限接口基座、医院医生工作站事务契约、规培最后一周的急诊主轴职业轨道（多科室、白夜同权、授权分层）内核、旧夜班入口的科普复盘流程，以及接入主入口的职业主线合成试玩切片**，不规定正式剧情、病例、科普知识、规培制度、药品目录、医嘱套餐或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
-> **v0.9 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`、`schedule.activeCase.stage?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置；**§21 病例结束后的必读科普复盘（D-022）**为 v0.9 新增：可选少量冷知识、审校状态显式呈现、结案待读态与确认推进。D-019 的早期职业成长口径仅作历史记录，以 D-020 与本节为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站与职业轨道内核仍是**已测试的机制/契约基座**；主试玩 UI 仍是早期合成夜班占位切片（现已接入必读科普占位），未接入职业轨道与完整临床/医嘱事务，也没有正式病例、正式科普文本、规培方案或正式医嘱目录。
+> **v0.10 阅读导航**：§3–§7 为旧引擎流程与存档契约（已含 `clinical?`、`schedule.activeCase.stage?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**来自 v0.4；**§18 医院医生工作站：信息架构、事务与接入契约**来自 v0.5；**§19 规培医生职业轨道**由 v0.6 初版按 D-020 更新为**规培最后一周、白班夜班同等重要、多科室轮换且急诊科为主轴、仅初期规培受监督（前史/对照）**；**§20 病例难度分层（D-021）**为 v0.8 新增：五档旧数值保持兼容，新增可选三档层级标签、筛选与倍率配置；**§21 科普复盘契约（D-022）**为 v0.9 新增，原“不可跳过”门控后来由 D-023 改为旧引擎内的待展示邀请、界面可读可跳过（见 §21 顶部勘误与 §22.7）；**§22 职业主线可玩垂直切片（D-024）**为 v0.10 新增：主入口可走完 16 个排班班次、选择→确定性结算→确认复盘→跨班次独立存档。D-019 的早期职业成长口径仅作历史记录，以 D-020 为准。夜班/白班都是正式班次类型；为保留旧存档，`night`、`NightDefinition`、旧内容包及 `night-shift-unfinished` 存储键仍作兼容名称保留。临床、培训、工作站参考内核仍未接入主流程；v0.10 主入口是职业轨道加合成遭遇切片，不含正式病例、正式科普文本、完整临床/医嘱事务、随机池或正式结局。
 
 ## 1. 目标与非目标
 
@@ -808,6 +808,8 @@ interface SchedulerWeights {
 
 ## 21. 病例结束后的必读科普复盘（v0.9 新增，D-022）
 
+> **现行运行时勘误（v0.10 / D-023）**：本章 21.4–21.6 的“必读、不可跳过、确认后才推进”是 v0.9 初版历史实现。现行旧夜班引擎在照常结算后把复盘放入 `education.pending` 队列作为邀请；玩家可确认或显式跳过，二者都不重放效果、不改数值、不扣分。职业主线切片不含科普，切片复盘也不是科普。现行契约见 [decisions.md](./decisions.md) D-023 与 §22.7。
+
 > 2026-12-26 主人追加：“冷门知识可以少量加入，但【病例结束要加上科普】。”本章只定义**内容承载、审校元数据、结案后的必读状态机与界面契约**，不写正式科普、不新增医学术语，也不把占位文本当作医学结论。正式内容由 NAR 依据可信资料供稿、MED 审校；工程不设置人类医学顾问，不自行生成或认证医学知识。决策与兼容取舍见 [decisions.md](./decisions.md) D-022。
 
 ### 21.1 目标与范围
@@ -893,3 +895,138 @@ interface CaseDefinition {
 - **编辑器/入库**：在独立 `src/editor/education/**` 子目录做分字段表单、审校状态与来源列表、实时调用 `validateContentPack` 错误定位；NAR 供稿与 MED 审校分别写自有草稿/审校目录，不并发改共享演示包、App、全局 CSS 或引擎。
 - **术语/可读性 QA**：后续由内容/医学与 QA 定义作者清单和低门槛可读性检查（例如术语首次解释、避免未定义缩写、面向非专业玩家）；可做文本统计/敏感词/占位扫描，但不能把自动脚本当医学正确性或审校通过。当前工程不内置医学词典、不编造术语规则。
 - **其他内容入口与统一接线**：`caseEducationDemoPack` 仅接主试玩；职业轨道、多科室班次、临床/工作站内核和未来正式编辑器仍须经 ARCH 设计统一桥接，不在本波伪装完成。
+
+---
+
+## 22. 职业主线可玩垂直切片（v0.10，D-024）
+
+> 2026-12-26 主人要求把“规培最后一周”的职业主线从静态预览推进到**真正可玩的主入口**：从第一班开始能一路经过选择、结算、复盘与下一班，白班和夜班等量，跨班次存档可刷新恢复，并保持原创、全合成占位与既有测试。决策见 [decisions.md](./decisions.md) D-024，工作包见 [task-board.md](./task-board.md) §13，路径归属见 [ownership.md](./ownership.md) §11。
+
+### 22.1 范围、入口与数据流
+
+- **主入口**：标题页第一组主动作“进入职业主线试玩切片 →”进入 `src/ui/CareerSliceView.tsx`；标题下方独立的“旧兼容入口”仍可启动 `caseEducationDemoPack` 的早期夜班占位。标题同时检查两套独立存档并分别提示，互不混淆。
+- **全合成占位**：`src/content/demoCareerSlicePack.ts` 为 `demoCareerCatalog` 的 16 个实际排班模板各写一个遭遇，共 12 个模板、16 个绑定（同一模板复用同一作者遭遇），每个遭遇 2–4 个选择；文本只谈占位便签、灯、白板、交接等工程情境，不写正式病例、医学术语、诊疗建议或正式结局。职业切片不使用随机种子或 RNG，相同初值、内容包、目录与选择序列必得相同状态。
+- **端到端数据流**：纯数据 `CareerSlicePack` + 既有 `CareerScheduleCatalog` → `validateCareerSlicePack` 静态校验 → `createCareerSliceSession` 得到 `CareerSliceState`（内嵌原 `CareerState` 并由既有 `createCareerState(catalog)` 初始化）→ `CareerSliceView` 调 `career`/`slice` 纯函数处理事件 → `serializeCareerSliceSave` / `parseCareerSliceSave` 版本化保存 → React 只读投影出主卡、三项状态、班次进度、当前定位、班次记录、结算增量与复盘确认。UI 不重算规则，不改内容数据，不存第二份事实来源。
+- **明确未接**：`CareerSliceState` 不是旧 `GameState`，也不冒充其全量字段；切片没有接入 `clinical`、`training`、`workstation`、随机病例池、难度标签/倍率、来源审校、科普复盘、完整关系/事实/长期线索、正式结局引擎或正式内容包。临床等参考内核仍按各自既有状态独立存在，有待后续正式桥接。
+
+### 22.2 数据契约（`src/career/slice.ts`，经 `src/index.ts` 导出）
+
+```ts
+const CAREER_SLICE_SCHEMA_VERSION = 1 as const;
+const CAREER_SLICE_STAT_KEYS = ['trust', 'reputation', 'fatigue'] as const;
+type CareerSliceStatKey = (typeof CAREER_SLICE_STAT_KEYS)[number];
+type CareerSliceStats = Record<CareerSliceStatKey, number>;
+type CareerSlicePhase = 'between-shifts' | 'decision' | 'debrief' | 'finished';
+
+interface CareerSliceStatRequirement { min?: number; max?: number }
+type CareerSliceRequirement = Partial<Record<CareerSliceStatKey, CareerSliceStatRequirement>>;
+
+interface CareerSliceChoice {
+  id: string;
+  label: string;
+  detail?: string;
+  effects: Partial<CareerSliceStats>; // 至少一项非零整数增量；执行时截断到 0..100
+  outcome: string;
+  requires?: CareerSliceRequirement; // 每项闭区间 [min,max]，至少一个边界
+}
+
+interface CareerSliceEncounter {
+  id: string;
+  shiftTemplateId: string;
+  title: string;
+  body: string;
+  choices: CareerSliceChoice[]; // 2..4
+}
+
+interface CareerSlicePack {
+  schemaVersion: 1;
+  id: string;
+  version: string;
+  catalogId: string;
+  label: string;
+  disclaimer: string;
+  startingStats: CareerSliceStats;
+  encounters: CareerSliceEncounter[];
+}
+
+interface CareerSliceHistoryRecord {
+  shiftIndex: number;
+  shiftTemplateId: string;
+  encounterId: string;
+  choiceId: string;
+  delta: CareerSliceStats;       // 截断后的真实变化
+  statsAfter: CareerSliceStats;  // 确认时已结算的快照
+}
+
+interface CareerSliceState {
+  schemaVersion: 1;
+  packId: string;
+  packVersion: string;
+  stats: CareerSliceStats;
+  phase: CareerSlicePhase;
+  pendingChoiceId: string | null;
+  history: CareerSliceHistoryRecord[];
+  career: CareerState; // 复用 v0.6/v0.7 职业轨道排班、授权、逻辑时钟与累计
+}
+```
+
+- **初值与语义**：演示初值 `trust: 50, reputation: 50, fatigue: 20`。三项均为 0–100 工程占位整数；团队信任是组内协作的主观占位，职业声誉是他人评价的占位，疲劳是跨班消耗的占位。均不是医学/心理测量、正式考核成绩、真实能力或制度标准。
+- **文本边界**：作者文本是纯文本，React 转义渲染，不作为 HTML 执行；UI 始终显示“职业主线试玩切片 · 全合成占位”与结尾“开放原型终点”，不将原型完成写成正式转正、固定真结局或医学结论。
+- **公共纯函数**：`normalizeCareerSliceDelta(effects)`、`applyCareerSliceDelta(stats, effects)`、`validateCareerSlicePack(pack, catalog)`、`assertCareerSlicePack`、`getCareerSliceEncounter(pack, shiftTemplateId)`、`getCareerSliceChoiceAvailability(stats, choice)`、`createCareerSliceSession(pack, catalog)`、`startCareerSliceShift`、`resolveCareerSliceChoice`、`completeCareerSliceShift`、`validateCareerSliceState(input, pack, catalog)`；错误统一为 `CareerSliceError`，公开码 `CAREER_SLICE_INVALID_PACK | INVALID_CHOICE | CHOICE_LOCKED | INVALID_PHASE | INVALID_STATE`。
+
+### 22.3 内容与授权静态校验
+
+- **目录准入**：`validateCareerSlicePack` 先调用既有职业目录校验并核对 `pack.catalogId === catalog.id`；不声明 `practice` 的通用旧目录不能拿来加载当前切片。只有当前阶段为 `first-line-authorized` 的规培末期一线目录可用；纯初期受监督前史不被当作当前主角状态。切片仍覆盖目录实际排班的全部白班、夜班、交接、门诊、教学等班次，不只听命于白班/夜班二选一。
+- **包与遭遇**：版本、非空字符串、`startingStats` 三键整数 0..100、至少一个班次、遭遇 id 唯一且必须在目录的排班模板中、每个实际排班模板至少且唯一绑定一个遭遇、没有多余模板、`title/body/outcome` 等非空、每遭遇 2–4 个选择、同遭遇选择 id 唯一。任何不合法返回带字段 `path` 的问题列表，不静默清洗或补写。
+- **增量与门槛**：`effects` 只允许三项已知状态键，每项为整数、至少一项非零（允许显式 0 与正负混合，实际全零非法）；`requires` 只含三项已知键、每项 `min/max` 为 0..100 整数、至少一边且 `min <= max`。运行态 `getCareerSliceChoiceAvailability` 对每条要求给出可读的未满足原因；只有当前 `stats` 满足全部条件才可选。锁住是确定性状态门槛，不是随机概率。
+
+### 22.4 班次状态机与确定性结算
+
+```text
+createCareerSliceSession
+  └─ between-shifts（无 activeShift；若尚未完成全部班次）
+       └─ startCareerSliceShift（仅此时合法；进入目录排班，逻辑时钟尚未推进）
+            └─ decision
+                 └─ resolveCareerSliceChoice(choiceId)
+                      校验阶段/活动班次/遭遇/选择/门槛
+                      → 立即更新 stats（截断 0..100），pendingChoiceId=choiceId
+                      → debrief（本班尚未完成、未写 history、未推时钟/累计）
+                         ├─ 再次选择/跳过确认 → 拒绝，原状态不变
+                         └─ completeCareerSliceShift（必须有合法 pendingChoiceId）
+                              → career 逻辑时钟先推进到该班次 scheduledEndMinute
+                              → 既有 completeCareerShift 累计班次类型/科室/轮转
+                              → 追加 history（截断后的 delta 与 statsAfter）
+                              → 还有下一班：between-shifts；最后班：finished
+```
+
+1. **两个时点分开**：`resolve` 只负责选择的确定效果与显示待确认结算；`complete` 才把本班计入“已结束/白班完成/夜班完成”，并移动 `.career` 中的活动班次、逻辑时钟与累计。因此刷新/返回标题停在 `debrief` 时不会丢结算，也不会提前把班算完。
+2. **状态不可变**：所有入口对输入先做运行态严格校验，返回新对象（嵌套更新处复制），失败抛 `CareerSliceError`，调用方传入对象和既有存档保持原样。重复 resolve、未开始就 resolve、未 resolve 就 complete、未知 choice、被锁选择都明确拒绝。
+3. **门槛在运行态重验**：resolve 根据进入 `decision` 时的 `stats` 求可用性；`complete` 及存档重放也会检查 `pendingChoiceId` 是当前遭遇选择且结算前门槛成立，防止手改档把合法状态伪装成“解锁后选择”。
+4. **开放原型终点**：第 16 班确认后 `career.activeShift === null` 且 `nextShiftIndex >= timeline.length`，进入 `finished`，不再有 `startNextCareerShift`。界面展示完成数 16、白班 5、夜班 5、决策与确认各 16、最终状态与全部班次历史；可“重新开始最后一周”（覆盖切片档）或返回标题保留。这里不写“唯一结局”“正式转正完成”或转正后的剧情。
+
+### 22.5 独立存档、严格重放与浏览器存储
+
+- `src/persistence/careerSliceSave.ts` 定义 `CAREER_SLICE_SCHEMA_VERSION = 1`、`CAREER_SLICE_AUTO_SLOT = 'career-slice-auto'`、`CareerSliceSaveEnvelope { schemaVersion, packId, packVersion, state }`，以及 `serializeCareerSliceSave` / `parseCareerSliceSave`。实际 localStorage 键为 `night-shift-unfinished:save:career-slice-auto`（前缀历史兼容命名不变）；旧夜班档通常为同前缀的 `autosave` 槽，两者不共享、不覆盖、不迁移。`BrowserSaveStore.list()` 只枚举同前缀槽，切片只 load/save 自己的槽。
+- **写边界**：`serializeCareerSliceSave` 先用当前包/目录严格校验运行态，失败则抛错不落盘；正常保存为纯 JSON 快照，不使用 `eval`、类实例或函数。UI 在开始班次、每次选择、复盘确认、重新开始、首次提示状态等改变状态时写入；存档失败只报告状态，不把未写成功说成已保存。
+- **读边界**：原始字符串视为不可信输入。`parseCareerSliceSave` 捕获非法 JSON、检查信封版本、`packId/packVersion` 是否匹配当前包，再调用 `validateCareerSliceState` 并只在通过时返回 `{ ok: true, state }`；失败返回 `{ ok: false, errors }` 不改旧档。错误码包含 `CAREER_SLICE_SAVE_INVALID_JSON / INVALID_SAVE / SAVE_VERSION_MISMATCH / PACK_MISMATCH / INVALID_STATE`。
+- **重放而非只看范围**：`validateCareerSliceState` 检查三键整数 0..100、阶段与 `pendingChoiceId` 是否一致、活动班次是否属于目录、历史条数/索引/模板/遭遇/选择/真实 delta/`statsAfter` 是否与按序重放一致；并重算 `career` 的已完成、进行中班次、下一班索引、逻辑时钟累计与当前阶段是否一致。对 `debrief`，重放截至上一班历史再验证当前 `pendingChoiceId` 的结算及门槛。篡改任一数字、伪造历史、跳过确认、提前完成、非法阶段等都被拒绝而不是静默修复。
+- **内容/版本演进**：当前切片的 `schemaVersion = 1`，与旧 `GameState`、内容包 `schemaVersion` 都是各自独立版本域。修改作者包文本但保留 `packId/packVersion` 不改变已校验路径；改变选择效果、门槛、目录顺序/时长等语义时必须提升包/目录版本兼容策略，当前实现会以重放不一致或包不匹配拒绝旧档，不自动迁移。`careerSliceSave` 不改变旧 `src/persistence/save.ts` 的 schema 或槽。
+
+### 22.6 UI 投影、可访问性与回归
+
+- `CareerSliceView` 是无路由、无外部请求、无计时器/动画驱动规则的 React 阅读界面。props 为 `{ store: SaveStore | null; onExit: () => void; onSavedChange?: (hasSave: boolean) => void }`；初始化只读 `CAREER_SLICE_AUTO_SLOT` 恢复状态，无档时展示“从第一班开始”的引言与“开始规培最后一周”按钮。每次状态变化先通过纯函数再保存并展示状态消息；保存异常/读档异常/非法选项均用 `role="alert"`/状态条反馈。
+- 呈现：标题与主卡显示当前班次序号/总班数、白/夜班类型、科室、阶段；进度条与班次类型计数来自状态/目录，HUD 三项长期状态来自 `stats`；当前定位显示职业阶段、当前授权口径（来自 `getCareerAuthorizationProfile`）、当前班次与逻辑时钟（占位分钟）。复盘页显示“确定性结算”、各项实际变化、说明“仅来自你的选择，没有骰子/随机惩罚/隐藏惩罚”，只提供“确认复盘，结束本班 →”主动作。开放终点展示工程边界与重启/返回。
+- 视觉延续现有深绿/琥珀/象牙白设计变量，新增 `career-*` 命名空间，状态条不只靠颜色同时给数值与文字；使用原生按钮/有序列表/`aria-live` 状态提示；既有 reduced-motion/响应式规则继续生效。v0.10 只做了桌面真实浏览器冒烟与静态渲染/测试，未完成移动端全量、屏幕阅读器、高对比、键盘全流程或 axe 自动验收。
+
+### 22.7 与旧引擎、D-022/D-023 的关系及验证
+
+- **双入口兼容**：`App.tsx` 保留原 `caseEducationDemoPack`、`GameState` 引擎、种子输入与旧自动存档/读档/复盘逻辑，新增独立 `screen === 'career'` 分支与标题 `hasCareerSave` 探测。旧引擎的 `night-shift-unfinished` 历史键与新独立键不互写。旧夜班测试、引擎/存档/科普行为不因切片新增而改变。
+- **D-022 勘误**：§21.4/§21.6 记录的是 v0.9 初版强制待读门控；当前磁盘实现（代码注释称 D-023 B 版）已把科普复盘作为可读可跳过的邀请：旧引擎推进与效果正常完成，`education.pending`/计数持久化；`acknowledgeCaseEducation` 与 `skipCaseEducation` 仅移除队首邀请/记录计数，不推进节点、不改数值、不重放效果、不扣分；`markEducationIntroSeen` 只关闭一次性提示；`normalizeLegacyEducationState` 兼容旧的 `activeCase.stage='awaiting-education'` 强制门控存档。旧界面复盘页同时有“我已读完，继续”和“跳过科普，继续”，且不再要求阅读才继续；初版 D-022 的“必读/唯一确认按钮”不再是当前运行时行为。ADR 原文留作历史，D-023 补记该已落盘实现。
+- **职业切片没有接科普**：新 `CareerSliceState` 无 `education` 字段；切片的 `debrief` 是“职业班次选择的确认结算”而非病例科普，文案和结构不混用。后续如要把科普/难度接入切片，须通过新 ADR 扩展 `CareerSlicePack` 或统一桥接，不偷渡进当前三项状态机。
+- **测试边界**：`tests/careerSlice.test.ts` 14 项覆盖示例包与 16 模板绑定、重复/缺绑定/非法 choices/effects/requires 的静态拒绝、仅一线目录可加载、开始/选择/确认时点与跨班持久化、整 16 班确定性/白夜计数/开放终点、不可变重放、截断与真实 delta、多条件及门槛锁定、非法操作/重复提交不改状态、运行态篡改拒绝、待确认存档往返、信封/JSON/版本/内容篡改拒绝与独立槽隔离。`tests/career.test.ts` 13 项继续覆盖 D-020 排班/权限。v0.10 实测 `tests/education.test.ts` 47 项（较 v0.9 新增 4 项），其余旧测试 162 项均保留。此次 `npm run check` 为 **12 文件 176 项通过**、Vite 64 模块、`verify:dist` 通过（7 预缓存/6 同源）。桌面 Edge CDP 临时验收完成了真实选择/确认 16 班、刷新恢复待确认态、最终白/夜各 5 与旧入口启动互不覆盖；验收脚本不随仓库分发，不构成可复现 E2E 套件或无障碍/医学审校证据。
+
+### 22.8 扩展点
+
+- **作者内容**：后续 NAR 在自有正式目录生产原创遭遇/班次/叙事；`demoCareerSlicePack.ts` 仅开发夹具，不把正式病例塞入 demo。正式文本仍须符合 D-020 的白夜同权/急诊主轴/授权分层，医学主张交 MED；工程不写术语或结论。编辑器在自有 `src/editor/career/**` 先做表单/预览/校验原型，根 schema 变更由 ARCH 集中合入。
+- **系统桥接**：后续由 ARCH 提契约将 `CareerSliceState` 与旧 `GameState`、临床/培训/工作站、来源/难度/科普、RNG 和正式结局整合；在未设计迁移/统一状态前，保持两套主入口并列，不用“改个 import”制造两套真相。新增字段优先独立可选/版本化并提供旧档兼容或显式拒绝策略。
+- **UI/QA**：UI 在 `src/ui/career/**` 做正式演出、响应式/无障碍、字号/减少动态等增强原型，不抢写共享 `CareerSliceView.tsx`/`App.tsx`/全局 CSS；QA 在 `tests/qa/career/**`、`tests/e2e/career/**` 建立可重复真实浏览器测试，覆盖首班到终点、刷新各阶段、坏档、两槽隔离、键盘/缩放/屏幕阅读器与静态离线壳，不把本次临时冒烟当完整 E2E。

@@ -1,0 +1,86 @@
+{
+  "format": "night-shift-unfinished-save",
+  "schemaVersion": 1,
+  "savedAt": "2026-12-26T08:45:00.000Z",
+  "packId": "dev-case-education-pack",
+  "packVersion": "0.2.0",
+  "state": {
+    "schemaVersion": 1,
+    "phase": "in-night",
+    "persistent": {
+      "variables": {
+        "reputation": 53,
+        "fear": 0,
+        "fatigue": 2,
+        "notesCollected": 1
+      },
+      "relationships": {
+        "placeholder_senior": 52
+      },
+      "clues": {},
+      "nightsCompleted": 0,
+      "loops": 0,
+      "rng": {
+        "algorithm": "mulberry32-v1",
+        "seed": 0,
+        "state": 567894473,
+        "draws": 5
+      },
+      "caseHistory": {
+        "case-observation": {
+          "caseId": "case-observation",
+          "timesEncountered": 1,
+          "lastNightNumber": 1,
+          "lastVariantId": "standard"
+        },
+        "case-night-round": {
+          "caseId": "case-night-round",
+          "timesEncountered": 1,
+          "lastNightNumber": 1,
+          "lastVariantId": "standard"
+        }
+      },
+      "facts": {
+        "placeholder_intake_checked": true
+      }
+    },
+    "night": {
+      "nightId": "pool-night-01",
+      "nodeId": "obs-end",
+      "visitedNodeIds": [
+        "p1-brief",
+        "p1-prep",
+        "obs-start",
+        "obs-end"
+      ],
+      "decisionsMade": 4,
+      "schedule": {
+        "beatIndex": 1,
+        "caseDrawTarget": 2,
+        "casesDrawn": 2,
+        "pendingCases": [
+          {
+            "caseId": "case-night-round",
+            "variantId": "standard",
+            "phase": "late"
+          }
+        ],
+        "activeCase": {
+          "caseId": "case-observation",
+          "variantId": "standard",
+          "phase": "late",
+          "nodeId": "obs-end",
+          "visitedNodeIds": [
+            "obs-start",
+            "obs-end"
+          ],
+          "decisionsMade": 2,
+          "stage": "awaiting-education"
+        }
+      }
+    },
+    "endingHistory": [],
+    "lastCompletion": null,
+    "pendingNextNightId": null
+  }
+}

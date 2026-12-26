@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
+  CAREER_SLICE_AUTO_SLOT,
   GameRuleError,
   acknowledgeCaseEducation,
   applyChoice,
@@ -18,8 +19,10 @@ import {
   getCurrentNode,
   getDisplayNightNumber,
   getPendingCaseEducation,
+  markEducationIntroSeen,
   parseSave,
   serializeSave,
+  skipCaseEducation,
   type EndingDefinition,
   type EndingKind,
   type EventNode,
@@ -28,6 +31,7 @@ import {
   type ShiftKind,
 } from '../index';
 import { EducationView } from './EducationView';
+import { CareerSliceView } from './CareerSliceView';
 
 const compiled = compileContentPack(caseEducationDemoPack);
 const careerPreview = buildCareerTimeline(demoCareerCatalog);
@@ -61,7 +65,7 @@ const KIND_LABELS: Record<EndingKind, string> = {
   cycle: '循环',
 };
 
-type Screen = 'title' | 'game';
+type Screen = 'title' | 'game' | 'career';
 
 function errorText(error: unknown): string {
   if (error instanceof GameRuleError) return `${error.message}（${error.code}）`;
@@ -141,6 +145,7 @@ function Section(props: { title: string; aside?: string; children: ReactNode }) 
 
 function TitleScreen(props: {
   hasSave: boolean;
+  hasCareerSave: boolean;
   storeAvailable: boolean;
   errors: string[];
   status: string | null;
@@ -148,6 +153,7 @@ function TitleScreen(props: {
   onSeedChange: (value: string) => void;
   onStart: () => void;
   onLoad: () => void;
+  onCareer: () => void;
 }) {
   return (
     <main className="title-screen">
@@ -179,9 +185,9 @@ function TitleScreen(props: {
       </div>
 
       <div className="phase-note" role="note">
-        <strong>工程占位 · 早期夜班切片 + 必读科普复盘</strong>
+        <strong>工程占位 · 职业主线可玩切片 + 旧夜班兼容入口</strong>
         <span>
-          下方试玩暂时只接入早期合成的夜班占位内容包，用来验证抽取、队列、变体、跨夜存档与必读复盘。现在每个病例结束时会展示“病例科普与复盘”的占位页，确认读完才继续；它不是规培最后一周或多科室主线的正式内容，所有数值、病例、复盘与结局均为合成占位，不是正式剧情或医学结论。
+          主入口已接入“规培最后一周”职业主线垂直切片：按职业轨道走 16 个合成占位班次，每班一次选择、确定性结算、可确认复盘，三项长期状态跨班次存档。旧夜班占位引擎保留用于抽取、病例池、科普复盘等兼容验证，复盘现在可跳过。两套入口的所有数值、遭遇、病例与结局仍是工程占位，不是正式剧情或医学结论。
         </span>
       </div>
 
@@ -196,7 +202,22 @@ function TitleScreen(props: {
         </div>
       ) : null}
 
-      <div className="title-actions">
+      <div className="title-actions title-actions--career">
+        <button type="button" className="btn btn--primary" onClick={props.onCareer}>
+          进入职业主线试玩切片
+          <span aria-hidden="true">→</span>
+        </button>
+        <span className="save-hint">
+          {!props.storeAvailable
+            ? '当前环境无法使用本地存储，职业切片也只能在本次内存试玩。'
+            : props.hasCareerSave
+              ? '检测到本机职业切片进度；独立自动存档，每次选择与确认都会写入。'
+              : '从规培最后一周开始：16 班次、全合成占位遭遇、独立自动存档。'}
+        </span>
+      </div>
+
+      <p className="title-legacy-label">旧兼容入口 · 早期夜班占位引擎与可跳过科普复盘</p>
+      <div className="title-actions title-actions--legacy">
         <label className="seed-field">
           <span>随机种子（可选，0–4294967295 的整数）</span>
           <input
@@ -256,7 +277,7 @@ function TitleScreen(props: {
             <h2>规培最后一周的急诊主轴轮换预览</h2>
           </div>
           <p>
-            规培职业轨道内核已就绪；下面是开发夹具的静态预览，<strong>尚未接入可玩叙事</strong>。
+            规培职业轨道已接入上面的<strong>可玩切片入口</strong>；下面是开发夹具的排班预览，实际推进以切片内逻辑时钟与存档为准。
           </p>
         </div>
         <ol className="track-preview">
@@ -269,11 +290,11 @@ function TitleScreen(props: {
           ))}
         </ol>
         <p className="title-track__foot">
-          预览为当前阶段的合成占位排班，不代表真实医院制度、规培方案或医学结论；初期受监督阶段仅作前史/对照，未排入当前轨道。试玩入口仍指向早期夜班占位切片，职业轨道与临床事务 UI 由后续工作包接入。
+          预览为当前阶段的合成占位排班，不代表真实医院制度、规培方案或医学结论；初期受监督阶段仅作前史/对照，未排入当前轨道。职业切片目前每班呈现一份合成占位遭遇，尚未接入正式病例、临床事务内核或正式结局；临床事务 UI 由后续工作包接入。
         </p>
       </section>
       <p className="title-foot">
-        点击“重启占位切片”会开启新的占位试玩，并在第一次选择时覆盖本机自动存档；旧版本地存档仍按原存储键兼容读取。
+        职业主线切片与旧夜班引擎使用彼此独立的自动存档：开始或重启对应入口只会覆盖自己的进度。旧版本地夜班存档仍按原存储键兼容读取。
       </p>
     </main>
   );
@@ -522,6 +543,13 @@ export default function App() {
       return false;
     }
   });
+  const [hasCareerSave, setHasCareerSave] = useState<boolean>(() => {
+    try {
+      return store?.load(CAREER_SLICE_AUTO_SLOT) !== null && store?.load(CAREER_SLICE_AUTO_SLOT) !== undefined;
+    } catch {
+      return false;
+    }
+  });
 
   function commit(next: GameState, note: string): void {
     setState(next);
@@ -605,7 +633,7 @@ export default function App() {
     try {
       const next = applyChoice(state, compiled, choiceId);
       if (getPendingCaseEducation(next, compiled)) {
-        commit(next, '本例处置已结算；请先读完“病例科普与复盘”并确认继续。');
+        commit(next, '本例处置已结算；已展示可跳过的“病例科普与复盘”，也可以继续当前流程。');
       } else if (next.phase === 'in-night' && next.night) {
         const node = getCurrentNode(next, compiled);
         commit(next, node ? `已进入「${node.title ?? node.id}」。` : '已记录选择。');
@@ -626,12 +654,32 @@ export default function App() {
       commit(
         next,
         next.phase === 'in-night'
-          ? '已确认读完病例科普与复盘，继续当前占位流程。'
+          ? '已确认读完病例科普与复盘，回到当前病例流程。'
           : '已确认读完病例科普与复盘，本段夜班已结算。',
       );
     } catch (error) {
       setErrors([errorText(error)]);
     }
+  }
+
+  function skipEducation(): void {
+    if (!state) return;
+    try {
+      const next = skipCaseEducation(state, compiled);
+      commit(
+        next,
+        next.phase === 'in-night'
+          ? '已跳过本次科普复盘，不扣数值、不重复结算；继续当前游戏。'
+          : '已跳过本次科普复盘；本段夜班已结算。',
+      );
+    } catch (error) {
+      setErrors([errorText(error)]);
+    }
+  }
+
+  function dismissEducationIntro(): void {
+    if (!state) return;
+    commit(markEducationIntroSeen(state), '已了解：病例后的科普复盘默认展示，也可以跳过。');
   }
 
   function resume(): void {
@@ -643,11 +691,22 @@ export default function App() {
     }
   }
 
+  if (screen === 'career') {
+    return (
+      <CareerSliceView
+        store={store}
+        onExit={() => setScreen('title')}
+        onSavedChange={setHasCareerSave}
+      />
+    );
+  }
+
   if (screen === 'title' || !state) {
     return (
       <div className="app-shell">
         <TitleScreen
           hasSave={hasSave}
+          hasCareerSave={hasCareerSave}
           storeAvailable={store !== null}
           errors={errors}
           status={status}
@@ -655,6 +714,7 @@ export default function App() {
           onSeedChange={setSeedInput}
           onStart={startNew}
           onLoad={loadSave}
+          onCareer={() => setScreen('career')}
         />
       </div>
     );
@@ -666,21 +726,22 @@ export default function App() {
   let activeBeat: ReturnType<typeof getActiveBeat> = null;
   let activeCaseContext: ReturnType<typeof getActiveCaseContext> = null;
   let pendingEducation: ReturnType<typeof getPendingCaseEducation> = null;
-  if (active) {
-    try {
+  try {
+    pendingEducation = getPendingCaseEducation(state, compiled);
+    if (active) {
       currentNode = getCurrentNode(state, compiled);
       choices = getChoiceAvailability(state, compiled);
       activeBeat = getActiveBeat(state, compiled);
       activeCaseContext = getActiveCaseContext(state, compiled);
-      pendingEducation = getPendingCaseEducation(state, compiled);
-    } catch (error) {
-      choices = [];
-      currentNode = null;
     }
+  } catch (error) {
+    choices = [];
+    currentNode = null;
+    pendingEducation = null;
   }
   const phaseLabel =
     pendingEducation
-      ? '科普复盘待确认'
+      ? '科普复盘可跳过'
       : state.phase === 'in-night'
       ? '班次进行中'
       : state.phase === 'open-ended'
@@ -712,7 +773,7 @@ export default function App() {
           </span>
         </button>
         <div className="topbar__meta">
-          <span className="dev-tag">早期夜班切片 · 科普复盘占位</span>
+          <span className="dev-tag">早期夜班切片 · 科普复盘可选</span>
           <span className="phase-pill">
             <i aria-hidden="true" />
             {phaseLabel}
@@ -792,8 +853,14 @@ export default function App() {
 
       <main className="play-layout">
         <div className="stage">
-          {active && pendingEducation ? (
-            <EducationView pending={pendingEducation} onAcknowledge={acknowledgeEducation} />
+          {pendingEducation ? (
+            <EducationView
+              pending={pendingEducation}
+              showIntroHint={state.education?.introSeen === false}
+              onAcknowledge={acknowledgeEducation}
+              onSkip={skipEducation}
+              onDismissHint={dismissEducationIntro}
+            />
           ) : active && currentNode ? (
             <article className="event-card">
               {activeCaseContext ? (

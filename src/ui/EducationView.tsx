@@ -7,7 +7,7 @@ const REVIEW_PRESENTATION: Record<
   placeholder: {
     label: '开发占位',
     noteTitle: '尚未审校的占位文本，不是医学科普结论。',
-    note: '本页只验证“病例结束 → 科普复盘 → 确认继续”的流程，所有医学相关字段都是合成占位。',
+    note: '本页只验证“病例结束 → 默认展示科普复盘 → 阅读或跳过”的流程，所有医学相关字段都是合成占位。',
   },
   draft: {
     label: '草稿',
@@ -27,12 +27,16 @@ const REVIEW_PRESENTATION: Record<
 };
 
 /**
- * D-022 必读“病例科普与复盘”。只渲染已进入 awaiting-education 的数据；
- * 唯一操作是确认读完并继续，不提供跳过、关闭或进入下一例的旁路按钮。
+ * D-023 B 版“病例科普与复盘”。病例结算后默认展示，但不再阻断游戏：
+ * 首次出现时显示一次性提示；玩家可确认读完，也可显式跳过。两种操作都只
+ * 移除这份展示邀请，不结算数值、不改变已经推进的游戏状态。
  */
 export function EducationView(props: {
   pending: PendingCaseEducation;
+  showIntroHint?: boolean;
   onAcknowledge: () => void;
+  onSkip: () => void;
+  onDismissHint: () => void;
 }) {
   const { pending } = props;
   const education = pending.education;
@@ -45,12 +49,26 @@ export function EducationView(props: {
     >
       <header className="education-card__head">
         <div>
-          <p className="kicker">CASE DEBRIEF · 必读科普 / REQUIRED REVIEW</p>
+          <p className="kicker">CASE DEBRIEF · 病例后科普复盘 / OPTIONAL REVIEW</p>
           <h1 id="education-title">病例科普与复盘</h1>
           {education.title ? <p className="education-card__subtitle">{education.title}</p> : null}
         </div>
         <span className="education-status">{review.label} · {education.review_status}</span>
       </header>
+
+      {props.showIntroHint ? (
+        <div className="education-intro-hint" role="note" data-education-intro="true">
+          <div>
+            <strong>首次提示 · 科普复盘可以跳过</strong>
+            <span>
+              完成病例后会自动展示这份复盘，它不会拦着你继续游戏。可以读完再继续，也可以点「跳过科普」直接回到游戏。
+            </span>
+          </div>
+          <button type="button" className="btn btn--ghost" onClick={props.onDismissHint}>
+            知道了
+          </button>
+        </div>
+      ) : null}
 
       <div className="education-review-note" role="note">
         <strong>{review.noteTitle}</strong>
@@ -132,13 +150,18 @@ export function EducationView(props: {
 
       <footer className="education-footer">
         <div>
-          <strong>这一步不能跳过</strong>
-          <p>本病例的处置结果已结算；读完并确认后，才会继续同夜队列、下一拍点或结算。</p>
+          <strong>已结算，可读可跳过</strong>
+          <p>复盘默认展示，是否阅读不改变本次处置结果；确认读完与跳过都只关闭本页，不会再次结算。</p>
         </div>
-        <button type="button" className="btn btn--primary" onClick={props.onAcknowledge}>
-          我已读完，继续
-          <span aria-hidden="true">→</span>
-        </button>
+        <div className="education-footer__actions">
+          <button type="button" className="btn btn--ghost" onClick={props.onSkip}>
+            跳过科普，继续
+          </button>
+          <button type="button" className="btn btn--primary" onClick={props.onAcknowledge}>
+            我已读完，继续
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </footer>
     </article>
   );

@@ -30,3 +30,6 @@ export * from './content/careerSchema';
 export * from './content/demoCareerCatalog';
 export * from './persistence/save';
 export * from './persistence/browserSaveStore';
+export * from './career/slice';
+export * from './content/demoCareerSlicePack';
+export * from './persistence/careerSliceSave';

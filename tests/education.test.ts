@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -11,14 +12,15 @@ import {
   continueFromOpenEnding,
   createRun,
   createSaveEnvelope,
-  getActiveBeat,
   getActiveCaseContext,
   getAvailableChoices,
   getChoiceAvailability,
   getCurrentNode,
   getPendingCaseEducation,
+  markEducationIntroSeen,
   parseSave,
   serializeSave,
+  skipCaseEducation,
   validateContentPack,
   type CaseEducationDefinition,
   type CompiledContentPack,
@@ -57,6 +59,7 @@ function withEducation(
   return broken;
 }
 
+/** 只用界面同样会选的首个可用选项推进；一出现复盘邀请就停下。 */
 function reachPendingEducation(seed = 0): {
   state: GameState;
   pending: PendingCaseEducation;
@@ -74,34 +77,53 @@ function reachPendingEducation(seed = 0): {
     lastChoiceId = choice.id;
     state = applyChoice(state, compiled, choice.id);
   }
-  throw new Error('占位夹具应在有限步内进入科普复盘门控');
+  throw new Error('占位夹具应在有限步内产生科普复盘邀请');
 }
+
+function withoutEducation(state: GameState): Omit<GameState, 'education'> {
+  const copy = structuredClone(state);
+  delete copy.education;
+  return copy;
+}
+
+type OfferPolicy = 'ack' | 'skip' | 'ignore';
 
 interface PlayTrace {
   state: GameState;
   acknowledgements: number;
+  skips: number;
   caseSequence: string[];
 }
 
-/** 同种子同选择策略；gate=false 只用于不带 education 的旧夹具。 */
-function play(pack: CompiledContentPack, seed: number, gate: boolean): PlayTrace {
+/**
+ * 同种子同选择策略。ack/skip 在每项邀请出现时消费它；ignore 完全不碰邀请，
+ * 继续操作当前可用行动，用来验证复盘不拦路且不改变结算。
+ */
+function play(pack: CompiledContentPack, seed: number, policy: OfferPolicy): PlayTrace {
   let state = createRun(pack, { seed });
   let acknowledgements = 0;
+  let skips = 0;
   const caseSequence: string[] = [];
-  for (let step = 0; step < 2000 && state.phase !== 'concluded'; step += 1) {
+  for (let step = 0; step < 4000; step += 1) {
+    const pending = getPendingCaseEducation(state, pack);
+    if (pending) {
+      if (policy === 'ack') {
+        acknowledgements += 1;
+        state = acknowledgeCaseEducation(state, pack);
+        continue;
+      }
+      if (policy === 'skip') {
+        skips += 1;
+        state = skipCaseEducation(state, pack);
+        continue;
+      }
+    }
     if (state.phase === 'open-ended') {
       if (state.persistent.nightsCompleted >= 12) break;
       state = continueFromOpenEnding(state, pack);
       continue;
     }
-    const pending = getPendingCaseEducation(state, pack);
-    if (pending) {
-      expect(gate).toBe(true);
-      acknowledgements += 1;
-      expect(pending.encounter.stage).toBe('awaiting-education');
-      state = acknowledgeCaseEducation(state, pack);
-      continue;
-    }
+    if (state.phase === 'concluded') break;
     const context = getActiveCaseContext(state, pack);
     if (context && context.encounter.decisionsMade === 0) {
       caseSequence.push(`${context.definition.id}/${context.variant.id}`);
@@ -110,10 +132,10 @@ function play(pack: CompiledContentPack, seed: number, gate: boolean): PlayTrace
     expect(available.length).toBeGreaterThan(0);
     state = applyChoice(state, pack, available[0]!.id);
   }
-  return { state, acknowledgements, caseSequence };
+  return { state, acknowledgements, skips, caseSequence };
 }
 
-describe('D-022 科普与复盘内容契约', () => {
+describe('D-022 科普与复盘内容契约（D-023 保留）', () => {
   it('演示包通过校验，旧病例池仍合法且未被追加 education', () => {
     const report = validateContentPack(caseEducationDemoPack);
     expect(report.issues.filter((issue) => issue.severity === 'error')).toEqual([]);
@@ -228,14 +250,13 @@ describe('D-022 科普与复盘内容契约', () => {
   });
 });
 
-describe('D-022 最后一次处置后的必读门控', () => {
-  it('进入待确认态：展示数据就绪，但节点/选项接口均不再给出行动', () => {
-    const { state, pending, lastChoiceId } = reachPendingEducation();
+describe('D-023 B 版：默认展示、允许跳过、不阻断行动', () => {
+  it('最后一次处置同时完成结算并排入邀请；当前节点与行动保持可用', () => {
+    const { state, pending, lastChoiceId } = reachPendingEducation(0);
     expect(lastChoiceId).not.toBe('');
     expect(state.phase).toBe('in-night');
     expect(state.night).not.toBeNull();
-    expect(state.night!.schedule!.activeCase).toBe(pending.encounter);
-    expect(pending.encounter.stage).toBe('awaiting-education');
+    expect(pending.encounter.stage).toBeUndefined();
     expect(pending.encounter.decisionsMade).toBeGreaterThan(0);
     expect(pending.definition.id).toBe(pending.encounter.caseId);
     expect(pending.variant.id).toBe(pending.encounter.variantId);
@@ -243,136 +264,215 @@ describe('D-022 最后一次处置后的必读门控', () => {
     expect(pending.education.review_status).toBe('placeholder');
     expect(pending.nightId).toBe(state.night!.nightId);
     expect(pending.nightNumber).toBe(state.persistent.nightsCompleted + 1);
-
-    expect(getActiveCaseContext(state, compiled)?.encounter.stage).toBe('awaiting-education');
-    expect(getActiveBeat(state, compiled)).not.toBeNull();
+    expect(state.education).toEqual({
+      pending: [{ encounter: pending.encounter, nightId: pending.nightId, nightNumber: pending.nightNumber }],
+      introSeen: false,
+      acknowledgedCount: 0,
+      skippedCount: 0,
+    });
     expect(getPendingCaseEducation(state, compiled)).toEqual(pending);
-    expect(getCurrentNode(state, compiled)).toBeNull();
-    expect(getChoiceAvailability(state, compiled)).toEqual([]);
-    expect(getAvailableChoices(state, compiled)).toEqual([]);
+
+    // 游戏状态已经前进：活动遭遇不再是刚完成并进入复盘邀请的遭遇。
+    expect(state.night!.schedule!.activeCase).not.toEqual(pending.encounter);
+    expect(getActiveCaseContext(state, compiled)?.encounter.stage).not.toBe('awaiting-education');
+    expect(getCurrentNode(state, compiled)).not.toBeNull();
+    expect(getChoiceAvailability(state, compiled).length).toBeGreaterThan(0);
+    expect(getAvailableChoices(state, compiled).length).toBeGreaterThan(0);
   });
 
-  it('待确认时拒绝任何选择（包括上一节点合法 id 与凭空 id），且不修改状态或重复结算效果', () => {
-    const { state, lastChoiceId } = reachPendingEducation(7);
-    const snapshot = structuredClone(state);
-    for (const choiceId of [lastChoiceId, 'not-a-real-choice']) {
-      expectRuleError(
-        () => applyChoice(state, compiled, choiceId),
-        'EDUCATION_NOT_ACKNOWLEDGED',
-      );
-    }
-    expect(state).toEqual(snapshot);
-    expect(getPendingCaseEducation(state, compiled)).not.toBeNull();
+  it('读完确认与跳过都只消费队首邀请、计数并记住提示已见，不改动任何游戏结算', () => {
+    const { state, pending } = reachPendingEducation(3);
+    expect(state.education?.pending).toHaveLength(1);
 
-    const after = acknowledgeCaseEducation(state, compiled);
-    expect(after).not.toBe(state);
-    // 原状态不可变，仍可继续等待或存读档。
-    expect(state).toEqual(snapshot);
-    expect(getPendingCaseEducation(state, compiled)).not.toBeNull();
-    expect(getPendingCaseEducation(after, compiled)).toBeNull();
-    // 确认只结束遭遇与继续调度，不重放最后选择的数值/关系/线索/事实效果。
-    expect(after.persistent.variables).toEqual(state.persistent.variables);
-    expect(after.persistent.relationships).toEqual(state.persistent.relationships);
-    expect(after.persistent.clues).toEqual(state.persistent.clues);
-    expect(after.persistent.facts).toEqual(state.persistent.facts);
-    expect(after.persistent.caseHistory).toEqual(state.persistent.caseHistory);
-    if (after.night) {
-      expect(after.night.decisionsMade).toBe(state.night!.decisionsMade);
-    }
-    // 无待确认旁白时不能重复确认。
-    expectRuleError(() => acknowledgeCaseEducation(after, compiled), 'NO_PENDING_EDUCATION');
+    const acknowledged = acknowledgeCaseEducation(state, compiled);
+    expect(acknowledged).not.toBe(state);
+    expect(acknowledged.education).toEqual({
+      pending: [],
+      introSeen: true,
+      acknowledgedCount: 1,
+      skippedCount: 0,
+    });
+    expect(withoutEducation(acknowledged)).toEqual(withoutEducation(state));
+
+    const skipped = skipCaseEducation(state, compiled);
+    expect(skipped).not.toBe(state);
+    expect(skipped.education).toEqual({
+      pending: [],
+      introSeen: true,
+      acknowledgedCount: 0,
+      skippedCount: 1,
+    });
+    expect(withoutEducation(skipped)).toEqual(withoutEducation(state));
+    expect(getPendingCaseEducation(skipped, compiled)).toBeNull();
+
+    // 两个不同的存档分支不会互相污染；原状态仍可存读档。
+    expect(state.education).toEqual({
+      pending: [{ encounter: pending.encounter, nightId: pending.nightId, nightNumber: pending.nightNumber }],
+      introSeen: false,
+      acknowledgedCount: 0,
+      skippedCount: 0,
+    });
+    expect(getPendingCaseEducation(state, compiled)).toEqual(pending);
+
+    expectRuleError(() => acknowledgeCaseEducation(acknowledged, compiled), 'NO_PENDING_EDUCATION');
+    expectRuleError(() => skipCaseEducation(acknowledged, compiled), 'NO_PENDING_EDUCATION');
+    expectRuleError(() => acknowledgeCaseEducation(skipped, compiled), 'NO_PENDING_EDUCATION');
+    expectRuleError(() => skipCaseEducation(skipped, compiled), 'NO_PENDING_EDUCATION');
   });
 
-  it('固定节点与旧包的 getPendingCaseEducation 始终为 null', () => {
+  it('首次提示只改 introSeen，不吞掉邀请；已提示或尚无账本时保持原引用', () => {
     const initial = createRun(compiled);
+    expect(initial.education).toBeUndefined();
+    expect(markEducationIntroSeen(initial)).toBe(initial);
     expect(getPendingCaseEducation(initial, compiled)).toBeNull();
-    expect(getCurrentNode(initial, compiled)).not.toBeNull();
+    expectRuleError(() => skipCaseEducation(initial, compiled), 'NO_PENDING_EDUCATION');
 
-    let legacy = createRun(legacyCompiled, { seed: 0 });
-    for (let step = 0; step < 60; step += 1) {
-      expect(getPendingCaseEducation(legacy, legacyCompiled)).toBeNull();
-      if (legacy.phase !== 'in-night') break;
-      const choice = getAvailableChoices(legacy, legacyCompiled)[0]!;
-      legacy = applyChoice(legacy, legacyCompiled, choice.id);
-    }
-    expectRuleError(() => acknowledgeCaseEducation(initial, compiled), 'NO_PENDING_EDUCATION');
-    expectRuleError(() => acknowledgeCaseEducation(legacy, legacyCompiled), 'NO_PENDING_EDUCATION');
+    const { state, pending } = reachPendingEducation(4);
+    const hinted = markEducationIntroSeen(state);
+    expect(hinted).not.toBe(state);
+    expect(hinted.education).toEqual({
+      pending: [{ encounter: pending.encounter, nightId: pending.nightId, nightNumber: pending.nightNumber }],
+      introSeen: true,
+      acknowledgedCount: 0,
+      skippedCount: 0,
+    });
+    expect(withoutEducation(hinted)).toEqual(withoutEducation(state));
+    expect(markEducationIntroSeen(hinted)).toBe(hinted);
+    expect(getPendingCaseEducation(hinted, compiled)).toEqual(pending);
+    expect(withoutEducation(skipCaseEducation(hinted, compiled))).toEqual(
+      withoutEducation(state),
+    );
   });
 
-  it('结算点状态异常（ awaiting 却缺 education ）显式报错', () => {
-    const { state } = reachPendingEducation();
-    const broken = structuredClone(state);
-    const activeCaseId = broken.night!.schedule!.activeCase!.caseId;
+  it('复盘展示期间可以直接操作当前节点；旧门控错误码不再是行动路径', () => {
+    const { state, pending, lastChoiceId } = reachPendingEducation(7);
+    expect(getAvailableChoices(state, compiled).length).toBeGreaterThan(0);
+    expectRuleError(() => applyChoice(state, compiled, lastChoiceId), 'CHOICE_NOT_FOUND');
+
+    const available = getAvailableChoices(state, compiled)[0]!;
+    const after = applyChoice(state, compiled, available.id);
+    expect(after).not.toBe(state);
+    expect(state.education).toEqual({
+      pending: [{ encounter: pending.encounter, nightId: pending.nightId, nightNumber: pending.nightNumber }],
+      introSeen: false,
+      acknowledgedCount: 0,
+      skippedCount: 0,
+    });
+    // 尚未动手的旧邀请不会在操作另一个节点时被偷偷消费。
+    expect(after.education!.pending[0]).toEqual({
+      encounter: pending.encounter,
+      nightId: pending.nightId,
+      nightNumber: pending.nightNumber,
+    });
+    expect(after.education!.acknowledgedCount).toBe(0);
+    expect(after.education!.skippedCount).toBe(0);
+  });
+
+  it('结算点缺 education 契约：待展示邀请解析、确认和跳过都显式报错', () => {
+    const { state } = reachPendingEducation(2);
+    const pendingCaseId = state.education!.pending[0]!.encounter.caseId;
     const missingContract = structuredClone(caseEducationDemoPack);
-    const activeDefinition = missingContract.cases!.find((item) => item.id === activeCaseId)!;
-    delete activeDefinition.education;
+    const definition = missingContract.cases!.find((item) => item.id === pendingCaseId)!;
+    delete definition.education;
     const missingCompiled = compileContentPack(missingContract);
     expectRuleError(
-      () => getPendingCaseEducation(broken, missingCompiled),
+      () => getPendingCaseEducation(state, missingCompiled),
       'INVALID_CASE_ENCOUNTER',
     );
+    expectRuleError(
+      () => acknowledgeCaseEducation(state, missingCompiled),
+      'INVALID_CASE_ENCOUNTER',
+    );
+    expectRuleError(() => skipCaseEducation(state, missingCompiled), 'INVALID_CASE_ENCOUNTER');
   });
 });
 
-describe('D-022 多夜循环中每例必读且不改变原调度与结算', () => {
-  it.each([0, 1, 2, 3, 7, 11, 0x4e53484f, 0xffffffff])(
-    'seed=%i：全部病例逐一确认，最终状态与未加门控的旧夹具完全一致',
+describe('D-023 B 版：多夜调度、结算与非阻断等价性', () => {
+  const seeds = [0, 1, 2, 3, 7, 11, 0x4e53484f, 0xffffffff];
+
+  it.each(seeds)(
+    'seed=%i：读完、跳过、完全不碰复盘三种策略与无复盘旧夹具的持久结算完全一致',
     (seed) => {
-      const first = play(compiled, seed, true);
-      const second = play(compiled, seed, true);
-      const baseline = play(legacyCompiled, seed, false);
-      expect(first.state).toEqual(second.state);
-      expect(first.caseSequence).toEqual(second.caseSequence);
-      expect(first.acknowledgements).toBeGreaterThanOrEqual(2);
-      expect(first.caseSequence.length).toBe(first.acknowledgements);
-      const encountered = Object.values(first.state.persistent.caseHistory ?? {}).reduce(
+      const baseline = play(legacyCompiled, seed, 'ignore');
+      const acknowledged = play(compiled, seed, 'ack');
+      const skipped = play(compiled, seed, 'skip');
+      const ignored = play(compiled, seed, 'ignore');
+
+      expect(baseline.state.phase).toBe('concluded');
+      expect(withoutEducation(acknowledged.state)).toEqual(baseline.state);
+      expect(withoutEducation(skipped.state)).toEqual(baseline.state);
+      expect(withoutEducation(ignored.state)).toEqual(baseline.state);
+      for (const trace of [acknowledged, skipped, ignored]) {
+        expect(trace.caseSequence).toEqual(baseline.caseSequence);
+      }
+
+      expect(acknowledged.acknowledgements).toBeGreaterThanOrEqual(2);
+      expect(acknowledged.skips).toBe(0);
+      expect(acknowledged.caseSequence.length).toBe(acknowledged.acknowledgements);
+      expect(skipped.acknowledgements).toBe(0);
+      expect(skipped.skips).toBe(skipped.caseSequence.length);
+      expect(ignored.acknowledgements).toBe(0);
+      expect(ignored.skips).toBe(0);
+
+      const encountered = Object.values(acknowledged.state.persistent.caseHistory ?? {}).reduce(
         (total, record) => total + record.timesEncountered,
         0,
       );
-      expect(encountered).toBe(first.acknowledgements);
-      // 门控不改变随机抽取、变体、数值或结局；旧包继续按原行为直接收束。
-      expect(first.caseSequence).toEqual(baseline.caseSequence);
-      expect(first.state).toEqual(baseline.state);
-      expect(first.state.phase).toBe('concluded');
+      expect(encountered).toBe(acknowledged.acknowledgements);
+      expect(acknowledged.state.education).toMatchObject({
+        pending: [],
+        introSeen: true,
+        acknowledgedCount: acknowledged.acknowledgements,
+        skippedCount: 0,
+      });
+      expect(skipped.state.education).toMatchObject({
+        pending: [],
+        introSeen: true,
+        acknowledgedCount: 0,
+        skippedCount: skipped.skips,
+      });
+      // 完全不点复盘也能正常走到结局；邀请保存下来，没有被丢弃或重复。
+      expect(getPendingCaseEducation(ignored.state, compiled)).not.toBeNull();
+      expect(ignored.state.education).toMatchObject({
+        introSeen: false,
+        acknowledgedCount: 0,
+        skippedCount: 0,
+      });
+      expect(ignored.state.education!.pending).toHaveLength(acknowledged.acknowledgements);
       expect(baseline.acknowledgements).toBe(0);
-      expect(getPendingCaseEducation(first.state, compiled)).toBeNull();
     },
   );
 
-  it('确认后才续到下一例：前一例复盘未清零，新遭遇仍使用相同 education 契约', () => {
-    let state = createRun(compiled, { seed: 0 });
-    const seen: string[] = [];
-    let lastPending: PendingCaseEducation | null = null;
-    let directContinue: GameState | null = null;
-    for (let step = 0; step < 400 && state.phase !== 'concluded'; step += 1) {
-      if (state.phase === 'open-ended') {
-        state = continueFromOpenEnding(state, compiled);
-        continue;
-      }
-      const pending = getPendingCaseEducation(state, compiled);
-      if (pending) {
-        seen.push(pending.definition.id);
-        if (lastPending) {
-          // 上一例已确认后才可能进入当前例的待阅态。
-          expect(directContinue).not.toBeNull();
-          expect(getPendingCaseEducation(directContinue!, compiled)).toBeNull();
-        }
-        lastPending = pending;
-        directContinue = acknowledgeCaseEducation(state, compiled);
-        state = directContinue;
-        continue;
-      }
-      const choice = getAvailableChoices(state, compiled)[0]!;
-      state = applyChoice(state, compiled, choice.id);
-    }
-    expect(seen.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(seen.slice(0, 2)).size).toBe(2);
-    expect(state.phase).toBe('concluded');
+  it('多个邀请按结算顺序兼容并存：可以连续确认或跳过旧复盘，不改当前游戏状态', () => {
+    const trace = play(compiled, 0, 'ignore');
+    expect(trace.state.phase).toBe('concluded');
+    const ledger = trace.state.education!;
+    expect(ledger.pending.length).toBeGreaterThanOrEqual(2);
+    const live = withoutEducation(trace.state);
+
+    const firstAck = acknowledgeCaseEducation(trace.state, compiled);
+    expect(withoutEducation(firstAck)).toEqual(live);
+    expect(firstAck.education?.pending).toEqual(ledger.pending.slice(1));
+    expect(firstAck.education?.acknowledgedCount).toBe(1);
+
+    const firstSkip = skipCaseEducation(trace.state, compiled);
+    expect(withoutEducation(firstSkip)).toEqual(live);
+    expect(firstSkip.education?.pending).toEqual(ledger.pending.slice(1));
+    expect(firstSkip.education?.skippedCount).toBe(1);
+
+    const secondAck = acknowledgeCaseEducation(firstSkip, compiled);
+    expect(withoutEducation(secondAck)).toEqual(live);
+    expect(secondAck.education?.pending).toEqual(ledger.pending.slice(2));
+    expect(secondAck.education).toMatchObject({ acknowledgedCount: 1, skippedCount: 1 });
   });
 });
 
-describe('D-022 待阅态跨夜存档往返与破坏检测', () => {
-  it('待阅状态完整往返，读档后仍必须确认才能继续', () => {
+describe('D-023 B 版：邀请存档、旧档迁移与破坏检测', () => {
+  function stored(state: GameState): string {
+    return serializeSave(createSaveEnvelope(state, compiled, FIXED_TIME));
+  }
+
+  it('非终局邀请与 introSeen 完整往返，读档后仍可选择行动或消费邀请', () => {
     const { state, pending } = reachPendingEducation(3);
     const envelope = createSaveEnvelope(state, compiled, FIXED_TIME);
     const restored = parseSave(serializeSave(envelope), compiled);
@@ -380,70 +480,156 @@ describe('D-022 待阅态跨夜存档往返与破坏检测', () => {
     if (!restored.ok) return;
     expect(restored.state).toEqual(state);
     expect(restored.envelope).toEqual(envelope);
-    const restoredPending = getPendingCaseEducation(restored.state, compiled);
-    expect(restoredPending).toEqual(pending);
-    expect(getCurrentNode(restored.state, compiled)).toBeNull();
-    expectRuleError(
-      () => applyChoice(restored.state, compiled, 'any-choice'),
-      'EDUCATION_NOT_ACKNOWLEDGED',
+    expect(getPendingCaseEducation(restored.state, compiled)).toEqual(pending);
+    expect(getAvailableChoices(restored.state, compiled).length).toBeGreaterThan(0);
+    expect(acknowledgeCaseEducation(restored.state, compiled)).toEqual(
+      acknowledgeCaseEducation(state, compiled),
     );
-    const continued = acknowledgeCaseEducation(restored.state, compiled);
-    expect(continued).toEqual(acknowledgeCaseEducation(state, compiled));
+    expect(skipCaseEducation(restored.state, compiled)).toEqual(skipCaseEducation(state, compiled));
+
+    const hinted = markEducationIntroSeen(state);
+    const hintedBack = parseSave(stored(hinted), compiled);
+    expect(hintedBack.ok).toBe(true);
+    if (hintedBack.ok) expect(hintedBack.state.education?.introSeen).toBe(true);
   });
 
-  it('旧版省略 stage 的存档仍可读；显式 in-progress 等价', () => {
-    const { state } = reachPendingEducation(1);
-    const envelope = createSaveEnvelope(state, compiled, FIXED_TIME);
-    const omitted = structuredClone(envelope);
-    delete omitted.state.night!.schedule!.activeCase!.stage;
-    const fromOmitted = parseSave(JSON.stringify(omitted), compiled);
-    expect(fromOmitted.ok).toBe(true);
-    if (fromOmitted.ok) {
-      expect(getPendingCaseEducation(fromOmitted.state, compiled)).toBeNull();
-      expect(getCurrentNode(fromOmitted.state, compiled)).not.toBeNull();
+  it('终局后仍保留未消费邀请，存档往返后可继续跳过、确认或直接开新局', () => {
+    const trace = play(compiled, 1, 'ignore');
+    expect(trace.state.phase).toBe('concluded');
+    const pending = getPendingCaseEducation(trace.state, compiled);
+    expect(pending).not.toBeNull();
+    const restored = parseSave(stored(trace.state), compiled);
+    expect(restored.ok).toBe(true);
+    if (!restored.ok) return;
+    expect(restored.state).toEqual(trace.state);
+    expect(getPendingCaseEducation(restored.state, compiled)).toEqual(pending);
+    expect(withoutEducation(skipCaseEducation(restored.state, compiled))).toEqual(
+      withoutEducation(trace.state),
+    );
+    expect(withoutEducation(acknowledgeCaseEducation(restored.state, compiled))).toEqual(
+      withoutEducation(trace.state),
+    );
+    const restarted = createRun(compiled, { seed: 1 });
+    expect(restarted.education).toBeUndefined();
+    expect(getPendingCaseEducation(restarted, compiled)).toBeNull();
+  });
+
+  it('尚在进行且从未生成邀请的旧兼容状态不凭空带 education', () => {
+    const initial = createRun(compiled, { seed: 2 });
+    expect(initial.education).toBeUndefined();
+    const restored = parseSave(stored(initial), compiled);
+    expect(restored.ok).toBe(true);
+    if (restored.ok) {
+      expect(restored.state).toEqual(initial);
+      expect(restored.state.education).toBeUndefined();
     }
-    const inProgress = structuredClone(envelope);
-    inProgress.state.night!.schedule!.activeCase!.stage = 'in-progress';
-    const fromInProgress = parseSave(JSON.stringify(inProgress), compiled);
-    expect(fromInProgress.ok).toBe(true);
-    if (fromInProgress.ok) {
-      expect(getCurrentNode(fromInProgress.state, compiled)).not.toBeNull();
+
+    const legacyInitial = createRun(legacyCompiled, { seed: 2 });
+    const legacyRestored = parseSave(
+      serializeSave(createSaveEnvelope(legacyInitial, legacyCompiled, FIXED_TIME)),
+      legacyCompiled,
+    );
+    expect(legacyRestored.ok).toBe(true);
+    if (legacyRestored.ok) expect(legacyRestored.state.education).toBeUndefined();
+  });
+
+  it('拒绝畸形复盘账本：类型、计数、夜次、报价快照或内容契约不合法', () => {
+    const { state } = reachPendingEducation(5);
+    const cases: Array<[string, (draft: Record<string, any>) => void, string?]> = [
+      ['education 非对象', (d) => { d.state.education = 'pending'; }],
+      ['education 为 null', (d) => { d.state.education = null; }],
+      ['pending 非数组', (d) => { d.state.education.pending = {}; }],
+      ['introSeen 非布尔', (d) => { d.state.education.introSeen = 'yes'; }],
+      ['确认计数为负', (d) => { d.state.education.acknowledgedCount = -1; }],
+      ['跳过计数非整数', (d) => { d.state.education.skippedCount = 0.5; }],
+      ['邀请项为 null', (d) => { d.state.education.pending[0] = null; }],
+      ['报价 encounter 缺失', (d) => { delete d.state.education.pending[0].encounter; }, 'INVALID_CASE_ENCOUNTER'],
+      ['报价 stage 为 in-progress', (d) => { d.state.education.pending[0].encounter.stage = 'in-progress'; }],
+      ['报价 stage 仍为 awaiting-education', (d) => { d.state.education.pending[0].encounter.stage = 'awaiting-education'; }],
+      ['报价缺 caseId', (d) => { delete d.state.education.pending[0].encounter.caseId; }, 'INVALID_CASE_ENCOUNTER'],
+      ['报价引用未知病例', (d) => { d.state.education.pending[0].encounter.caseId = 'missing-case'; }, 'INVALID_CASE_ENCOUNTER'],
+      ['报价 nightId 不存在', (d) => { d.state.education.pending[0].nightId = 'missing-night'; }],
+      ['报价 nightNumber 为 0', (d) => { d.state.education.pending[0].nightNumber = 0; }],
+      ['报价 nightNumber 超过已进入夜次', (d) => { d.state.education.pending[0].nightNumber = d.state.persistent.nightsCompleted + 2; }],
+    ];
+    for (const [label, mutate, expectedCode] of cases) {
+      const draft = JSON.parse(stored(state)) as Record<string, any>;
+      mutate(draft);
+      const result = parseSave(JSON.stringify(draft), compiled);
+      expect(result.ok, label).toBe(false);
+      if (!result.ok) {
+        expect(result.errors.map((issue) => issue.code), label).toContain(expectedCode ?? 'INVALID_EDUCATION_STATE');
+      }
+    }
+
+    // 状态里的邀请指向一个已经不再声明 education 的内容包：读档必须拒绝。
+    const pendingCaseId = state.education!.pending[0]!.encounter.caseId;
+    const missingContract = structuredClone(caseEducationDemoPack);
+    delete missingContract.cases!.find((item) => item.id === pendingCaseId)!.education;
+    const missingCompiled = compileContentPack(missingContract);
+    const missingResult = parseSave(stored(state), missingCompiled);
+    expect(missingResult.ok).toBe(false);
+    if (!missingResult.ok) {
+      expect(missingResult.errors.map((issue) => issue.code)).toContain('INVALID_EDUCATION_STATE');
     }
   });
 
-  it('拒绝未知 stage；无 education 的病例不能标记 awaiting-education', () => {
-    const { state } = reachPendingEducation(2);
-    const envelope = createSaveEnvelope(state, compiled, FIXED_TIME);
+  it('v0.9.0 真实旧档（停在 awaiting-education）读档迁移为 B 版已推进状态并保留邀请', () => {
+    const raw = readFileSync(
+      new URL('./fixtures/education-v09-awaiting.json', import.meta.url),
+      'utf8',
+    );
+    const before = raw;
+    const result = parseSave(raw, compiled);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(raw).toBe(before);
 
-    const unknownStage = structuredClone(envelope);
-    (unknownStage.state.night!.schedule!.activeCase as unknown as Record<string, unknown>).stage =
-      'awaiting-something';
-    const unknownResult = parseSave(JSON.stringify(unknownStage), compiled);
-    expect(unknownResult.ok).toBe(false);
-    if (!unknownResult.ok) {
-      expect(unknownResult.errors.map((issue) => issue.code)).toContain('INVALID_CASE_ENCOUNTER');
-    }
+    const canonical = reachPendingEducation(0);
+    expect(result.state).toEqual(canonical.state);
+    expect(result.state.education).toMatchObject({
+      introSeen: false,
+      acknowledgedCount: 0,
+      skippedCount: 0,
+    });
+    expect(getPendingCaseEducation(result.state, compiled)).toEqual(canonical.pending);
+    expect(getPendingCaseEducation(result.state, compiled)?.encounter.stage).toBeUndefined();
+    expect(result.state.night?.schedule?.activeCase?.stage).toBeUndefined();
+    expect(getCurrentNode(result.state, compiled)).not.toBeNull();
+    expect(getAvailableChoices(result.state, compiled).length).toBeGreaterThan(0);
+    expect(getAvailableChoices(result.state, compiled).some((choice) => choice.id === canonical.lastChoiceId)).toBe(false);
 
-    const legacySourceResult = parseSave(JSON.stringify(envelope), legacyCompiled);
-    expect(legacySourceResult.ok).toBe(false);
-    if (!legacySourceResult.ok) {
-      expect(legacySourceResult.errors.map((issue) => issue.code)).toContain(
-        'INVALID_CASE_ENCOUNTER',
-      );
-    }
+    // 迁移后与原 A 版确认后再继续的结局相同：读完只消费邀请，不再推进或重放效果。
+    const read = acknowledgeCaseEducation(result.state, compiled);
+    const skipped = skipCaseEducation(result.state, compiled);
+    expect(withoutEducation(read)).toEqual(withoutEducation(canonical.state));
+    expect(withoutEducation(skipped)).toEqual(withoutEducation(canonical.state));
+    const archived = parseSave(stored(result.state), compiled);
+    expect(archived.ok).toBe(true);
+    if (archived.ok) expect(archived.state).toEqual(result.state);
   });
 });
 
-describe('D-022 科普与复盘界面（纯静态渲染）', () => {
-  it('展示完整占位字段、审校声明、来源与唯一确认按钮', () => {
+describe('D-023 B 版科普复盘界面（纯静态渲染）', () => {
+  const actions = {
+    onAcknowledge: () => undefined,
+    onSkip: () => undefined,
+    onDismissHint: () => undefined,
+  };
+
+  it('默认展示复盘和一次性首次提示：可读完、可跳过、可关闭提示；八字段与来源照常呈现', () => {
     const { pending } = reachPendingEducation();
     const education = pending.education;
     const html = renderToStaticMarkup(
-      createElement(EducationView, { pending, onAcknowledge: () => undefined }),
+      createElement(EducationView, { pending, showIntroHint: true, ...actions }),
     );
     expect(html).toContain('data-review-status="placeholder"');
     expect(html).toContain('病例科普与复盘');
+    expect(html).toContain('病例后科普复盘 / OPTIONAL REVIEW');
     expect(html).toContain('开发占位 · placeholder</span>');
+    expect(html).toContain('data-education-intro="true"');
+    expect(html).toContain('首次提示 · 科普复盘可以跳过');
+    expect(html).toContain('知道了');
     for (const text of [
       education.title!,
       education.diagnosis_plain,
@@ -458,11 +644,30 @@ describe('D-022 科普与复盘界面（纯静态渲染）', () => {
     ]) {
       expect(html).toContain(text);
     }
-    expect(html).toContain('不能跳过');
-    expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).not.toMatch(/<a\b/);
+    expect(html).toContain('跳过科普，继续');
     expect(html).toContain('我已读完，继续');
-    expect(html).not.toContain('<button disabled');
+    expect(html).toContain('已结算，可读可跳过');
+    expect(html).not.toContain('这一步不能跳过');
+    expect(html).not.toContain('必修');
+    expect(html.match(/<button/g)).toHaveLength(3);
+    expect(html).not.toMatch(/<button disabled/);
+    expect(html).not.toContain('data-education-intro="false"');
+    expect(html).not.toMatch(/<a\b/);
+  });
+
+  it('首次提示看过或未要求显示时不再渲染提示；仍默认展示复盘与两个显式操作', () => {
+    const { pending } = reachPendingEducation(4);
+    const html = renderToStaticMarkup(
+      createElement(EducationView, { pending, showIntroHint: false, ...actions }),
+    );
+    expect(html).not.toContain('data-education-intro');
+    expect(html).not.toContain('首次提示 · 科普复盘可以跳过');
+    expect(html).not.toContain('知道了');
+    expect(html).toContain('跳过科普，继续');
+    expect(html).toContain('我已读完，继续');
+    expect(html).toContain('已结算，可读可跳过');
+    expect(html.match(/<button/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<button disabled/);
   });
 
   it('按 review_status 显示对应标签，并支持省略可选字段', () => {
@@ -476,12 +681,12 @@ describe('D-022 科普与复盘界面（纯静态渲染）', () => {
         curiosities: undefined,
       },
     };
-    const html = renderToStaticMarkup(
-      createElement(EducationView, { pending: lean, onAcknowledge: () => undefined }),
-    );
+    const html = renderToStaticMarkup(createElement(EducationView, { pending: lean, ...actions }));
     expect(html).toContain('data-review-status="approved"');
     expect(html).toContain('已标记审校通过');
     expect(html).not.toContain('延伸一点');
     expect(html).not.toContain('education-card__subtitle');
+    expect(html).not.toContain('data-education-intro');
+    expect(html.match(/<button/g)).toHaveLength(2);
   });
 });

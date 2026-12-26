@@ -13,6 +13,7 @@ import {
   RUN_PHASES,
 } from '../domain/types';
 import { validateClinicalRunState } from '../clinical/validateState';
+import { normalizeLegacyEducationState } from '../engine/engine';
 
 export const SAVE_FORMAT = 'night-shift-unfinished-save' as const;
 
@@ -420,6 +421,74 @@ export function validateStoredState(
     }
   }
 
+  // D-023：可选的病例后科普复盘账本。旧档没有此字段；只接受已声明 education
+  // 的病例邀请，且邀请保存的是已经结算完成的遭遇快照。
+  const education = input.education;
+  if (education !== undefined) {
+    if (!isRecord(education)) {
+      add('INVALID_EDUCATION_STATE', 'state.education', 'education 必须是对象。');
+    } else {
+      const pendingOffers = education.pending;
+      if (!Array.isArray(pendingOffers)) {
+        add('INVALID_EDUCATION_STATE', 'state.education.pending', 'pending 必须是数组。');
+      } else {
+        pendingOffers.forEach((offer, index) => {
+          const path = `state.education.pending[${index}]`;
+          if (!isRecord(offer)) {
+            add('INVALID_EDUCATION_STATE', path, '待展示复盘邀请必须是对象。');
+            return;
+          }
+          if (validateEncounter(offer.encounter, `${path}.encounter`)) {
+            const encounter = offer.encounter;
+            if ((encounter as unknown as Record<string, unknown>).stage !== undefined) {
+              add(
+                'INVALID_EDUCATION_STATE',
+                `${path}.encounter.stage`,
+                '已结算的复盘遭遇快照不应含 stage。',
+              );
+            }
+            const definition = compiled.cases.get(encounter.caseId);
+            if (definition && definition.education === undefined) {
+              add(
+                'INVALID_EDUCATION_STATE',
+                `${path}.encounter.caseId`,
+                '没有声明 education 的病例不能进入复盘队列。',
+              );
+            }
+          }
+          if (
+            typeof offer.nightId !== 'string' ||
+            !compiled.nights.has(offer.nightId)
+          ) {
+            add('INVALID_EDUCATION_STATE', `${path}.nightId`, '复盘来源夜班不存在。');
+          }
+          if (
+            !isIntegerAtLeast(offer.nightNumber, 1) ||
+            offer.nightNumber > nightsCompleted + 1
+          ) {
+            add(
+              'INVALID_EDUCATION_STATE',
+              `${path}.nightNumber`,
+              '复盘来源夜序号超出已到达范围。',
+            );
+          }
+        });
+      }
+      if (typeof education.introSeen !== 'boolean') {
+        add('INVALID_EDUCATION_STATE', 'state.education.introSeen', 'introSeen 必须是布尔值。');
+      }
+      for (const field of ['acknowledgedCount', 'skippedCount'] as const) {
+        if (!isIntegerAtLeast(education[field], 0)) {
+          add(
+            'INVALID_EDUCATION_STATE',
+            `state.education.${field}`,
+            `${field} 必须是非负整数。`,
+          );
+        }
+      }
+    }
+  }
+
   const endingHistory = input.endingHistory;
   let cycleRecords = 0;
   if (!Array.isArray(endingHistory)) {
@@ -742,7 +811,9 @@ export function serializeSave(envelope: SaveEnvelope): string {
 }
 
 /**
- * 读取并校验存档。不自动迁移、不信任外部 JSON；失败时返回全部问题。
+ * 读取并校验存档。不信任外部 JSON；失败时返回全部问题。
+ * D-023 唯一自动兼容迁移：v0.9.0 旧档的 awaiting-education 强制门控会被
+ * 转换为一次待展示科普邀请，并按新规则完成该遭遇（不重放效果）。
  */
 export function parseSave(
   raw: string,
@@ -804,6 +875,24 @@ export function parseSave(
   }
 
   if (errors.length > 0) return { ok: false, errors };
-  const envelope = parsed as unknown as SaveEnvelope;
-  return { ok: true, envelope, state: cloneState(envelope.state) };
+  let envelope = parsed as unknown as SaveEnvelope;
+  let state = envelope.state;
+  if (state.night?.schedule?.activeCase?.stage === 'awaiting-education') {
+    try {
+      state = normalizeLegacyEducationState(state, compiled);
+      envelope = { ...envelope, state: cloneState(state) };
+    } catch (error) {
+      return {
+        ok: false,
+        errors: [
+          {
+            code: 'LEGACY_EDUCATION_MIGRATION_FAILED',
+            path: 'state.night.schedule.activeCase',
+            message: error instanceof Error ? error.message : '旧版科普门控迁移失败。',
+          },
+        ],
+      };
+    }
+  }
+  return { ok: true, envelope, state: cloneState(state) };
 }

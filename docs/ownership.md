@@ -1,6 +1,6 @@
 # 文件所有权与并行协作约定
 
-> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层）→ 第 0.8 波 D-021 难度分层最小实现（v0.8.0：可选三档标签、池筛选、配置倍率）→ 第 0.9 波 D-022 病例后必读科普复盘（v0.9.0：科普/审校来源契约、待读状态机、占位演示与界面），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017 / D-018 / D-019 / D-020 / D-021 / D-022](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
+> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017）→ 第 0.4 波医生工作站事务内核（v0.5.0，D-018）→ 第 0.5 波规培职业轨道核心（v0.6.0，D-019，定位已被取代）→ 第 0.6 波 D-020 现行口径修订（v0.7.0：规培最后一周、白夜同权、急诊主轴、授权分层）→ 第 0.8 波 D-021 难度分层最小实现（v0.8.0：可选三档标签、池筛选、配置倍率）→ 第 0.9 波 D-022 病例后科普复盘初版（v0.9.0；其强制待读运行时已由 D-023 放宽）→ **第 0.10 波 v0.10.0：D-023 补记旧夜班科普可读可跳过运行时、D-024 职业主线可玩垂直切片与独立存档（见 §11，优先于前文冲突描述）**。由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录](./decisions.md)（D-001–D-024）。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
 
 ## 1. 总原则
 
@@ -355,6 +355,8 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 
 ## 10. v0.9 病例后必读科普复盘扩展（D-022；在 §3/§7/§8/§9 路径隔离之上叠加）
 
+> **v0.10 效力更正（D-023）**：本节保留 v0.9 初版路径分配与历史。运行时“必读、不可跳过、唯一确认”已由 D-023 改为结算后默认展示邀请、可读可跳过且均不扣数值；旧引擎不再停在 `awaiting-education`，而是 `education.pending`。旧夜班/科普子线后续任务以 §11 和 architecture §21 顶部勘误/§22.7 为准，不得继续把强制阅读当现行需求；职业切片 `debrief` 是三状态职业班次复盘，不是医学科普，也未接入 `EducationView`。
+
 > 主人追加“冷门知识可以少量加入，但【病例结束要加上科普】”。D-020 定位与 D-021 难度规则均继续有效；本节分配 D-022 的科普契约、必读流程、占位界面及后续正式内容/审校/编辑/UI/QA 的路径。原则：工程只承载文本、审校元数据与状态机，不编造医学知识或冷知识、不把结构合法当作已审校；NAR 与 MED 分属各自路径，不并发写共享实现。
 
 | 路径 / 路径模式 | 唯一所有者 | v0.9 说明与边界 |
@@ -375,3 +377,29 @@ v0.5 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel
 2. 公共字段/状态机已由 `tests/education.test.ts` 固定：`education?` 省略保持旧行为、声明后终局先进入待读、效果只结算一次、确认前不推进、确认后不重抽/不消耗 RNG、旧档无 `stage` 合法。发现边界 bug 给最小复现/建议补丁，由 ARCH 集中修改并跑全量。
 3. 科普 `review_status` 与病例抽取 `reviewStatus` 独立；`placeholder/draft/in-review/approved` 的界面提示不得弱化。不得为了消除提示或通过审核擅自把占位改成 approved，也不得把工程测试通过报告成医学正确性或正式上线。
 4. 共享代码/演示包/UI/全局 CSS/根配置/文档禁止并发抢写；各工作包只写自己的路径，试验脚本/依赖先争取 ARCH 集成。提交前跑范围内验证并报告真实输出；最终集成由 ARCH 执行 `npm run check`、`git diff --check`、git/远端核验与 report.py 交付。
+
+## 11. v0.10 职业主线可玩垂直切片与科普运行时补记（D-023/D-024；优先于 §3/§7/§8/§9/§10 中冲突的旧状态）
+
+> 2026-12-26 v0.10.0。主入口现为《规培医生》规培最后一周的**独立合成职业切片**：16 个占位班次、白/夜各 5、急诊 6；每班选择→确定性结算→确认→下一班，三项长期状态 `trust/reputation/fatigue` 持久化。它仍不是正式剧情/医学内容，也没有接入旧 `GameState`、难度、科普、临床/培训/工作站内核或统一结局引擎。旧夜班/科普保留为兼容入口，运行时 D-023 可读可跳过。**本波工作树由 ARCH 落盘，待主智能体验收后交接；除 ARCH 外不得并发写下列基线文件。** 关键决策见 [decisions.md](./decisions.md) D-023/D-024，模块/数据流见 [architecture.md](./architecture.md) §22，任务边界见 [task-board.md](./task-board.md) §13。
+
+| 路径 / 路径模式 | 唯一所有者与生效时点 | 允许的修改 / 明确边界 |
+| --- | --- | --- |
+| `src/career/slice.ts`、`tests/careerSlice.test.ts`（v0.10 新基线）；`tests/fixtures/education-v09-awaiting.json`（旧档迁移夹具） | **ARCH**（当前基线，随 v0.10 提交；`src/career/slice.ts` 与核心测试仅主智能体验收并明确交接后归 CAREER） | `slice.ts`：类型、校验、纯函数切片内核；`tests/careerSlice.test.ts`：14 项基线回归，CAREER 接手前只读。`tests/fixtures/education-v09-awaiting.json` 是 D-023 迁移夹具，保留不手改。验收前的加固提案放自有 `tests/career-core/**`；验收后 CAREER 写 `src/career/**`、`tests/career-core/**`、`docs/career/**`，不得借维护改共享导出/演示包/UI/存档策略 |
+| `src/content/demoCareerSlicePack.ts`、`src/persistence/careerSliceSave.ts`、`src/ui/CareerSliceView.tsx`、`src/persistence/browserSaveStore.ts`（未改） | **ARCH**（v0.10 基线）；演示包/视图待验收后按主智能体指定路线交接，存档模块保持 ARCH/ENG 评审 | 合成包仅工程占位，不等于 NAR 正式内容；存档模块只 schemaVersion 1 切片信封/独立槽；`CareerSliceView` 只调用公共切片 API 与本地独立槽。其他人只读；UI 实验写 `src/ui/career/**`，编辑器写 `src/editor/careerSlice/**`，不直接改这三文件 |
+| `src/ui/App.tsx`、`src/styles/base.css`、`src/ui/EducationView.tsx`、`src/content/demoEducationPack.ts`、`src/domain/state.ts`、`src/engine/engine.ts`、`src/persistence/save.ts`、`src/index.ts`、`tests/education.test.ts`（及 `tests/fixtures/education-v09-awaiting.json`） | **ARCH**（v0.10 直接落盘/补记；日常引擎与存档维护仍按 §3，但本轮并发冻结） | v0.10 接入双入口、职业切片样式、D-023 旧夜班可读可跳过与迁移兼容；切片 API 出口在 `src/index.ts`。其它 Worker 不并发改这些共享文件或科普旧测试；发现缺陷交最小复现给 ARCH/主智能体 |
+| `README.md`、`docs/architecture.md`、`docs/decisions.md`、`docs/task-board.md`、`docs/ownership.md`、`package.json`、`package-lock.json`、根配置/入口/清单、`public/**` 既有原创资产 | **ARCH**（v0.10 同步） | 版本 `0.10.0`、文档 §22/§13/§11、D-023/D-024、基线/实测数字；无新依赖/外链/第三方素材。其它 Worker 不写共享文档、锁文件或根脚本；如需新增依赖/入口先向 ARCH 申请最小方案，由 ARCH 改动 |
+| `src/career/**`（未来扩展）、`tests/career-core/**`、`docs/career/**` | **CAREER**（仅在基线验收并明确交接后；当前仅可写新建的 `tests/career-core/**` 黑盒提案） | 纯核心加固/属性测试/机制文档；保持确定性、0–100 截断、无 RNG/隐藏倍率、两段结算与严格重放。新状态键/第四状态/桥接/难度惩罚/科普挂接先提 ADR，不自行放宽契约或改 `tests/careerSlice.test.ts` |
+| `src/ui/career/**`、`tests/ui/career/**`、`docs/ui/career.md` | **UI 职业切片子线**（可立即开工，每个子目录同时一个写入者） | 只读公共类型/读模型/合成 fixture 的体验、HUD、可访问性与原创文字氛围原型；可用 `src/ui/career/**` 内新组件/样式和自有测试，不改 `CareerSliceView.tsx`/`App.tsx`/`base.css`/内核/存档。正式挂载 UI-CAREER-802 须等 ARCH 验收、主智能体指定单一写入者；不复制真实医院软件/商业素材，不做不适的默认闪烁/骤响 |
+| `src/editor/careerSlice/**`、`tests/editor/careerSlice*`、`docs/editor/career-slice.md`、`content/drafts/career-slice/editor/**` | **EDITOR 职业切片子线**（可立即独立纯模块） | 只写切片包编辑器/校验诊断/可携带表单，只读调用 `validateCareerSlicePack`/目录读模型；保持未知字段，不复制规则、不自动补齐或审校通过；正式根入口/依赖由 ARCH 集成，不改共享 schema/演示包/`src/editor/career/**` 旧职业编辑线 |
+| `content/drafts/career-slice/story/**`、`content/guides/career-slice/**`、`docs/narrative/career-slice.md`、`tests/narrative/career-slice/**` | **NAR 职业切片内容子线**（可立即起草） | 原创草稿/作者指南，仅基于当前三状态与16占位班次，未审校标 draft；不写正式病例/医学结论/真实制度；不写 `editor/**` 子目录，不改 `src/content/demoCareerSlicePack.ts` 或 `demoCareerCatalog.ts`。未来正式目录如 `content/packs/career-slice/**` 在 MED/主智能体验收后另行放行，现无正式内容授权 |
+| `content/reviews/career-slice/**`、`docs/medical/career-slice.md`、`scripts/medical/career-slice/**`、`tests/medical/career-slice/**` | **MED 职业切片审校子线**（可立即做边界/审校框架） | 只写审校意见/来源要求/风险与未决项；不改源码、演示包、正式草稿或审校状态字段实现；不编造来源/术语/顾问，不把合成三项状态或结构校验认证成医学分级/量表。真实主张审校依赖 NAR/调研供稿与主智能体安排 |
+| `tests/qa/careerSlice/**`、`tests/e2e/careerSlice/**`、`docs/qa/career-slice.md`、`scripts/qa/careerSlice/**` | **QA 职业切片子线**（可立即独立测试） | 只调用公共 API/真实浏览器，写黑盒/属性/可访问性/离线/发布验收证据、缺陷与未覆盖项；不改实现/基线测试、不放宽断言，不私自改根依赖/脚本。临时本机脚本可作证据，不宣称随库可复现 E2E 或已认证无障碍 |
+| `src/engine/careerSliceBridge.ts`、`tests/career-slice-bridge/**`（未来名称，尚未创建） | **未分配，待 D-024 后续 ADR 与主智能体指定**（可考虑 ENG 或 CAREER；同一文件单一写入者） | 统一 `GameState`/双槽迁移/旧变量映射/难度/科普接入先提案评审；在批准前禁止创建占位实现、改主存档/旧引擎或声称已桥接。现有 `src/engine/careerBridge.ts` 等属 §8 既有未来提案，同样未创建，不视为本波已实现 |
+
+**v0.10 开工守则**
+
+1. 先读 D-020、D-023、D-024、architecture §22、task-board §13 与本节；旧 §10 的强制科普 UI/内核描述仅作历史，实际以 D-023 为准。不要沿用“新入职/第一年/全程受监督”或“16 班完成即唯一正式结局”。
+2. 切片是独立、全合成、确定性原型。三项数值是工程占位（不是医学/心理量表或真实考核）；边界内的选择只有显式整数增量、无随机惩罚。内容难度/长期线索/正式结局等不在当前切片契约内，先提案，不靠静默扩字段绕过。
+3. 新子目录互不重叠：EDITOR 独占 `content/drafts/career-slice/editor/**`，NAR 只写 `content/drafts/career-slice/story/**` 等自有路径；UI 原型不写共享 `App.tsx`/`base.css`/`CareerSliceView.tsx`；QA 不改实现。共享文件变更由 ARCH 统一集成，合并冲突时先停写并报主智能体。
+4. 不新增第三方素材/依赖/外链，不复制商业医院软件/商标/真实患者或员工数据，不把占位数值/剧情/测试通过说成正式内容或医学审校通过；不触碰其他项目或凭据。新增源码/文档均保持 UTF-8 与本仓库路径范围。
+5. 提交前自检只含自己的路径、`git diff --check` 与实际范围测试；最终集成由 ARCH 跑 `npm run check`、核验构建/产物/远端/干净状态并用 `report.py --kind worker --key night-shift-architect --status completed` 汇报。主智能体验收前不把候选包/草稿当成已接收。

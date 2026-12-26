@@ -59,10 +59,11 @@ export interface ScheduledCaseEncounter {
 }
 
 /**
- * 病例遭遇的阅读阶段（D-022）。
- * - 省略或 in-progress：正常处置中；省略也是 v0.1–v0.8 旧存档的兼容形态。
- * - awaiting-education：最后一次处置的效果已结算，但科普复盘尚未读完确认；
- *   此时队列、跨夜状态与随机数保持冻结，必须由 acknowledgeCaseEducation 继续。
+ * 病例遭遇的处置阶段。
+ * - 省略或 in-progress：正常处置中；省略是 v0.1–v0.8 旧存档的兼容形态。
+ * - awaiting-education：仅保留用于读取 v0.9.0（D-022 A 版）旧档。
+ *   D-023 起遭遇结算后立即推进，不再产生这个阶段；旧档由 parseSave 迁移为
+ *   education.pending 中的一次待展示复盘，不再阻断任何选择。
  */
 export const CASE_ENCOUNTER_STAGES = ['in-progress', 'awaiting-education'] as const;
 export type CaseEncounterStage = (typeof CASE_ENCOUNTER_STAGES)[number];
@@ -121,6 +122,29 @@ export interface NightCompletion {
 }
 
 /**
+ * D-023：病例已结算、由 UI 默认展示的科普复盘邀请。
+ * 这里只保存恢复展示所需的 id 与遭遇快照，不复制编译后的内容定义；
+ * 它独立于 current node / activeCase，因此不会冻结队列、时钟或随机数。
+ */
+export interface EducationOfferRecord {
+  encounter: ActiveCaseEncounter;
+  nightId: string;
+  nightNumber: number;
+}
+
+/**
+ * D-023 的可选复盘账本。只有内容包实际产生过复盘邀请时才出现在状态中，
+ * 因此没有 education 的旧内容包/旧存档保持原形状。introSeen 在一局内只从
+ * false 变 true 一次；acknowledgedCount / skippedCount 仅用于审阅与测试。
+ */
+export interface EducationRuntimeState {
+  pending: EducationOfferRecord[];
+  introSeen: boolean;
+  acknowledgedCount: number;
+  skippedCount: number;
+}
+
+/**
  * 完整可存档状态。只包含普通对象/数组/基础值，可 JSON 往返。
  * - in-night: night 非空，pendingNextNightId 为 null。
  * - open-ended: night 为 null；pendingNextNightId 非空时可通过 continueFromOpenEnding 继续。
@@ -139,6 +163,11 @@ export interface GameState {
    * 旧内容包/旧存档不含此字段。
    */
   clinical?: ClinicalRunState;
+  /**
+   * 可选：D-023 病例后科普复盘的待展示队列与选择计数。不参与条件判断、
+   * 不阻塞行动；省略表示该局尚未产生过复盘，或为 v0.9 及更早的旧档。
+   */
+  education?: EducationRuntimeState;
 }
 
 export function cloneState<T extends GameState>(state: T): T {
