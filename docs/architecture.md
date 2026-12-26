@@ -1,8 +1,8 @@
-# 架构说明（第 0 波 → 第 0.2 波增量）
+# 架构说明（第 0 波 → 第 0.3 波增量）
 
-> 状态：v0.3.0（2026-12-26 第 0.2 波增量），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约与真实向诊断模拟参考内核**，不规定正式剧情、病例或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
+> 状态：v0.4.0（2026-12-26 第 0.3 波增量），与本仓库源码一致。本文描述**已实现的工程底座、随机病例池、多科室/会诊/转诊契约、真实向诊断模拟参考内核，以及规培轮转/岗位权限/夜班病例解锁接口基座**，不规定正式剧情、病例、规培制度或医学结论。决策来源及取舍见 [decisions.md](./decisions.md)，目录归属见 [ownership.md](./ownership.md)，并行任务见 [task-board.md](./task-board.md)。
 >
-> **v0.3 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?` 字段）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**是本次新增的核心设计。临床部分当前只是**已编译/已测试的占位机制基座**，未接入玩家 UI，也没有正式病例。
+> **v0.4 阅读导航**：§3–§7 为原有流程与存档契约（已含 `clinical?`）；**§14 科室/会诊/转诊系统**、**§15 真实向诊断模拟**、**§16 临床运行态、存档、时间与桥接边界**来自 v0.3；**§17 规培轮转、权限交集与夜班病例解锁**是 v0.4 新增。临床与轮转当前只是**已编译/已测试的占位机制基座**，未接入玩家 UI，也没有正式病例或正式规培方案。
 
 ## 1. 目标与非目标
 
@@ -17,7 +17,7 @@
 **非目标（当前阶段）**
 
 - 不在代码或文档中定义正式病例、临床处置、医学事实或医学建议。`demoPack`、`casePoolDemoPack`（`src/content/demoPoolPack.ts`）中的两夜、病例、选项与数值全部是**原创开发占位**，不能当作真实病例模板或医学审校结论。
-- 不把“参考 iOS 游戏《生命》”理解为复制其病例、文本、数值、界面、素材或专有系统；只借鉴“多科室协作 + 证据驱动的诊疗决策流程”这一通用设计方向，具体契约与实现均为本项目原创的工程占位，临床合理性留待 MED 审校。§14–§16 的临床内核是机制底座，**不是**可直接照搬到正式内容的医学流程。
+- 不把“参考 iOS 游戏《生命》”理解为复制其病例、文本、数值、界面、素材或专有系统；只借鉴“多科室协作 + 证据驱动的诊疗决策流程”这一通用设计方向，具体契约与实现均为本项目原创的工程占位，临床合理性留待 MED 审校。§14–§17 的临床内核与轮转基座是机制底座，**不是**可直接照搬到正式内容的医学流程或真实规培制度。
 - 不实现账号、服务器、云存档、联赛、内购、遥测、运行时 LLM/外部 API，也不在运行时下载远程病例库。
 - 不声称完成编辑器 UI、正式病例库装配、人工/自动医学审校门禁、真实浏览器离线验收或部署上线；这些是后续工作包。
 
@@ -70,12 +70,12 @@
 | 模块 | 当前文件 | 职责 | 明确不做 |
 | --- | --- | --- | --- |
 | 领域基础 | `src/domain/types.ts`、`src/domain/state.ts` | `VariableValue`、`FactDefinition`、`RngState`、`GameState`、`NightScheduleState`、冷却历史与纯克隆函数 | 不放剧情/病例文本、不执行规则、不访问浏览器 |
-| 临床领域契约 | `src/domain/clinical.ts` | `ClinicalCatalog`、科室/角色/场景计划、临床病例、检查/假设/处置/会诊/转诊/演变/结局定义，以及可序列化的 `ClinicalRunState` 与错误码 | 不含任何正式病例、剂量、阈值、诊断标准或医学建议；不写规则实现 |
-| 内容契约与校验 | `src/content/schema.ts`、`validate.ts`、`compile.ts`、`clinicalSchema.ts`、`clinicalValidate.ts` | 纯 JSON 可序列化的 `ContentPack`、`CaseDefinition`、拍点、条件/效果/结局；临床目录/静态校验；只读索引 | 不执行内容、不读写文件或网络、不判断临床正确性、不自动批准审校 |
+| 临床领域契约 | `src/domain/clinical.ts`、`src/domain/training.ts` | `ClinicalCatalog`、科室/角色/场景计划、临床病例、检查/假设/处置/会诊/转诊/演变/结局定义，可序列化的 `ClinicalRunState`、`ClinicalTrainingState` 与错误码 | 不含任何正式病例、剂量、阈值、诊断标准或医学建议；不写规则实现 |
+| 内容契约与校验 | `src/content/schema.ts`、`validate.ts`、`compile.ts`、`clinicalSchema.ts`、`trainingSchema.ts`、`clinicalValidate.ts` | 纯 JSON 可序列化的 `ContentPack`、`CaseDefinition`、拍点、条件/效果/结局；临床目录/培训与轮转目录、静态校验；只读索引 | 不执行内容、不读写文件或网络、不判断临床正确性、不自动批准审校；不规定真实规培制度 |
 | 演示内容（非正式） | `src/content/demoPack.ts`、`demoPoolPack.ts` | 旧式两夜链占位包；带 6 个原创占位病例、事实、变体、互斥、固定主线/交接与池拍点、循环/开放/收束的占位包 | **都不是正式剧情或医学内容**；不得把 demo 复制后标成正式病例 |
 | 规则引擎 | `src/engine/conditions.ts`、`effects.ts`、`rng.ts`、`engine.ts`、`errors.ts` | 条件求值、效果结算、创建/续夜、选项可用性、选择转换、夜班结算、结局选择、拍点推进、抽病例与变体、冷却/互斥/权重、带种子重放 | 不读系统时钟、不调用 `Math.random()`、不读写存档/环境；不直接写 UI；失败抛带 `code` 的 `GameRuleError` 而非半提交状态 |
-| 临床参考内核 | `src/clinical/kernel.ts` | 纯函数占位状态机：开立/释放检查、证据加权、假设状态、会诊等待/响应、转诊接收决定、病程演变、权限/强制会诊、临时处置、复评、轮转与全局临床时钟 | 不读真实时间、不访问存储/UI/网络、不自动运行病程、不生成正式医学结论；仅作机制参考与后续 CLIN 工作包的起点 |
-| 存档 | `src/persistence/save.ts`、`validateState.ts`、`browserSaveStore.ts` | 封套、全量快照校验（含拍点进度、病例队列、RNG、历史、事实、来源边界、临床运行态严格校验）、序列化/反序列化、存储适配器 | 不自动迁移、不修复坏档、不重掷随机数、不承载剧情或临床规则 |
+| 临床参考内核 | `src/clinical/kernel.ts`、`src/clinical/training.ts` | 纯函数占位状态机：开立/释放检查、证据加权、假设状态、会诊等待/响应、转诊接收决定、病程演变、权限/强制会诊、临时处置、复评、科室轮转与全局临床时钟；培训上下文解析和按岗位的只读解锁查询 | 不读真实时间、不访问存储/UI/网络、不自动运行病程、不生成正式医学结论或真实规培结论；仅作机制参考与后续 CLIN 工作包的起点 |
+| 存档 | `src/persistence/save.ts`、`validateState.ts`、`browserSaveStore.ts` | 封套、全量快照校验（含拍点进度、病例队列、RNG、历史、事实、来源边界、临床运行态与培训岗位同步校验）、序列化/反序列化、存储适配器 | 不自动迁移、不修复坏档、不重掷随机数、不承载剧情或临床规则 |
 | UI/样式 | `src/ui/App.tsx`、`src/styles/base.css`、`src/main.tsx` | 当前固定使用随机病例池占位包、种子输入、事件/选项、常规 HUD、当前拍点/病例队列/累计抽取 HUD、结局与开放继续、错误提示、自动存档接线 | 不重算抽取/权重/结局、不直接改引擎状态、不写死夜班数；不提供内容包切换 |
 | 静态壳 | `index.html`、`public/manifest.webmanifest`、`public/icon*`、`vite.config.ts`、`scripts/*` | 页面入口、PWA 清单/本地图标、构建期 SW、产物检查 | 不引入外部脚本/字体/样式或远程 API |
 
@@ -94,7 +94,7 @@
 | `defaultNextNightId?` | 夜班自然结束且未命中结局、也无自身后继时的全局默认下一夜；`null`/缺省不自动继续。 |
 | `variables?`、`relationships?`、`clues?` | 额外变量、数值关系、长期线索定义。保留核心变量 `reputation`、`fear`、`fatigue` 等不可重复声明；详见下文。 |
 | `facts?` | 长期布尔事实定义数组（`id`、`label`、可选 `initial` 默认 `false`）；可供病例准入、变体、条件与结局使用。不可重复或为空 id。 |
-| `clinical?` | 可选 `ClinicalCatalog`：科室/角色与权限策略、首诊或轮转计划、会诊服务、体征定义和占位临床病例库。存在时才校验并编译临床数据，`createRun` 据此建立 `state.clinical`；见 §14–§16 与 `src/content/clinicalSchema.ts`。 |
+| `clinical?` | 可选 `ClinicalCatalog`：科室/角色与权限策略、首诊或轮转计划、会诊服务、体征定义和占位临床病例库；可带可选 `training` 培训目录。存在时才校验并编译临床数据，`createRun` 据此建立 `state.clinical`；见 §14–§17 与 `src/content/clinicalSchema.ts`、`src/content/trainingSchema.ts`。 |
 | `cases?` | 可复用随机病例定义数组；需有 `beats` 里的 `case-pool` 拍点实际抽取才会在游玩中出现。 |
 | `scheduler?` | `defaultSeed?`、`allowedReviewStatuses?`、`weights?`；省略时默认种子常量、只允许 `approved`、各维度倍率 1。 |
 | `initialState?` | 覆盖初始变量、关系、已发现线索；类型、边界、已声明 id 全部校验。 |
@@ -189,6 +189,7 @@ GameState
 ├─ lastCompletion: null | { nightId, nightNumber, endingId, kind, matchedEndingIds[], nextNightId }
 ├─ pendingNextNightId: string | null
 └─ clinical?: ClinicalRunState   // 仅当 CompiledContentPack 声明 clinical 时必存在；见 §16
+   └─ training?: ClinicalTrainingState  // 仅当入口场景计划绑定 trainingPlanId 时必存在；见 §17
 ```
 
 不变式：`in-night` 必有 `night`、无待续；`open-ended` 无 `night`，`pendingNextNightId` 非空时可主动继续，为空时停留在该开放态；`concluded` 两者皆无。`nightsCompleted` 只在一夜完整结算后增加；循环结局加 `loops` 并按类型自动续夜或进入可继续的开放态。`schedule` 仅对 `beats` 夜班存在；`caseDrawTarget` 为 `null`（尚未首进病例池）或 2–4；`casesDrawn` 为本夜已抽数且不超过 4；`pendingCases` 不含 `activeCase` 且不与历史本夜重复；`activeCase.nodeId` 必在对应变体中。旧式包的状态不会平白多出 `schedule`/`rng` 等字段。含 `clinical` 的包必须有结构完整的 `clinical` 运行态；不含 `clinical` 的包出现该字段会被拒绝。
@@ -202,13 +203,14 @@ GameState
 5. **病例池触发**：脚本节点到末端 → 进入下一拍点 → 若为 `case-pool`：按 4.6 一步抽目标/配额/病例/变体，写历史/RNG/队列 → 启动首个遭遇；一个遭遇结束 → 下一个 `pendingCases` 或完成本池进入下一拍点；全部拍点结束 → 结算夜班。
 6. **夜班结算/结局**：按规则选结局、应用效果、记 `endingHistory`，按 `final/open/cycle` 收束、自动进入下一夜、进入可继续开放或停留；无命中沿后继/默认后继，无后继进入开放停顿。`continueFromOpenEnding` 可继续；新开一局用 `createRun` 重建（不重置旧档以外的任何内容）。
 7. **存档**：每次成功转换后 `createSaveEnvelope(state, compiled)` → `serializeSave` → `createBrowserSaveStore(localStorage).save('autosave', ...)`，即 `localStorage['night-shift-unfinished:save:autosave']`（单槽 `autosave`）。读档 `parseSave(serialized, compiled)` 校验格式、版本、包绑定、全量状态与调度不变式；失败显示问题列表，不自动修复、不重掷。
-8. **临床流程（并行参考内核，尚未接入 UI）**：NAR/EDITOR 填写 `clinical` 目录与病例 → `compileContentPack` 调用临床静态校验并冻结 → `createRun` 初始化 `state.clinical` → 未来 UI/编排层在玩家操作时调用 `startClinicalEncounter`、`performAssessment`、`orderInvestigation`、`performReassessment`、`requestConsultation`、`requestDisposition`、`completeTemporaryIntervention`、`advanceClinicalTime`、`advanceClinicalRotation`。这些函数只返回新的 `ClinicalRunState`，由调用者写回 `game.clinical` 后再走第 7 步保存。内核不会从 `applyChoice` 自动触发；桥接方式见 §16.3。
+8. **临床流程（并行参考内核，尚未接入 UI）**：NAR/EDITOR 填写 `clinical` 目录与病例 → `compileContentPack` 调用临床静态校验并冻结 → `createRun` 初始化 `state.clinical` → 未来 UI/编排层在玩家操作时调用 `startClinicalEncounter`、`performAssessment`、`orderInvestigation`、`performReassessment`、`requestConsultation`、`requestDisposition`、`completeTemporaryIntervention`、`advanceClinicalTime`、`advanceClinicalRotation`。这些函数只返回新的 `ClinicalRunState`，由调用者写回 `game.clinical` 后再走第 7 步保存。内核不会从 `applyChoice` 自动触发；桥接方式见 §16.3。若入口场景绑定培训计划，`createRun` 同步建立 `clinical.training`，`advanceClinicalRotation` 同一步推进岗位；权限读取接口与解锁只读查询见 §17。
 
 ## 7. 存档与跨夜持久化
 
 - 封套 `{ format: 'night-shift-unfinished-save', schemaVersion: 1, savedAt, packId, packVersion, state }`；`parseSave` 返回 `{ ok: true, envelope, state }` 或 `{ ok: false, errors }`，不抛裸异常给 UI。
 - `validateStoredState` 检查：变量/关系/事实的类型、有限性、边界、完整性与已声明引用；线索内容、日期与状态；endingHistory/lastCompletion/phase/pendingNextNightId 一致性；夜班与节点引用；**新调度字段**：RNG 算法、种子/状态为 uint32、`draws` 非负整数；`caseHistory` 的病例、计数夜序号、变体与当前夜上限一致性；`facts` 与声明事实一致；`schedule` 的拍点下标、`caseDrawTarget`、`casesDrawn`、待遇/激活遭遇的病例/变体/阶段/节点/访问记录/决策数、本夜不重复、当前拍点与节点状态匹配、配额边界。声明 `cases`/`scheduler`/`beats` 的包，其存档必须带 `rng`、`caseHistory`、`facts`，含 `beats` 的夜班运行时必须带 `schedule`；仅声明 `facts` 的包必须带完整 `facts`；没有这些特性的旧包仍接受旧的精简形状（存档测试包含两者）。
 - **临床字段**：包声明 `clinical` 时 `state.clinical` 必存在，`validateClinicalRunState` 在 `validateStoredState` 内检查运行态（科室/角色/场景/会诊服务/病例引用、角色权限、场景位置、整点和非负时间、唯一 id、证据/假设/处置/转诊/演变/结局枚举、遭遇顺序、转诊等待与已关闭状态等）。`clinical` 运行态内的数据问题统一归到 `state.clinical.*`，`validateState.ts` 仍负责叙事与临床状态的交叉存在性规则。详见 §16.1。
+- **培训字段**：`clinical.training` 与场景轮转、入口计划强同步；坏档（缺字段、多字段、版本不符、岗位/下标/履历前缀不一致）一律由 `validateClinicalRunState` 拒绝，不补默认值，见 §17.5。
 - 存档只保存 `packId + packVersion`，不内嵌整包；换包/换版本会拒绝（除未来显式迁移，当前无迁移器）。损坏或篡改的 RNG/队列不会被“修好”。`localStorage` 不可用的降级与手动导出/多槽/迁移仍是后续工作。
 
 ## 8. 静态构建与离线应用壳
@@ -234,6 +236,8 @@ GameState
 | 编辑器/审校视图 | 草稿/侧车只读/lint，复用公共校验和类型 | 自动把 `reviewStatus` 改 `approved`，改引擎规则 |
 | 新科室/会诊服务/检查/处置/演变规则 | `clinicalSchema.ts` + `domain/clinical.ts` 数据字段；语义扩展走 ADR + `clinicalValidate.ts`/kernel 同步 | 在 React 中写死科室列表、医嘱耗时、诊断阈值或科室权限；用 UI 绕过强制会诊 |
 | 临床时间/病情恶化/检查释放 | 由 §16.2 的纯时钟与到期事件分发扩展；未来桥接层显式调用 | 用 `setTimeout`/系统时钟驱动病程，或在 render 中改患者数据 |
+| 新培训阶段/岗位/带教/轮转计划 | `trainingSchema.ts` + `domain/training.ts` 数据；规则解释在 `clinical/training.ts`、`kernel.ts` 与静态/运行态校验；语义变化先补 ADR | 在 UI 写死“第几夜升主班”、用会诊响应绕过岗位白名单、把真实规培制度当默认数据 |
+| 培训岗位解锁病例 / 夜班安排 | 仅在 `training.casePools` / `rotations.unlockedCasePoolIds` / `nightAssignments` 声明，经只读接口读取；自动抽取/换岗桥接另行立项 | 在内容包中暗改全局角色权限；把尚未接入调度器的 `nightAssignments` 宣称为已自动生效 |
 
 ## 11. 内容生产与医学审校的集成边界
 
@@ -242,13 +246,14 @@ GameState
 - **来源与审校**：`source` 由 NAR 据实填写（`licensed`/`public-domain` 必须有 `reference`）；`reviewStatus` 是运行时技术筛选字段，正式默认只抽 `approved`。MED 的结论写 `content/reviews/cases/**`（按 `caseId`/`variantId`/节点定位），NAR 根据意见升版本/修订；MED 不直接改剧情或代码。本波只实现 `source`/`reviewStatus` 字段、校验与默认门控，未实现审校台账解析、自动覆盖门禁或任何真实审校结论。开发用 `demoPoolPack` 使用 `placeholder` 并在自己的 `allowedReviewStatuses` 里显式放开，属于开发解锁，不能作为正式发布配置。
 - **审校对象粒度**：病例级元数据、每个变体（权重、条件、节点/选项/效果）、每条事实/线索以及其在池编排里的出现条件，都需能由源文件稳定 id 定位；不要让审校意见只能指向“整包”。
 - **临床内容（v0.3 新增）**：`clinical` 目录内的科室与角色权限、每个临床病例的主诉/病史/查体项目、检查耗时与报告延迟、结果及证据权重、假设阈值、临时处置、演变时间窗、会诊意见/接收条件、转诊去向均由 NAR 出草稿、MED 审核，随正式包走 `approved` 门禁。占位夹具仅验证机制，**不得**把其中的数值、单位、时间窗或标签当作真实医学参数。静态校验只能判定结构/引用/可满足性，不能判定临床正确性；§15.5 列出待 MED 审的清单。
+- **培训与轮转内容（v0.4 新增）**：培训阶段、岗位称谓与动作白名单、带教督导范围、岗位级强制请示规则、轮转顺序、解锁病例池、夜班-培训安排均须由 NAR 提供原创占位/正式草案，MED 审核其临床与教学表述，且只能作为本项目的虚构规则，不代表真实住培制度。`training` 目录存在时，全部引用、动作交集、规则可满足性和入口计划一致性会在编译期静态拒绝；运行时权限仍由内核重新判定。当前没有培训 UI，也没有自动升阶段/按表现解锁的规则。
 
 ## 12. 质量门禁与已知缺口
 
 - 基线命令：`npm run check` = `typecheck`（`tsc --noEmit`）→ `vitest run` → `tsc --noEmit && vite build` → `verify:dist`（`scripts/check-dist.mjs`）。CI 模板待授权接入，远端实际结果不凭模板宣称。
-- 测试层次：`tests/smoke.test.ts`、`tests/engine.test.ts`（旧式规则/状态/结局）、`tests/content-validation.test.ts`（包、条件、效果、结局校验）、`tests/persistence.test.ts`（严格存档/浏览器适配器）、`tests/case-scheduler.test.ts`（随机池：默认种子/确定性、2–4 例、同夜去重与冷却、回队、变体条件与回退、final/cycle/open、中途存档、坏档拒绝、旧包兼容、来源声明、互斥对称与性质、每步可存档）；v0.3 新增 `tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）与 `tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）。
-- 已由本增量测试/实现覆盖：临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；具体数量以 `npm test` 输出为准。
-- 已知缺口：无正式病例/编辑器/审校发布门禁/真实浏览器 E2E/多个随机算法版本迁移/多槽与导入导出；仅 demo 包可玩且示例文本是占位；**临床尚未接入 UI，也没有把临床结局/时长写回长线状态或驱动夜班调度**；临床内容正确性未评估。`npm` 依赖和锁文件只由 ARCH 维护。
+- 测试层次：`tests/smoke.test.ts`、`tests/engine.test.ts`（旧式规则/状态/结局）、`tests/content-validation.test.ts`（包、条件、效果、结局校验）、`tests/persistence.test.ts`（严格存档/浏览器适配器）、`tests/case-scheduler.test.ts`（随机病例池 22 例）、`tests/clinical-kernel.test.ts`（临床参考内核 13 例，见 §15.5）、`tests/clinicalFixture.ts`（纯机制占位夹具，非正式病例）；v0.4 新增 `tests/training.test.ts`（培训/轮转基座 6 例，见 §17.7）。
+- 已由增量测试/实现覆盖：v0.3 的临床目录/引用/安全整数/审批边界校验、急诊首诊与轮转计划、单夜多遭遇、病史/查体证据更新、检查耗时与报告延迟、复检取后续结果、假阴性/不确定结构与阈值化假设、临时处置与复评、会诊等待及强制会诊约束、待决转诊按到期状态复核、演变规则时间窗/过期、权限扩张不授予缺失权限、与主夜班一起存档和坏档拒绝；v0.4 的培训目录编译/静态可排班校验、角色∩阶段∩岗位权限、岗位级强制会诊、带教返回、解锁查询、运行态同步和坏档拒绝。当前 `npm run check` 为 **7 个测试文件、81 个测试通过**，并产出静态构建与产物检查通过。
+- 已知缺口：无正式病例/编辑器/审校发布门禁/真实浏览器 E2E/多个随机算法版本迁移/多槽与导入导出；仅 demo 包可玩且示例文本是占位；**临床与规培均尚未接入 UI，也没有把临床结局/时长写回长线状态、自动换岗或驱动夜班调度**；临床内容正确性未评估。`npm` 依赖和锁文件只由 ARCH 维护。
 
 ## 13. 变更纪律
 
@@ -423,3 +428,88 @@ ClinicalRunState
 6. **长线记忆与线索**：现有运行态中的 `suspectedDepartmentIds/crossDepartmentTags/sourceCaseKey`、`encounters[].dispositions[].outcomeId` 与 `ClinicalRunState.journal` 可作为投影源；`nightId/nightNumber` 与科室排班尚未存在于临床运行态，需由桥接层追加最小字段并升级契约，不能写死在 UI。
 
 这些点由 [task-board.md](./task-board.md) 的 `CLIN-103`、`ENG-202`、`UI-201`、`QA-201` 分拆验收。
+
+## 17. 规培轮转、权限交集与夜班病例解锁（v0.4 新增）
+
+### 17.1 目的与设计边界
+
+本层回答“新入职住院医师如何同时接触多科室病人，同时守住新人权限边界”。它不是 §14–§16 的替代，而是在其上加一层**可配置的岗位/培训上下文**：
+
+1. **接触多科室的第一条通路仍是急诊首诊与跨科协作**：患者有归属/疑似科室、跨科标签和当前所在科室（§14.2）；主角位置由临床轮转决定，但不会把其他科室的病人从世界中移走。首诊、会诊、转诊/接收条件仍由既有临床内核处理。
+2. **第二条通路是明确声明的轮转**：`ClinicalScenePlan`（`kind: 'rotation'`）可绑定 `trainingPlanId`；`training.rotations[]` 给出岗位所在科室、培训阶段、可联络带教、岗位动作白名单、岗位级强制请示规则与解锁的培训病例池。初始只有一个明确入口岗位；`advanceClinicalRotation` 才进入下一站。
+3. **权限是收紧而不是奖励解锁**：有效直接动作 = 主角角色权限 ∩ 当前培训阶段上限 ∩ 当前轮转岗位白名单；会诊响应只能解除已适用的强制会诊规则，不能让会诊“授予”一个基础白名单之外的动作。这样新人不靠剧情特判越权，却可通过会诊、带教与请示参与复杂处置。
+4. **本条增量只提供数据契约、纯函数和运行时状态同步**；不规定真实规培政策、不写正式病例或阈值，不自动根据表现/夜班升阶，也不直接改叙事引擎调度。
+
+### 17.2 内容契约（`src/content/trainingSchema.ts`）
+
+`ClinicalCatalog.training?: ClinicalTrainingCatalog` 为可选字段；只有需要规培/岗位语义的包才声明，旧包和无培训目录的目录形状、运行态与旧档保持兼容。
+
+| 类型 / 字段 | 含义与约束 |
+| --- | --- |
+| `ClinicalTrainingCatalog` | `entryPlanId`；`stages[]`、`supervisors[]`、`rotations[]`、`plans[]`、`casePools[]`、`nightAssignments[]`。 |
+| `ClinicalTrainingStageDefinition` | `id`、`label`、可选 `description`、`permittedActionKinds[]`（该阶段可直接执行的动作上限）。 |
+| `ClinicalSupervisorDefinition` | `id`、`label`、`roleLabel`（显示/教学责任称谓，不授予权限）、`departmentIds[]`（可跨科带教但须显式声明且为已声明科室）。 |
+| `ClinicalTrainingRotationDefinition` | `id`、`label`、`stageId`、`departmentId`、非空 `supervisorIds[]`（均可解析）、`permittedActionKinds[]`、`escalationRules[]`、`unlockedCasePoolIds[]`。 |
+| `ClinicalTrainingEscalationRuleDefinition` | 继承 `ClinicalEscalationRuleDefinition`（`id`、`actionKinds[]`、可选 `when`、`requiredConsultServiceId`、`reasonCode`），新增 `supervisorId`（规则联络的带教，必须在岗位可联络名单中）。 |
+| `ClinicalTrainingPlanDefinition` | `id`、`label`、非空不重复的 `rotationIds[]`（轮转岗位顺序；每一站映射到岗位的 `departmentId`）。 |
+| `ClinicalTrainingCasePoolDefinition` | `id`、`label`、可选 `description`、非空不重复的 `clinicalCaseIds[]`（必须引用已声明临床病例）、可选无重复 `contentTags[]`（仅元数据，当前不参与抽取）。 |
+| `ClinicalTrainingNightAssignmentDefinition` | `id`、`label`、非空不重复 `nightIds[]`（在完整包校验中必须是已声明叙事夜班）、非空不重复 `planIds[]`（已声明培训计划）。**只是安排元数据，不代表某夜会自动进入某岗位。** |
+
+`src/domain/training.ts` 只保存可 JSON 序列化的跨夜状态，不复制目录：
+
+```ts
+interface ClinicalTrainingState {
+  schemaVersion: 1;
+  planId: string;                 // 当前培训计划
+  rotationIndex: number;          // 当前岗位在 plan.rotationIds 中的下标
+  currentRotationId: string;
+  visitedRotationIds: string[];   // 始终等于计划前缀 [0..rotationIndex]
+}
+```
+
+它位于 `ClinicalRunState.training?`，与 `ClinicalRunState.rotation`（`stepIndex/currentDepartmentId/visitedDepartmentIds`）并存但只有一个规则真源：路径切换必须由 `advanceClinicalRotation` 一步更新两者。旧的无培训计划场景不产生该字段。
+
+### 17.3 编译与静态校验（已实现）
+
+- 入口绑定：`training` 存在时入口场景计划必须为 `rotation` 且绑定 `training.entryPlanId`；`trainingPlanId` 仅可用于 `rotation` 计划且必须解析到已声明培训计划。`entryDepartmentId` 必须等于首个培训岗位的科室；若同时显式给了 `rotationDepartmentIds`，其完整序列必须等于各岗位科室展开结果；不绑培训计划时 `rotation` 仍沿旧规则要求非空 `rotationDepartmentIds`。
+- 结构与引用：各目录 id 重复、缺必填字段、未知科室/病例/池/阶段/岗位/计划/带教、空名单或重复引用都会报错（如 `INVALID_TRAINING_*`、`UNKNOWN_TRAINING_*`、`TRAINING_PLAN_DEPARTMENT_MISMATCH`）。`nightIds` 对叙事夜班的完整性在完整内容包校验中检查；单测直接校验目录时允许尚未提供完整夜班集合。
+- 静态权限上界：阶段的每个动作必须属于主角角色；每个岗位的每个动作必须同时属于所属阶段与主角角色（`TRAINING_PERMISSION_EXCEEDS_STAGE` / `TRAINING_PERMISSION_EXCEEDS_ROLE`）。运行态仍会独立取交集，不因静态正确而省略检查。
+- 岗位规则可排班：规则的动作必须在本岗位白名单内（否则无法触发）；`supervisorId` 已声明且在该岗位名单内；要求的服务必须有可容纳响应时长的可用窗口，并且**当前包内所有临床病例**都有该服务响应且响应授予规则动作。缺响应窗口/响应/授权时报 `UNSATISFIABLE_TRAINING_ESCALATION`。这是保守的包级可满足性检查，不是临床正确性证明；`when` 仍是必须经允许谓词校验的数据表达式。
+- 入口培训计划必须是已声明计划；场景科室展开与培训计划不一致时拒绝编译。`compileContentPack` 只有在 `validateClinicalCatalog` 无错误时才会产生 `CompiledContentPack.clinical`。
+
+### 17.4 权限、带教与会诊等待（已实现）
+
+`getClinicalPermissionDecision(state, catalog, encounterId, actionKind)` 是只读判定；各动作函数入口调用同一判定并在不允许时抛带 `code` 的 `GameRuleError` / `ClinicalTransitionError`，因此绕过 UI 也会被拒绝。顺序固定：
+
+1. **基础白名单**：角色不包含动作 → `{ allowed: false, reason: 'missing-base-permission', restrictedBy: 'role' }`；否则若阶段不允许 → `restrictedBy: 'training-stage'`；否则若岗位不允许 → `restrictedBy: 'training-rotation'`。此分支不返回可被响应补足的建议服务。
+2. **适用强制请示**：全局 `permissionPolicy.mandatoryEscalations` 加上当前岗位的 `escalationRules`（仅当前岗位生效；带可选 `when` 谓词时先求值）。对每个覆盖该动作的规则，必须存在同一遭遇中 `status === 'responded'`、服务 id 匹配且对应病例响应 `grantsActionKinds` 包含该动作的会诊；`pending/declined/cancelled` 不算。
+3. 有未满足规则 → `{ allowed: false, reason: 'mandatory-escalation-required', unmetRuleIds, requiredConsultServiceIds, requiredSupervisorIds, activeTrainingRotationId }`。`requiredSupervisorIds` 只从当前岗位贡献的未满足规则收集，去重保序；直接执行会抛 `MANDATORY_ESCALATION_REQUIRED`，错误含 `ruleIds`。全部满足才 `allowed: true, reason: 'allowed'`。两种结果在培训上下文存在时都带 `activeTrainingRotationId`。
+
+等待体验完全复用 §15/§16 的确定性时钟：`requestConsultation` 本身耗时并计权限；会诊到期由 `advanceClinicalTime` 在到达 `dueAtMinute` 的分钟结算为 `responded` 并写日志。没有真实计时器、实时倒计时或第二套等待队列。带教 id 当前是**责任与叙事路由标识**，不要求另建一个带教排班系统，也不会自动弹消息；UI 应展示“需要联络谁/哪个服务/哪个规则”，何时以及如何请示仍由未来桥接层显式调用会诊。同一会诊响应可能同时满足全局规则与岗位规则；这不扩大基础权限。
+
+### 17.5 生命周期、只读解锁与存档（已实现）
+
+- **初始化**：`createClinicalRunState(catalog)` 在入口计划绑定培训时要求 `training.entryPlanId` 对应计划有效；写入 `training = { schemaVersion: 1, planId, rotationIndex: 0, currentRotationId: rotationIds[0], visitedRotationIds: [rotationIds[0]] }`，同时场景位置从入口科室开始。`createRun` 仅在 `clinical` 存在时调用它；无培训目录的旧包不产生该字段。
+- **轮转**：`getClinicalRotationSequence(catalog, planId)` 对绑定培训计划的场景返回各 `rotationIds` 映射的科室序列，否则返回旧的 `[entryDepartmentId, ...rotationDepartmentIds]`。`advanceClinicalRotation(state, catalog)` 克隆后同时推进 `rotation` 与 `training` 并追加 `rotation-advanced` 日志；不移动已开始患者、不推进时钟、不使检查/会诊提前到期，末尾再次调用抛 `ROTATION_AT_END`。培训计划当前固定为入口计划，不支持运行中切换到其他计划或跨夜自动换岗；阶段只随岗位定义切换，没有独立升阶阈值。
+- **解析保护**：`resolveActiveTrainingContext(state, catalog)` 只有在培训状态与入口计划、岗位下标、岗位前缀、当前岗位科室、场景 `stepIndex` 全部同步且所有带教可解析时才返回上下文；否则返回 `undefined`。权限判定遇到“目录/状态只存在一边或上下文无效”抛 `INVALID_CLINICAL_STATE`，不会悄悄回退成无培训高权限。
+- **可读解锁查询**（不抽病例、不写状态、不改 RNG）：`getUnlockedTrainingCasePoolIds(state, catalog)` 返回当前岗位声明的池 id（保序）；`getUnlockedClinicalCaseIds(state, catalog)` 将已声明池展开为已声明临床病例 id，按池及池内顺序去重；`getTrainingNightAssignmentsForNight(catalog, nightId)` 返回 `{ assignmentId, planIds }[]`，无匹配为 `[]`。这些查询只是未来调度器/编辑器的读取接口；尚未接入叙事抽池、培训池候选过滤或编辑器列表。
+- **初始夹具验证的样例路径**：观察岗位不能处置 → 入口科室跟班仍不能处置 → 专科岗位基础白名单允许临时处置，但岗位规则要求先取得专科会诊响应；请求后等待期间仍为 `pending`、权限仍拒绝；到 `dueAtMinute` 结算为 `responded` 后临时处置放行，并复用同一响应满足全局处置规则。该路径是占位夹具行为测试，不是任何病种或规培教学建议。
+- **存档**：`clinical.training` 随 `ClinicalRunState` 纳入同一快照。`validateClinicalRunState` 在入口计划绑定培训时要求 `training` 存在、版本正确、`planId` 一致、下标/岗位/履历前缀正确、`rotation.stepIndex === training.rotationIndex`；未绑定培训计划却携带 `training` 也被拒绝。缺字段、错版本、不同步分别以 `INVALID_CLINICAL_STATE` / `CLINICAL_TRAINING_STATE_VERSION` / `INVALID_TRAINING_STATE` 等拒绝，不修补旧档；测试覆盖了含未完成夜班的保存/重读。关闭夜班、开始下一夜等叙事转换保留整块 `clinical`，但不会自行推进时间、换岗或结算培训。
+- **未做**：`nightAssignments` 自动应用、表现驱动升阶/解锁、培训池与叙事 `cases[].clinicalCaseId` 的自动匹配、自动触发会诊/带教通知、临床/培训结果写回叙事变量或结局、UI、正式内容审核。派工见任务板 §7；桥接仍受 §16.3 的约束。
+
+### 17.6 变更触达面
+
+- 新增岗位/阶段/规则值：NAR 数据 + MED 审校；不改内核。新增动作种类或规则语义（如“仅某阶段可做”“带教回复超时”）：先补 ADR，再改 `domain/clinical.ts` / `trainingSchema.ts`、`clinicalValidate.ts`、`kernel.ts`、运行态校验与测试。
+- 轮转由夜班/节点驱动：未来 ENG 桥接在明确时点调用 `advanceClinicalRotation`，并将时间、患者处置与叙事结果作为同一步纯函数事务；不得在 React render 或 `setTimeout` 中改 `state.clinical.training`。
+- 专业内容：MED 至少审“岗位动作上限是否对新人合理、带教职责、请示触发、等待时长/响应延迟、是否将真实病种或制度误写为固定规则”；技术测试只能证明约束一致、可重放、可拒绝坏档。
+
+### 17.7 当前自动化覆盖（`tests/training.test.ts`，6 例）
+
+1. 培训目录可编译，初始化同步场景轮转与首个培训岗位；移除培训目录和绑定后的旧型包仍保持兼容。
+2. 有效动作取角色∩阶段∩岗位交集；观察岗位不能处置，入口跟班因岗位白名单不能处置，专科岗位满足规则后放行；会诊响应不能补齐阶段/岗位收紧的动作。
+3. 岗位级强制请示随轮转切换，等待中权限仍拒绝，按分钟推进至到期才放行并返回责任带教；轮转不移动既有患者、末尾拒绝继续推进。
+4. 当前岗位解锁的培训池/临床病例随轮转变化；夜班绑定只返回元数据且无匹配为空。
+5. 含未完成夜班的培训运行态可保存/重读；缺失 `training` 或与场景轮转不同步的坏档被拒绝。
+6. 静态校验拒绝越权动作、未知池/病例、不可排班或超出岗位动作的规则、规则带教不在岗位名单、入口不匹配及未知夜班。
+
+完整运行 `npm run check` 另含前述 6 个原有测试文件和静态构建检查；具体数量以实际运行输出为准。

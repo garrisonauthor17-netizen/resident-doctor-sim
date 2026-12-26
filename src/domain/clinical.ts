@@ -2,6 +2,7 @@
  * 临床模拟的运行时契约（纯数据，可 JSON 往返）。
  * 这里只定义机制，不内置疾病、阈值、药品或处置结论；这些全部来自审校后的内容包。
  */
+import type { ClinicalTrainingState } from './training';
 
 export const CLINICAL_ACTION_KINDS = [
   'assessment.perform',
@@ -168,6 +169,8 @@ export interface ClinicalRunState {
   nextSequence: number;
   /** 主角当前所在的场景计划阶段；推进轮转不会搬动已开始的病人。 */
   rotation: ClinicalRotationState;
+  /** v0.4：仅当场景计划绑定 trainingPlanId 时存在，与 rotation 同步推进。 */
+  training?: ClinicalTrainingState;
   encounterOrder: string[];
   encounters: Record<string, ClinicalEncounterState>;
   journal: ClinicalEvent[];

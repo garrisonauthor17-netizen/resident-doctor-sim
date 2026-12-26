@@ -1,4 +1,8 @@
-import type { ClinicalCatalog, ContentPack } from '../src';
+import type {
+  ClinicalCatalog,
+  ClinicalTrainingCatalog,
+  ContentPack,
+} from '../src';
 import { naturalTwoNightPack } from './fixtures';
 
 /**
@@ -267,5 +271,187 @@ export function packWithClinicalFixture(): ContentPack {
         ],
       },
     ],
+  };
+}
+
+/**
+ * 规培轮转夹具：所有文本、权重与时间都是机制占位，不对应真实培训制度或医疗建议。
+ * 三站顺序：观察阶段病区 A → 监督阶段入口科室 → 监督阶段专科（岗位白名单更宽且启用岗位请示）。
+ */
+export function trainingCatalogFixture(): ClinicalCatalog {
+  const base = clinicalCatalogFixture();
+  const baseCase = base.clinicalCases[0]!;
+  const training: ClinicalTrainingCatalog = {
+    entryPlanId: 'plan-placeholder-training',
+    stages: [
+      {
+        id: 'stage-observing',
+        label: '占位培训阶段·观察',
+        description: '仅验证阶段白名单，不等同于任何真实规培制度。',
+        permittedActionKinds: [
+          'assessment.perform',
+          'investigation.order',
+          'reassessment.perform',
+          'consult.request',
+        ],
+      },
+      {
+        id: 'stage-supervised',
+        label: '占位培训阶段·监督下',
+        permittedActionKinds: [
+          'assessment.perform',
+          'investigation.order',
+          'intervention.temporary',
+          'reassessment.perform',
+          'consult.request',
+          'disposition.request',
+        ],
+      },
+    ],
+    supervisors: [
+      {
+        id: 'supervisor-a',
+        label: '占位带教·病区',
+        roleLabel: '占位值班带教',
+        departmentIds: ['dept-ward-a', 'dept-ed'],
+      },
+      {
+        id: 'supervisor-b',
+        label: '占位上级·专科',
+        roleLabel: '占位专科上级',
+        departmentIds: ['dept-specialist'],
+      },
+    ],
+    rotations: [
+      {
+        id: 'rotation-ward-a',
+        label: '占位岗位·病区 A 观察',
+        stageId: 'stage-observing',
+        departmentId: 'dept-ward-a',
+        supervisorIds: ['supervisor-a'],
+        permittedActionKinds: [
+          'assessment.perform',
+          'investigation.order',
+          'reassessment.perform',
+          'consult.request',
+        ],
+        escalationRules: [],
+        unlockedCasePoolIds: ['pool-ward-a'],
+      },
+      {
+        id: 'rotation-ed',
+        label: '占位岗位·入口科室跟班',
+        stageId: 'stage-supervised',
+        departmentId: 'dept-ed',
+        supervisorIds: ['supervisor-a'],
+        permittedActionKinds: [
+          'assessment.perform',
+          'investigation.order',
+          'intervention.temporary',
+          'reassessment.perform',
+          'consult.request',
+        ],
+        escalationRules: [],
+        unlockedCasePoolIds: [],
+      },
+      {
+        id: 'rotation-specialist',
+        label: '占位岗位·专科轮转',
+        stageId: 'stage-supervised',
+        departmentId: 'dept-specialist',
+        supervisorIds: ['supervisor-a', 'supervisor-b'],
+        permittedActionKinds: [
+          'assessment.perform',
+          'investigation.order',
+          'intervention.temporary',
+          'reassessment.perform',
+          'consult.request',
+          'disposition.request',
+        ],
+        escalationRules: [
+          {
+            id: 'training-rule-placeholder',
+            actionKinds: ['intervention.temporary'],
+            when: { type: 'flag', flagId: 'training-gate', value: true },
+            supervisorId: 'supervisor-b',
+            requiredConsultServiceId: 'specialist-service',
+            reasonCode: 'placeholder-training-escalation',
+          },
+        ],
+        unlockedCasePoolIds: ['pool-specialist'],
+      },
+    ],
+    plans: [
+      {
+        id: 'plan-placeholder-training',
+        label: '占位培训计划·三站',
+        rotationIds: ['rotation-ward-a', 'rotation-ed', 'rotation-specialist'],
+      },
+    ],
+    casePools: [
+      {
+        id: 'pool-ward-a',
+        label: '占位培训池·观察站',
+        description: '仅验证解锁查询。',
+        clinicalCaseIds: ['clinical-placeholder'],
+        contentTags: ['placeholder'],
+      },
+      {
+        id: 'pool-specialist',
+        label: '占位培训池·专科站',
+        description: '仅验证解锁查询，不表示真实病种分布。',
+        clinicalCaseIds: ['clinical-placeholder'],
+      },
+    ],
+    nightAssignments: [
+      {
+        id: 'assignment-n1',
+        label: '占位夜班培训安排',
+        nightIds: ['n1'],
+        planIds: ['plan-placeholder-training'],
+      },
+    ],
+  };
+  return {
+    ...base,
+    entryScenePlanId: 'plan-training',
+    scenePlans: [
+      ...base.scenePlans,
+      {
+        id: 'plan-training',
+        label: '占位计划·培训轮转',
+        kind: 'rotation',
+        entryDepartmentId: 'dept-ward-a',
+        trainingPlanId: 'plan-placeholder-training',
+        reassessmentMinutes: 5,
+      },
+    ],
+    clinicalCases: [
+      {
+        ...baseCase,
+        initialFlags: { ...baseCase.initialFlags, 'training-gate': true },
+        consultResponses: baseCase.consultResponses.map((response) =>
+          response.serviceId === 'specialist-service'
+            ? {
+                ...response,
+                grantsActionKinds: [
+                  ...(response.grantsActionKinds ?? []),
+                  'intervention.temporary' as const,
+                ],
+              }
+            : response,
+        ),
+      },
+    ],
+    training,
+  };
+}
+
+export function packWithTrainingFixture(): ContentPack {
+  return {
+    ...packWithClinicalFixture(),
+    id: 'test-training-fixture',
+    version: '0.4.0',
+    clinical: trainingCatalogFixture(),
   };
 }

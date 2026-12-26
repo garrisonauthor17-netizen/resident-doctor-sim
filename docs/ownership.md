@@ -1,6 +1,6 @@
 # 文件所有权与并行协作约定
 
-> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
+> 基线：2026-12-26 第 0 波 → 第 0.2 波多科室/诊断模拟基座（v0.3.0，D-016）→ 第 0.3 波规培轮转/岗位权限基座（v0.4.0，D-017），由架构 Worker 维护，配套 [任务板](./task-board.md) 与 [决策记录 D-011 / D-016 / D-017](./decisions.md)。本文件解决“谁能改哪个文件”，不改变主人决策或各工作包的任务范围。路径均相对仓库根目录 `D:/night_shift_unfinished`。
 
 ## 1. 总原则
 
@@ -19,6 +19,7 @@
 | **ARCH** | 架构与集成 | 公共契约、构建/依赖、跨包集成、决策记录、最终合并复核 |
 | **ENG** | 引擎核心 | 领域类型、条件/效果、结算、内容校验/编译、存档与持久化 |
 | **CLIN** | 临床模拟状态机 | 科室/会诊/转诊/诊断时间与证据机制、临床权限与演变内核；只写机制，不写正式病例或医学结论 |
+| **TRAIN** | 规培轮转与岗位权限内核 | 阶段/岗位权限交集、带教责任路由、轮转状态同步、培训池/夜班绑定只读查询；依赖 CLIN 公共机制，不改正式内容或医学结论 |
 | **UI** | UI/HUD 与惊悚演出 | 主入口、界面、HUD、可访问性、视觉/音频演出、PWA 外壳 UI、原创前端资产 |
 | **EDITOR** | 内容包/夜班编辑器 | 本地浏览器编辑器、草稿、schema 驱动的编辑/校验/浏览视图 |
 | **NAR** | 剧情内容 | 系列圣经、正式内容包、角色/夜班/线索/结局文本与叙事文档 |
@@ -29,7 +30,7 @@
 
 ## 3. 当前文件与目录归属表
 
-下表是第 0.2 波结束时的精确基线；后续新文件按第 5 节“未来路径”归属。v0.3 新增临床文件已在磁盘：ARCH 负责契约/文档/导出并交付参考基线，CLIN 负责 `src/clinical/**` 与临床内核测试的后续迭代，ENG 负责校验/编译/存档接线。**尚未派发 CLIN Worker 时不要假定已有独立负责人；主智能体派发后按本表交接。**
+下表是第 0.3 波结束时的精确基线；后续新文件按第 5 节“未来路径”归属。v0.3 临床文件与 v0.4 培训文件已在磁盘：ARCH 负责契约/文档/导出并交付参考基线；CLIN 负责 `src/clinical/kernel.ts`、`src/clinical/validateState.ts` 与既有临床内核测试；**TRAIN** 负责 `src/clinical/training.ts` 与 `tests/training.test.ts` 的后续迭代；ENG 负责校验/编译/存档接线与未来叙事桥接。**尚未派发 CLIN/TRAIN Worker 时不要假定已有独立负责人；主智能体派发后按本表交接。**
 
 ### 3.1 ARCH — 架构与集成（唯一写入）
 
@@ -40,8 +41,10 @@
 | `index.html`、`.editorconfig`、`.gitignore` | 主 HTML 入口与仓库基础规则 | 新根级入口或忽略规则由 ARCH 统一加；EDITOR 的独立入口见下 |
 | `src/index.ts` | 核心库公共出口 | 新公开 API 由对应所有者实现后向 ARCH 提案导出；不要让 UI 深链内部文件作为长期契约 |
 | `src/content/schema.ts` | 内容包纯数据契约（判别联合与版本常量） | 共享契约，ENG/EDITOR/NAR/MED/UI 只读；结构改动必须先过契约变更 |
-| `src/domain/clinical.ts`、`src/content/clinicalSchema.ts` | 临床纯数据类型与目录/病例 schema（v0.3 ARCH 落盘） | 共享契约，CLIN/ENG/UI/EDITOR/NAR/MED 只读；字段变更先 ADR/提案，由 ARCH 集中改；不得在契约中写正式剂量/阈值/诊断结论 |
-| `src/clinical/kernel.ts` 的初始参考实现（v0.3 ARCH 落盘） | 占位内核基线 | 落盘后**后续维护唯一归 CLIN**；ARCH 此次只作一次性奠基，其他 Worker 不得跨改；契约变更仍报 ARCH |
+| `src/domain/clinical.ts`、`src/content/clinicalSchema.ts` | 临床纯数据类型与目录/病例 schema（v0.3 ARCH 落盘） | 共享契约，CLIN/TRAIN/ENG/UI/EDITOR/NAR/MED 只读；字段变更先 ADR/提案，由 ARCH 集中改；不得在契约中写正式剂量/阈值/诊断结论 |
+| `src/domain/training.ts`、`src/content/trainingSchema.ts`（v0.4 ARCH 落盘） | 培训阶段/带教/岗位/培训计划/病例池/夜班绑定 schema 与可序列化培训运行态 | 共享契约，TRAIN/CLIN/ENG/UI/EDITOR/NAR/MED 只读；新增字段/规则语义先过 D-017 与契约变更；不写正式规培制度、带教文本或医学阈值 |
+| `src/clinical/kernel.ts`、`src/clinical/validateState.ts` 的初始参考实现（v0.3 ARCH 落盘） | 临床机制内核与临床运行态校验基线 | 落盘后**后续维护唯一归 CLIN**；ARCH 只作一次性奠基，其他 Worker 不得跨改；契约变更仍报 ARCH |
+| `src/clinical/training.ts` 的初始参考实现（v0.4 ARCH 落盘） | 培训权限/轮转/解锁参考基线 | 落盘后**后续维护唯一归 TRAIN**；可调用 CLIN 公共函数但不得在其文件内写特判；涉及内核共享语义时与 CLIN 协调并向 ARCH 提契约请求 |
 | `docs/architecture.md`、`docs/decisions.md` | 架构说明、决策记录 | ARCH 维护；其他人以报告/提案贡献，不直接改历史结论 |
 | `docs/ownership.md`、`docs/task-board.md` | 所有权与任务板 | ARCH 维护并与主智能体同步；工作包完成状态由主智能体/ARCH 回写，Worker 不自行改派 |
 | `README.md`、`LICENSE`、`LICENSE-CONTENT` | 项目总览、MIT、CC BY-NC-SA 4.0 | ARCH 维护；许可政策属于项目主人，不由单个工作包变更 |
@@ -52,20 +55,30 @@
 | --- | --- | --- |
 | `src/domain/**`（不含 ARCH 保留的 `src/domain/clinical.ts`） | `types.ts`、`state.ts` 等领域类型、状态不变量辅助 | 类型与 `schema.ts` 相互依赖时由 ENG 与 ARCH 配对改，不能绕开 ARCH 单独改 schema |
 | `src/engine/**` | 条件/效果求值、统一错误、`applyChoice`/继续开放结局、`rng.ts` 纯函数加权抽样与病例池调度（目前在 `engine.ts`） | 纯函数/显式输入、不可变、无 UI/存储/系统时钟；随机只用存档内 `rng` 状态，不调用 `Math.random()` |
-| `src/persistence/**` | 含 `save.ts`、`validateState.ts`（v0.3 临床状态交叉校验与既有叙事快照校验的分派）、`browserSaveStore.ts`；存档封套、严格解析、适配器 | 不含 React；不隐式迁移；`validateState.ts` 与 `save.ts` 必须同步维护，临床运行态校验器归 CLIN |
+| `src/persistence/**` | 含 `save.ts`、`validateState.ts`（调用 CLIN 的临床状态校验器并保留既有叙事快照校验的分派）、`browserSaveStore.ts`；存档封套、严格解析、适配器 | 不含 React；不隐式迁移；`validateState.ts` 与 `save.ts` 必须同步维护；`src/clinical/validateState.ts` 实际校验器归 CLIN，培训字段校验由 TRAIN 在该校验器内维护并双人评审 |
 | `src/content/compile.ts`、`src/content/validate.ts`、`src/content/clinicalValidate.ts` | 内容包编译与校验；`clinicalValidate.ts` 为临床目录静态校验（v0.3），由 compile 调用 | schema 本身字段定义归 ARCH；错误码/诊断/索引逻辑归 ENG；临床静态规则不可判定医学正确性 |
 | `src/content/demoPack.ts`、`src/content/demoPoolPack.ts` | 旧式两夜占位 fixture / 随机病例池占位 fixture | 只供机制、UI 联调与测试，不是正式剧情；正式内容归 NAR |
-| `tests/engine.test.ts`、`tests/content-validation.test.ts`、`tests/persistence.test.ts`、`tests/case-scheduler.test.ts`、`tests/fixtures.ts` | 引擎/校验/存档/病例池与调度测试及 fixture | 新测试可置于 `tests/engine/**`、`tests/persistence/**`、`tests/content/**`、`tests/cases/**`；其他人只读。`tests/qa/**` 是 QA 的独立黑盒/性质/长跑测试，不共写本行文件。临床测试见 3.2b（CLIN） |
+| `tests/engine.test.ts`、`tests/content-validation.test.ts`、`tests/persistence.test.ts`、`tests/case-scheduler.test.ts`、`tests/fixtures.ts` | 引擎/校验/存档/病例池与调度测试及 fixture | 新测试可置于 `tests/engine/**`、`tests/persistence/**`、`tests/content/**`、`tests/cases/**`；其他人只读。`tests/qa/**` 是 QA 的独立黑盒/性质/长跑测试，不共写本行文件。临床测试见 3.2b（CLIN），培训测试见 3.2c（TRAIN） |
 
 ### 3.2b CLIN — 临床模拟状态机（唯一写入；v0.3 初始基线与 ARCH 交接）
 
 | 路径 | 说明 | 备注 |
 | --- | --- | --- |
-| `src/clinical/**` | `kernel.ts` 参考内核及后续时间线/权限/证据/会诊/转诊/诊断机制扩展 | v0.3 基线由 ARCH 落盘，**后续维护归 CLIN**。只依赖 `domain/clinical.ts` 与内容契约；纯函数、不读系统时钟、不导 React/存储/UI、不写正式病例；新动作/效果/事件码先走契约变更 |
-| `tests/clinical-kernel.test.ts`、`tests/clinicalFixture.ts` | v0.3 的 13 个机制测试与纯占位夹具（非正式病例） | 基线由 ARCH 写入；后续维护归 CLIN。可新增 `tests/clinical/**`，不得把占位夹具数值冒充审校结论 |
+| `src/clinical/kernel.ts`、`src/clinical/validateState.ts`（以及除 `training.ts` 外的 `src/clinical/**`） | 参考内核及后续时间线/感知权限/证据/会诊/转诊/诊断机制扩展，临床运行态校验 | v0.3 基线由 ARCH 落盘，**后续维护归 CLIN**。只依赖 `domain/clinical.ts`、`domain/training.ts` 与内容契约；纯函数、不读系统时钟、不导 React/存储/UI、不写正式病例；新动作/效果/事件码先走契约变更。培训校验分支与 TRAIN 共同评审，不擅自改培训语义 |
+| `tests/clinical-kernel.test.ts`、`tests/clinicalFixture.ts`（以及 `tests/clinical/**`） | v0.3 的 13 个机制测试与纯占位夹具（非正式病例） | 基线由 ARCH 写入；后续维护归 CLIN。可新增 `tests/clinical/**`，不得把占位夹具数值冒充审校结论；TRAIN 复用夹具需在本行所有者处提案或在自己的 `tests/training.test.ts` 中局部构造 |
 | `docs/clinical/**`（拟新增） | 临床机制说明、时间线/状态机备忘、待审校机制问题 | 只记录机制与待决，不写正式医学结论；决策历史仍归 ARCH |
 
-> **交接后** CLIN 不再直接改 `kernel.ts` 以外的 ARCH/ENG 文件；如需新动作枚举/事件/存档字段，报 ARCH + ENG 同步契约、编译、存档与公共出口。UI、编辑器与病例内容各有其主，CLIN 不代写。
+> **交接后** CLIN 只维护自己的 `kernel.ts`、`validateState.ts` 与测试，不改其他 ARCH/ENG 文件；如需新动作枚举/事件/存档字段，报 ARCH + ENG 同步契约、编译、存档与公共出口。UI、编辑器与病例内容各有其主，CLIN 不代写。
+
+### 3.2c TRAIN — 规培轮转与岗位权限内核（唯一写入；v0.4 初始基线与 ARCH 交接）
+
+| 路径 | 说明 | 备注 |
+| --- | --- | --- |
+| `src/clinical/training.ts` | 培训上下文解析、有效权限交集、岗位级强制请示判定、轮转推进、培训池/夜班绑定只读查询 | v0.4 基线由 ARCH 落盘，**后续维护归 TRAIN**。纯函数、不可变、无系统时钟；不读取 React/存储；会诊等待/证据/病程语义复用 `src/clinical/kernel.ts` 公共入口。违反基础/阶段/岗位权限或坏上下文必须失败关闭，不得以 UI 禁用替代 |
+| `tests/training.test.ts`、未来 `tests/training/**` | 6 个初始培训基座测试（目录/静态拒绝、三层权限、岗位规则与会诊等待、轮转/只读解锁、保存严格校验、旧包兼容）与后续夹具 | 基线由 ARCH 写入；后续归 TRAIN。测试允许通过公共导出调用培训/临床 API；若需 `clinicalFixture.ts` 新导出，向 CLIN 提案，不直接改其文件 |
+| `docs/clinical/training.md`（拟新增） | 培训权限/轮转机制备忘、未决专业问题、待 MED 审校项 | 只写机制和待决，不写正式制度/医学结论；决策历史归 ARCH |
+
+> **并行边界（v0.4）**：TRAIN 拥有培训规则层，CLIN 拥有临床模拟机制层；两者共享 `src/clinical/kernel.ts` 的公开函数但各自写自己的文件。若培训需要新临床动作/结果字段，TRAIN 先向 ARCH 提契约变更并抄送 CLIN 评审；不得直接在 `kernel.ts` 增加“专科轮转特判”。UI/编辑器/病例/审校各自按 §3.3–§3.7 的培训子目录工作，不互相改文件。
 
 ### 3.3 UI — UI/HUD 与惊悚演出（唯一写入）
 
@@ -80,6 +93,7 @@
 | `docs/ui/**` | 界面规范、交互说明、可访问性/素材来源记录 | 新建文档目录；不要改 `docs/decisions.md` |
 | `src/ui/clinical/**`、`tests/ui/clinical/**`（v0.3 未来新增） | 临床界面子模块：患者/科室标签、主诉/病史/查体、医嘱待报告、假设证据板、会诊等待/意见、转诊接收、演变时间线、权限锁定原因 | 只调用公共内核/桥接读模型；不得在 React 写死阈值、耗时、科室权限或直接改 state；不显示隐藏 `audit` 标准答案；测试夹具不放正式病例 |
 | `docs/ui/clinical.md`（未来新增） | 临床界面交互/可访问性/等待状态与惊悚节奏说明 | 不写医学结论；跨包规则回写由 ARCH 处理 |
+| `src/ui/training/**`、`tests/ui/training/**`、`docs/ui/training.md`（v0.4 未来新增） | 规培轮转/岗位/带教与权限拒绝原因 HUD、会诊等待/请示按分钟推进的操作反馈、夜班培训池/绑定只读展示（若接入）；后续病区/科室切换视图 | 只渲染 `ClinicalPermissionDecision`、培训上下文、冻结的只读解锁结果与内核公开读模型；不得在前端自行计算权限交集/带教解除/解锁池，不写死科室列表或正式规培政策；组件测试使用占位夹具 |
 
 > `vite.config.ts` 的 PWA 插件、入口/基址仍由 ARCH 维护。UI 若需要不同的预缓存清单、更新提示或独立入口，提交精确配置提案给 ARCH，不直接修改构建配置来“试一下”。
 
@@ -94,6 +108,7 @@
 | `content/drafts/**` | 编辑器产生的草稿、导入样例、测试用坏包/好包 | 仅限草稿；不能直接写 `content/packs/**` 或 `content/reviews/**` |
 | `docs/editor/**` | 编辑器用户手册、快捷键、格式说明 | 不改共享决策历史；契约问题走提案 |
 | `src/editor/clinical/**`、`content/drafts/clinical/**`、`docs/editor/clinical.md`（未来新增） | 科室/角色权限/场景计划、会诊服务、临床病例（病史/查体/检查/假设/处置/演变/会诊/转诊目标）表单、校验诊断与只读时间线模拟预览 | 只编辑草稿并调用 ENG 公共校验/编译；不能把占位内容自动标 `approved`，不能写正式 `content/clinical/**`；跨字段的新编辑器契约先提 ARCH |
+| `src/editor/training/**`、`content/drafts/training/**`、`docs/editor/training.md`（v0.4 未来新增） | 培训阶段上限、带教名册、岗位动作/规则/解锁池、培训计划轮转顺序、夜班绑定元数据的表单/校验错误定位/只读预览 | 只产草稿并调用 public `validateClinicalCatalog`/完整包校验；不得复制权限规则到编辑器自行放行，不把元数据预览冒称自动排班/换岗，不写正式 `content/clinical/**` |
 
 > 病例编辑能力若拆为独立子模块，统一放在 `src/editor/cases/**`（单病例/变体/来源/审校状态表单）与 `src/editor/pools/**`（病例池、过滤器、权重倍率、模拟抽取视图）；两处均归 EDITOR。编辑器不得自动改 `source`/`reviewStatus` 为“已批准”，只能显式编辑草稿并展示校验/审校意见。
 
@@ -108,6 +123,7 @@
 | `tests/narrative/**` | 剧情内容包的验证、关键路径/结局可达性、文本引用完整性测试 | 使用公开 API；不要修改引擎测试或 QA 测试 |
 | `content/clinical/**`（v0.3 未来新增，正式内容唯一事实源） | 正式科室/角色/场景计划/会诊服务目录与 `clinicalCases` 病例库；建议 `content/clinical/catalog/*.json`、`content/clinical/cases/<clinical-case-id>/case.json`，装配工具由 ARCH 后续提供 | NAR 起草正文、内容与机制参数；每条 `source` 如实、`reviewStatus` 由 MED 意见决定；当前只有 `src/content/clinicalFixture.ts`/`tests/clinicalFixture.ts` 机制占位与未来草稿，**不得把参考夹具搬到 `content/clinical/**` 当正式内容**；装配器/UI 接入前不对外可见 |
 | `content/bible/clinical/**`、`docs/narrative/clinical/**`、`tests/narrative/clinical/**`（未来新增） | 多科室群像、夜班轮转/急诊首诊编排、患者跨科标签与长线线索规划；正式临床内容的结构/引用/路径测试 | 不能写死医学阈值/诊断结论，必须引用 MED 审校条目；不修改 `src/clinical/**` 或 `src/content/clinicalSchema.ts` |
+| `content/clinical/training/**`（或经 ARCH 评审的 `ClinicalCatalog.training` 正式分片）、`content/bible/training/**`、`docs/narrative/training/**`、`tests/narrative/training/**`（v0.4 未来新增） | 正式培训阶段/带教/轮转计划/培训病例池/夜班绑定内容与医院岗位叙事；占位样例不得作为正式制度 | 内容必须原创并走 MED 审校；主角动作上限与请示规则不得写成真实医疗授权/规培结论；不直接改 ARCH 合同、TRAIN 实现或把占位夹具复制为正式内容；夜班绑定仅数据，自动调度待 ENG 桥接验收 |
 
 > NAR 不修改 `src/**`、`tests/fixtures.ts`、`package*.json`。病例库与病例包分工：`content/cases/**` 是单病例模板（含变体子图、来源、审校状态）的唯一事实源；`content/packs/**` 是夜班流程/拍点与病例池编排，装配后 `cases[]` 与病例库保持逐字段一致，不另外维护一份“手改副本”。病例库到 `ContentPack.cases[]` 的装配/校验工具由 ARCH 在正式内容接入时提供；在那之前 NAR 可在自己的测试/草稿中只读导入单病例并组装为已校验对象，不声称装配器已存在。是否接入默认 UI 由 ARCH 集成（当前界面只加载 `demoPoolPack`；旧式 `demoPack` 仅作测试夹具），NAR 不直接改 `src/ui/App.tsx`、`src/content/demoPack.ts` 或 `src/content/demoPoolPack.ts`。
 
@@ -124,6 +140,7 @@
 | `scripts/medical/**` | 覆盖检查、台账 schema/引用完整性的校验脚本 | `package.json`/CI 挂钩由 ARCH/QA 审核集成；脚本失败必须可解释 |
 | `tests/medical/**` | 覆盖脚本/台账解析的测试与样例 | 不把审校资料误当玩法存档 |
 | `content/reviews/clinical/**`、`docs/medical/clinical/**`、`scripts/medical/clinical/**`、`tests/medical/clinical/**`（未来新增） | 对临床病例的主诉/病史/查体/检查性能/延迟/结果不确定性/证据方向与权重/阈值/处置/演变时间窗/会诊意见与接收条件逐项审校；记录来源、适用范围、风险/结论；覆盖率/台账校验 | 以 `catalogId/caseId/definitionId` 稳定定位；审校技术语义与真实感阈值，不直接改 NAR 内容、内核或 UI；不得把审校意见写成无出处的诊疗建议；开发占位不进入正式台账 |
+| `content/reviews/training/**`、`docs/medical/training/**`、`scripts/medical/training/**`、`tests/medical/training/**`（v0.4 未来新增） | 对岗位权限上界、新人可独立执行/须请示边界、带教责任路由、会诊/响应等待时长、轮转接触病种范围与夜班负担逐项审校；记录来源、适用地区/情境与风险 | 只审正式内容与岗位规则的合理性和安全性，不以自动化静态检查替代专业判断；不直接改内核/岗位配置/UI；未审校占位不得作为医学或规培结论 |
 
 > 医学审校不直接改 `src/**` 或 UI 呈现；若需在编辑器/审核工具中显示批注，由 EDITOR/UI 读取侧车格式实现并协调。自动发布门禁在第 0 波尚未存在，见任务板 MED-103。
 
@@ -138,6 +155,7 @@
 | `tests/e2e/**`、`tests/accessibility/**`、`tests/qa/**` | 真实浏览器端到端、离线、可访问性、回归/跨模块 QA 测试 | QA 不改其他所有者的测试；发现缺陷通过报告和回归用例协作 |
 | `tests/qa/cases/**`、`tests/qa/pools/**` | 病例池性质测试、跨种子长跑/重放/分布审计与坏存档矩阵（新文件，不替代 ENG 的单元测试） | QA 唯一写入；只调用公共 API，不直接改调度实现或复制规则 |
 | `tests/qa/clinical/**`、`tests/e2e/clinical/**`、`docs/qa/clinical.md`（未来新增） | 临床可测真实感（检查/会诊/转诊结果延迟与时间窗边界、证据更新、强制会诊锁定、轮转/多遭遇、时间线与读档一致性）、坏档/篡改矩阵、长跑/内存/可访问性/离线 E2E 与发布验收 | 只走公共 API/真实浏览器；不修改内核或放宽校验让用例变绿；不以 mock 测试冒称 E2E；未测项明确列缺口 |
+| `tests/qa/training/**`、`tests/e2e/training/**`、`docs/qa/training.md`（v0.4 未来新增） | 培训性质/回归：角色∩阶段∩岗位永不放宽、响应只解除已适用规则、跨阈值逐分钟推进、前台绕过仍拒绝、轮转原子性与末尾保护、培训池/夜班只读结果跨重载一致、培训坏档矩阵、真实浏览器 HUD/可访问性/离线 | 直接调用公共 API 与真实浏览器；不修改培训规则/校验器来放行；检查夜班自动绑定/时间推进是否真正接通前，不得把元数据查询测试冒称调度 E2E |
 | `scripts/check-dist.mjs` | 静态产物检查（由 ARCH 基线移交 QA） | 不得直接放宽外链/外部资源限制来让检查变绿；豁免须 ARCH/QA 共同评审并留决策 |
 | `scripts/qa/**` | 新检查脚本、构建报告、测试 fixture（放 `tests/qa/fixtures/**` 等） | 新增根脚本名先与 ARCH 协调并更新 `package.json` |
 | `.github/workflows/**` | 授权后启用的 CI 与后续 Pages/发布工作流（模板见 `docs/ci-workflow.template.yml`，当前未激活） | 工具链版本/依赖命令变化先与 ARCH 对齐；发布上线仍需主人/主智能体批准 |
@@ -146,7 +164,7 @@
 
 ### 3.8 当前没有所有者的路径
 
-v0.3 中 `src/clinical/**` 归 CLIN（初始参考基线由 ARCH 落盘）；`src/domain/clinical.ts`、`src/content/clinicalSchema.ts`、`src/index.ts` 与文档归 ARCH；`src/content/clinicalValidate.ts`、`src/persistence/validateState.ts`、`compile.ts`/`engine.ts`/`save.ts` 接线归 ENG。临床的 UI/编辑器/内容/审校/QA 分别按 §3.3–§3.7 的 v0.3 路径归 UI/EDITOR/NAR/MED/QA。其他未列入第 5 节的根目录/文件，默认归 ARCH 协调后再写。不要以“临时文件”“先放这里”为名写入其他项目、用户目录、系统目录或别人的所有权范围。`dist/**` 与 `node_modules/**` 是生成/依赖目录，不属于任何编写者。
+v0.4 中 `src/clinical/**` 除 `src/clinical/training.ts` 归 CLIN（含 `kernel.ts`、`validateState.ts`），`src/clinical/training.ts` 归 TRAIN，初始参考基线均由 ARCH 落盘交接；`src/domain/training.ts`、`src/content/trainingSchema.ts`、`src/domain/clinical.ts`、`src/content/clinicalSchema.ts`、`src/index.ts` 与架构/决策/所有权/任务板文档归 ARCH；`src/content/clinicalValidate.ts`、`src/content/validate.ts`（v0.4 培训目录校验接线）、`src/persistence/**`、`compile.ts`/`engine.ts`/`save.ts` 接线归 ENG，其中培训相关校验语义由 TRAIN 复核、存档中的培训不变量由 CLIN/TRAIN 审阅。`tests/training.test.ts` 归 TRAIN；UI/编辑器/内容/审校/QA 的培训路径分别按 §3.3–§3.7 归 UI/EDITOR/NAR/MED/QA。其他未列入第 5 节的根目录/文件，默认归 ARCH 协调后再写。不要以“临时文件”“先放这里”为名写入其他项目、用户目录、系统目录或别人的所有权范围。`dist/**` 与 `node_modules/**` 是生成/依赖目录，不属于任何编写者。
 
 ## 4. 共享契约的变更流程
 
@@ -173,6 +191,7 @@ v0.3 中 `src/clinical/**` 归 CLIN（初始参考基线由 ARCH 落盘）；`sr
 ### 4.1 典型场景
 
 - **需要新 schema 字段/新条件或效果类型**：ENG 或 NAR/EDITOR/UI 提请求 → ARCH 与 ENG 评审、决定是否影响存档/旧包 → 改 `schema.ts`（ARCH）、`compile/validate/engine`（ENG）、必要的测试和文档；NAR 才可写正式内容使用新字段。不得先写“扩展字段”再靠类型断言绕过。
+- **需要新培训字段/岗位规则语义/解锁或夜班绑定行为**：TRAIN 或 UI/EDITOR/NAR/MED 提请求 → ARCH 评审 `trainingSchema.ts`/`domain/training.ts` 是否变化并决定兼容与 ADR 补充 → TRAIN 改 `src/clinical/training.ts` 与测试，CLIN 评审是否影响 `kernel.ts` 共享语义，ENG 适配 `clinicalValidate.ts`/存档校验。D-017 已明确：夜班绑定为元数据，自动轮转/池过滤/长线回写必须另立桥接契约与验收，不得由编辑器或 UI 先写半套规则。
 - **新依赖（组件测试、E2E、OCR、图标、样式库等）**：需求方在报告中列包名、用途、版本/许可、是否纯开发依赖 → ARCH 判断并只由 ARCH 改 `package.json`/`package-lock.json` → 需求方使用。无必要不引入运行时依赖，不引入远程 CDN 资源。
 - **公共导出**：ENG 实现新函数后报给 ARCH，由 ARCH 更新 `src/index.ts` 并在报告中告知 UI/EDITOR/QA；不要要求其他包直接深链 `src/engine/internal-*` 作为长期 API。
 - **修改他人文件以修复阻塞缺陷**：先报告主智能体；由对应所有者修，或在任务 brief/交接记录中明确临时授权（谁、哪些文件、何时归还）。临时授权必须写进工作包报告，不因“只有一行”省略。
@@ -200,13 +219,18 @@ v0.3 中 `src/clinical/**` 归 CLIN（初始参考基线由 ARCH 落盘）；`sr
 | `scripts/medical/**`、`tests/medical/**` | MED | 纳入 `npm run check`/CI 之前由 ARCH/QA 评审 |
 | 根目录 `editor.html`、其他新配置/脚本/README 片段 | ARCH（`editor.html` 归 EDITOR，见上） | 根文件一律先与 ARCH 协调；`package.json` 始终由 ARCH 改 |
 | `playwright.config.ts`、`playwright-report/**`、`test-results/**` | QA / 生成物 | 配置归 QA；报告为生成物，按 `.gitignore` 不入库 |
-| `src/clinical/**`（v0.3 已创建）、`tests/clinical/**`、`tests/clinical-kernel.test.ts`、`tests/clinicalFixture.ts` | CLIN（初始基线由 ARCH 落盘） | 纯机制/时间线/证据/权限内核与单测；新增动作/事件/状态字段先与 ARCH 改契约，功能/医学范围先与 MED/主智能体确认 |
-| `src/engine/clinicalBridge.ts`、`src/engine/clinical/**`（未来新增） | ENG（与 CLIN-103 配对） | 临床动作/结局与叙事选择、持久变量/事实/线索、夜班拍点、跨夜归档的桥接；接口/效果字段/存档不变式先过 ADR、ARCH 与 CLIN 评审；未实现前不得对外宣称自动联动 |
+| `src/clinical/**` 除 `training.ts`（v0.3 已创建）、`tests/clinical/**`、`tests/clinical-kernel.test.ts`、`tests/clinicalFixture.ts` | CLIN（初始基线由 ARCH 落盘） | 纯机制/时间线/证据/权限内核与单测；新增动作/事件/状态字段先与 ARCH 改契约，功能/医学范围先与 MED/主智能体确认 |
+| `src/clinical/training.ts`（v0.4 已创建）、`tests/training.test.ts`（已创建）、`tests/training/**`、`docs/clinical/training.md` | TRAIN（初始基线由 ARCH 落盘） | 培训规则/轮转/权限交集/只读解锁；涉及 `kernel.ts` 共享语义须 CLIN 评审，新字段由 ARCH 改契约；UI/编辑器/正式内容/审校不写入本行路径 |
+| `src/engine/clinicalBridge.ts`、`src/engine/clinical/**`、未来 `src/engine/trainingBridge.ts`（未创建） | ENG（与 CLIN-103 / TRAIN-103 配对） | 临床动作/结局/培训轮转与叙事选择、持久变量/事实/线索、夜班拍点、 `nightAssignments` 应用、随机病例池候选过滤、跨夜归档的桥接；接口/效果字段/存档不变式先过 ADR、ARCH 与 CLIN/TRAIN 评审；未实现前不得对外宣称自动联动 |
 | `src/ui/clinical/**`、`tests/ui/clinical/**`、`docs/ui/clinical.md` | UI | 依赖公共内核与 ENG 桥接读模型；使用占位夹具做组件测试，正式内容接入由 ARCH 集成 |
 | `src/editor/clinical/**`、`content/drafts/clinical/**`、`docs/editor/clinical.md` | EDITOR | 依赖稳定临床 schema/校验；只产草稿，不直接写正式临床内容或批准审校 |
+| `src/editor/training/**`、`content/drafts/training/**`、`docs/editor/training.md` | EDITOR | 依赖 `trainingSchema` 与公共校验；只产草稿，不自动应用排班/不写正式内容或批准审校 |
 | `content/clinical/**`、`content/bible/clinical/**`、`docs/narrative/clinical/**`、`tests/narrative/clinical/**` | NAR | 等 MED 审校与 ARCH 装配器/合同；不得复制机制夹具当正式病例；`approved` 依审校结论 |
+| `content/bible/training/**`、`docs/narrative/training/**`、`tests/narrative/training/**`、正式培训分片（位于 `content/clinical/**` 下） | NAR | 先经 MED 审校岗位/带教/时长边界，装配器由 ARCH 后续提供；不得把占位规则冒称真实规培制度 |
 | `content/reviews/clinical/**`、`docs/medical/clinical/**`、`scripts/medical/clinical/**`、`tests/medical/clinical/**` | MED | 审校清单与台账；脚本纳入检查链前由 ARCH/QA 评审 |
+| `content/reviews/training/**`、`docs/medical/training/**`、`scripts/medical/training/**`、`tests/medical/training/**` | MED | 审校岗位权限上界、请示触发、带教职责与等待/轮转安全边界；不写内核 |
 | `tests/qa/clinical/**`、`tests/e2e/clinical/**`、`docs/qa/clinical.md` | QA | 只调用公共 API/真实浏览器；依赖 ENG/CLIN/UI 可测入口，回归用例不代替所有者修复 |
+| `tests/qa/training/**`、`tests/e2e/training/**`、`docs/qa/training.md` | QA | 依赖 TRAIN/ENG/UI 公共入口；验证权限不放宽、等待边界、轮转原子性、存档/重载与只读解锁；桥接未实现前列为缺口 |
 
 ## 6. 提交前自检清单（每个工作包）
 
@@ -216,6 +240,7 @@ v0.3 中 `src/clinical/**` 归 CLIN（初始参考基线由 ARCH 落盘）；`sr
 - [ ] 未修改正式剧情中的医学表述（NAR 引用 MED 意见时留审校 ID）；未把未审校占位冒称正式结论。
 - [ ] 临床相关改动已标明是**机制占位**还是**经 MED 审校的正式内容**；未将 `tests/clinicalFixture.ts` 的占位时间/阈值/标签/处置写成医学事实或在 UI 中作为标准答案展示。
 - [ ] 若触及内核/桥接/存档，已记录实际测试的延迟/锁/时间窗/坏档等覆盖；未实现的长线回写、自动调度或临床效果未冒称已完成。
+- [ ] 培训相关改动已标明是**机制占位**还是**经 MED 审校的正式内容**；岗位/阶段权限只收紧不放宽，带教只是责任路由而非权限授予者；未把 `nightAssignments` 只读查询或 `unlockedCasePoolIds` 声明冒称自动换岗/抽池/长线回写。
 - [ ] 没有凭据/令牌/个人隐私/未授权素材入 diff；没有操作其他项目或 `D:/zhapi_hospital_research`。
 - [ ] 报告写清：完成项、变更文件、验证命令与结果、风险/未决、需要主智能体或 ARCH 处理的事项，并通过本人 `report.py` 交付。
 

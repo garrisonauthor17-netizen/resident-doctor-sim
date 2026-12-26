@@ -6,6 +6,7 @@ import type {
   ClinicalResultStatus,
 } from '../domain/clinical';
 import type { CaseSourceDefinition, ComparisonOperator, ReviewStatus } from './schema';
+import type { ClinicalTrainingCatalog } from './trainingSchema';
 
 /**
  * 科室 / 会诊 / 转诊与真实向诊断模拟的内容契约。
@@ -47,6 +48,11 @@ export interface ClinicalScenePlanDefinition {
   id: string;
   label: string;
   kind: ClinicalSceneKind;
+  /**
+   * v0.4：可选绑定规培计划。声明时 kind 必须为 rotation，轮转科室由培训计划
+   * 的岗位展开；不再要求重复写 rotationDepartmentIds（若写必须完全一致）。
+   */
+  trainingPlanId?: string;
   /** 急诊首诊或轮转的起点科室。 */
   entryDepartmentId: string;
   /** 轮转顺序；rotation 必填非空。急诊首诊可省略，或列出入科轮转/跨科暴露。 */
@@ -232,4 +238,6 @@ export interface ClinicalCatalog {
   vitalDefinitions: ClinicalVitalDefinition[];
   consultServices: ClinicalConsultServiceDefinition[];
   clinicalCases: ClinicalCaseDefinition[];
+  /** v0.4 可选；省略时与旧内容包完全兼容，运行态不产生 training 字段。 */
+  training?: ClinicalTrainingCatalog;
 }

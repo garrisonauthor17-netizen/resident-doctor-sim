@@ -4,6 +4,7 @@ import type {
   ClinicalEffectDefinition,
   ClinicalEvidenceContribution,
   ClinicalPredicate,
+  ClinicalEscalationRuleDefinition,
 } from '../content/clinicalSchema';
 import type { ComparisonOperator } from '../content/schema';
 import {
@@ -18,6 +19,8 @@ import {
   type ClinicalRunState,
   type ClinicalTransitionErrorCode,
 } from '../domain/clinical';
+import { CLINICAL_TRAINING_STATE_VERSION } from '../domain/training';
+import { resolveActiveTrainingContext } from './training';
 
 /**
  * 临床 reference kernel：纯函数、确定性、分钟级。
@@ -224,30 +227,76 @@ function applyEvidence(
   }
 }
 
+export type ClinicalPermissionRestriction =
+  | 'role'
+  | 'training-stage'
+  | 'training-rotation';
+
+export interface ClinicalPermissionDecision {
+  allowed: boolean;
+  reason: 'allowed' | 'missing-base-permission' | 'mandatory-escalation-required';
+  unmetRuleIds: string[];
+  requiredConsultServiceIds: string[];
+  /** 解除未满足规则需要联络的上级/带教 id；仅当前岗位培训规则贡献，去重保序。 */
+  requiredSupervisorIds: string[];
+  /** 有效动作白名单来自角色、培训阶段或当前岗位中的哪一层。 */
+  restrictedBy?: ClinicalPermissionRestriction;
+  /** 当前生效的培训岗位；未绑定培训计划时省略。 */
+  activeTrainingRotationId?: string;
+}
+
 function permissionDecisionInternal(
   state: ClinicalRunState,
   catalog: ClinicalCatalog,
   encounterId: string,
   actionKind: ClinicalActionKind,
-): {
-  allowed: boolean;
-  reason: 'allowed' | 'missing-base-permission' | 'mandatory-escalation-required';
-  unmetRuleIds: string[];
-  requiredConsultServiceIds: string[];
-} {
+): ClinicalPermissionDecision {
   const encounter = requireEncounter(state, encounterId);
+  const trainingContext = resolveActiveTrainingContext(state, catalog);
+  if ((catalog.training !== undefined || state.training !== undefined) && !trainingContext) {
+    fail(
+      'INVALID_CLINICAL_STATE',
+      '培训目录或运行态不完整，无法确定当前轮转岗位与权限。',
+      encounterId,
+    );
+  }
+  const activeTrainingRotationId = trainingContext?.rotation.id;
   const role = catalog.roles.find((item) => item.id === catalog.permissionPolicy.playerRoleId);
+  let restrictedBy: ClinicalPermissionRestriction | undefined;
   if (!role?.permissions.includes(actionKind)) {
+    restrictedBy = 'role';
+  } else if (trainingContext && !trainingContext.stage.permittedActionKinds.includes(actionKind)) {
+    restrictedBy = 'training-stage';
+  } else if (
+    trainingContext &&
+    !trainingContext.rotation.permittedActionKinds.includes(actionKind)
+  ) {
+    restrictedBy = 'training-rotation';
+  }
+  if (restrictedBy !== undefined) {
     return {
       allowed: false,
       reason: 'missing-base-permission',
       unmetRuleIds: [],
       requiredConsultServiceIds: [],
+      requiredSupervisorIds: [],
+      restrictedBy,
+      ...(activeTrainingRotationId !== undefined ? { activeTrainingRotationId } : {}),
     };
+  }
+  const applicableRules: {
+    rule: ClinicalEscalationRuleDefinition;
+    supervisorId?: string;
+  }[] = catalog.permissionPolicy.mandatoryEscalations.map((rule) => ({ rule }));
+  if (trainingContext) {
+    for (const rule of trainingContext.rotation.escalationRules) {
+      applicableRules.push({ rule, supervisorId: rule.supervisorId });
+    }
   }
   const unmetRuleIds: string[] = [];
   const requiredConsultServiceIds: string[] = [];
-  for (const rule of catalog.permissionPolicy.mandatoryEscalations) {
+  const requiredSupervisorIds: string[] = [];
+  for (const { rule, supervisorId } of applicableRules) {
     if (!rule.actionKinds.includes(actionKind)) continue;
     if (
       rule.when !== undefined &&
@@ -272,6 +321,9 @@ function permissionDecisionInternal(
       if (!requiredConsultServiceIds.includes(rule.requiredConsultServiceId)) {
         requiredConsultServiceIds.push(rule.requiredConsultServiceId);
       }
+      if (supervisorId !== undefined && !requiredSupervisorIds.includes(supervisorId)) {
+        requiredSupervisorIds.push(supervisorId);
+      }
     }
   }
   if (unmetRuleIds.length > 0) {
@@ -280,6 +332,8 @@ function permissionDecisionInternal(
       reason: 'mandatory-escalation-required',
       unmetRuleIds,
       requiredConsultServiceIds,
+      requiredSupervisorIds,
+      ...(activeTrainingRotationId !== undefined ? { activeTrainingRotationId } : {}),
     };
   }
   return {
@@ -287,6 +341,8 @@ function permissionDecisionInternal(
     reason: 'allowed',
     unmetRuleIds: [],
     requiredConsultServiceIds: [],
+    requiredSupervisorIds: [],
+    ...(activeTrainingRotationId !== undefined ? { activeTrainingRotationId } : {}),
   };
 }
 
@@ -299,7 +355,7 @@ export function getClinicalPermissionDecision(
   catalog: ClinicalCatalog,
   encounterId: string,
   actionKind: ClinicalActionKind,
-): ReturnType<typeof permissionDecisionInternal> {
+): ClinicalPermissionDecision {
   return permissionDecisionInternal(state, catalog, encounterId, actionKind);
 }
 
@@ -312,11 +368,21 @@ function assertPermission(
   const decision = permissionDecisionInternal(state, catalog, encounterId, actionKind);
   if (decision.allowed) return;
   if (decision.reason === 'missing-base-permission') {
-    fail('PERMISSION_DENIED', `主角角色没有 "${actionKind}" 的基础权限。`, encounterId);
+    const scope =
+      decision.restrictedBy === 'training-stage'
+        ? '当前培训阶段'
+        : decision.restrictedBy === 'training-rotation'
+          ? '当前轮转岗位'
+          : '主角角色';
+    fail('PERMISSION_DENIED', `${scope}没有 "${actionKind}" 的基础权限。`, encounterId);
   }
+  const supervisors =
+    decision.requiredSupervisorIds.length > 0
+      ? `；需联络上级/带教：${decision.requiredSupervisorIds.join(', ')}`
+      : '';
   throw new ClinicalTransitionError(
     'MANDATORY_ESCALATION_REQUIRED',
-    `动作 "${actionKind}" 需要先完成会诊：${decision.unmetRuleIds.join(', ')}。`,
+    `动作 "${actionKind}" 需要先完成会诊：${decision.unmetRuleIds.join(', ')}${supervisors}。`,
     { encounterId, ruleIds: decision.unmetRuleIds },
   );
 }
@@ -574,6 +640,22 @@ export function advanceClinicalTime(
 export function createClinicalRunState(catalog: ClinicalCatalog): ClinicalRunState {
   const plan = catalog.scenePlans.find((item) => item.id === catalog.entryScenePlanId);
   if (!plan) fail('UNKNOWN_SCENE_PLAN', `入口场景计划 "${catalog.entryScenePlanId}" 不存在。`);
+  const trainingPlan = plan.trainingPlanId
+    ? catalog.training?.plans.find((item) => item.id === plan.trainingPlanId)
+    : undefined;
+  if (plan.trainingPlanId !== undefined && !trainingPlan) {
+    fail('INVALID_CLINICAL_STATE', `培训计划 "${plan.trainingPlanId}" 不存在，无法初始化临床运行态。`);
+  }
+  if (catalog.training !== undefined && !trainingPlan) {
+    fail(
+      'INVALID_CLINICAL_STATE',
+      '内容包声明了 training；入口场景计划必须绑定有效的 trainingPlanId。',
+    );
+  }
+  const firstTrainingRotationId = trainingPlan?.rotationIds[0];
+  if (trainingPlan && firstTrainingRotationId === undefined) {
+    fail('INVALID_CLINICAL_STATE', `培训计划 "${trainingPlan.id}" 至少需要一个轮转岗位。`);
+  }
   return {
     schemaVersion: CLINICAL_RUN_SCHEMA_VERSION,
     planId: plan.id,
@@ -584,6 +666,17 @@ export function createClinicalRunState(catalog: ClinicalCatalog): ClinicalRunSta
       currentDepartmentId: plan.entryDepartmentId,
       visitedDepartmentIds: [plan.entryDepartmentId],
     },
+    ...(trainingPlan && firstTrainingRotationId !== undefined
+      ? {
+          training: {
+            schemaVersion: CLINICAL_TRAINING_STATE_VERSION,
+            planId: trainingPlan.id,
+            rotationIndex: 0,
+            currentRotationId: firstTrainingRotationId,
+            visitedRotationIds: [firstTrainingRotationId],
+          },
+        }
+      : {}),
     encounterOrder: [],
     encounters: {},
     journal: [],
@@ -597,6 +690,19 @@ export function getClinicalRotationSequence(
 ): string[] {
   const plan = catalog.scenePlans.find((item) => item.id === planId);
   if (!plan) fail('UNKNOWN_SCENE_PLAN', `场景计划 "${planId}" 不存在。`);
+  if (plan.trainingPlanId !== undefined) {
+    const trainingPlan = catalog.training?.plans.find((item) => item.id === plan.trainingPlanId);
+    if (!trainingPlan) {
+      fail('INVALID_CLINICAL_STATE', `培训计划 "${plan.trainingPlanId}" 不存在。`);
+    }
+    return trainingPlan.rotationIds.map((rotationId) => {
+      const rotation = catalog.training?.rotations.find((item) => item.id === rotationId);
+      if (!rotation) {
+        fail('INVALID_CLINICAL_STATE', `培训岗位 "${rotationId}" 不存在。`);
+      }
+      return rotation.departmentId;
+    });
+  }
   return [plan.entryDepartmentId, ...(plan.rotationDepartmentIds ?? [])];
 }
 
@@ -618,6 +724,21 @@ export function advanceClinicalRotation(
   if (nextDepartment === undefined) fail('ROTATION_AT_END', '当前场景计划没有下一轮转科室。');
   next.rotation.currentDepartmentId = nextDepartment;
   next.rotation.visitedDepartmentIds.push(next.rotation.currentDepartmentId);
+  if (next.training) {
+    const trainingPlan = catalog.training?.plans.find((item) => item.id === next.training?.planId);
+    const nextTrainingRotationId = trainingPlan?.rotationIds[next.rotation.stepIndex];
+    if (!trainingPlan || nextTrainingRotationId === undefined) {
+      fail('INVALID_CLINICAL_STATE', '培训计划与场景轮转顺序不同步，无法推进培训状态。');
+    }
+    next.training = {
+      ...next.training,
+      rotationIndex: next.rotation.stepIndex,
+      currentRotationId: nextTrainingRotationId,
+      visitedRotationIds: [...next.training.visitedRotationIds, nextTrainingRotationId],
+    };
+  } else if (catalog.training !== undefined) {
+    fail('INVALID_CLINICAL_STATE', '存在培训目录，但当前临床运行态缺少 training 状态。');
+  }
   eventAt(next, 'rotation-advanced', undefined, next.rotation.currentDepartmentId);
   return next;
 }

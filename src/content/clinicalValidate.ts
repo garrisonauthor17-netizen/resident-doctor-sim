@@ -4,6 +4,7 @@ import {
   CLINICAL_HYPOTHESIS_STATUSES,
   CLINICAL_RESULT_AUDITS,
   CLINICAL_RESULT_STATUSES,
+  type ClinicalActionKind,
 } from '../domain/clinical';
 import {
   CLINICAL_SCENE_KINDS,
@@ -43,6 +44,7 @@ interface HypothesisShape {
 export function validateClinicalCatalog(
   input: unknown,
   root = 'clinical',
+  knownNightIds?: ReadonlySet<string>,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const add = (code: string, path: string, message: string): void => {
@@ -77,6 +79,7 @@ export function validateClinicalCatalog(
   }
 
   const roleIds = new Set<string>();
+  const rolePermissions = new Map<string, Set<ClinicalActionKind>>();
   for (const [index, raw] of arrayAt(input, 'roles', `${root}.roles`).entries()) {
     const path = `${root}.roles[${index}]`;
     if (!isRecord(raw) || !isText(raw.id) || !isText(raw.label) || !Array.isArray(raw.permissions)) {
@@ -86,6 +89,7 @@ export function validateClinicalCatalog(
     if (roleIds.has(raw.id)) add('DUPLICATE_CLINICAL_ROLE', `${path}.id`, `角色 "${raw.id}" 重复。`);
     roleIds.add(raw.id);
     const seen = new Set<string>();
+    const granted = new Set<ClinicalActionKind>();
     for (const [permissionIndex, permission] of raw.permissions.entries()) {
       if (!isEnum(permission, CLINICAL_ACTION_KINDS)) {
         add('INVALID_CLINICAL_PERMISSION', `${path}.permissions[${permissionIndex}]`, '未知的临床动作权限。');
@@ -93,9 +97,49 @@ export function validateClinicalCatalog(
         add('DUPLICATE_CLINICAL_PERMISSION', `${path}.permissions[${permissionIndex}]`, '权限重复。');
       } else {
         seen.add(permission);
+        granted.add(permission);
+      }
+    }
+    if (!rolePermissions.has(raw.id)) rolePermissions.set(raw.id, granted);
+  }
+
+  // 培训目录在 scenePlans 之前先做只读预扫描，以便校验可选 trainingPlanId 的绑定。
+  const trainingInput = input.training;
+  const trainingPlanRotationIds = new Map<string, string[]>();
+  const trainingRotationDepartments = new Map<string, string>();
+  if (isRecord(trainingInput)) {
+    if (Array.isArray(trainingInput.rotations)) {
+      for (const raw of trainingInput.rotations) {
+        if (
+          isRecord(raw) &&
+          isText(raw.id) &&
+          isText(raw.departmentId) &&
+          !trainingRotationDepartments.has(raw.id)
+        ) {
+          trainingRotationDepartments.set(raw.id, raw.departmentId);
+        }
+      }
+    }
+    if (Array.isArray(trainingInput.plans)) {
+      for (const raw of trainingInput.plans) {
+        if (
+          isRecord(raw) &&
+          isText(raw.id) &&
+          Array.isArray(raw.rotationIds) &&
+          raw.rotationIds.every(isText) &&
+          !trainingPlanRotationIds.has(raw.id)
+        ) {
+          trainingPlanRotationIds.set(raw.id, [...raw.rotationIds]);
+        }
       }
     }
   }
+  const trainingPlanDepartmentSequence = (planId: string): string[] | undefined => {
+    const rotationIds = trainingPlanRotationIds.get(planId);
+    if (!rotationIds) return undefined;
+    const sequence = rotationIds.map((id) => trainingRotationDepartments.get(id));
+    return sequence.every((id): id is string => id !== undefined) ? sequence : undefined;
+  };
 
   const planIds = new Set<string>();
   for (const [index, raw] of arrayAt(input, 'scenePlans', `${root}.scenePlans`).entries()) {
@@ -115,11 +159,36 @@ export function validateClinicalCatalog(
     if (!isInt(raw.reassessmentMinutes, 1)) {
       add('INVALID_SCENE_PLAN', `${path}.reassessmentMinutes`, 'reassessmentMinutes 必须是 >=1 的整数。');
     }
+    const trainingPlanId = raw.trainingPlanId;
+    if (trainingPlanId !== undefined) {
+      if (!isText(trainingPlanId)) {
+        add('INVALID_SCENE_PLAN', `${path}.trainingPlanId`, 'trainingPlanId 必须是非空字符串。');
+      } else if (raw.kind !== 'rotation') {
+        add('INVALID_SCENE_PLAN', `${path}.trainingPlanId`, '只有 rotation 场景计划可以绑定 trainingPlanId。');
+      } else if (!isRecord(trainingInput)) {
+        add('UNKNOWN_TRAINING_PLAN', `${path}.trainingPlanId`, '绑定培训计划但内容包没有 training 目录。');
+      } else if (!trainingPlanRotationIds.has(trainingPlanId)) {
+        add('UNKNOWN_TRAINING_PLAN', `${path}.trainingPlanId`, '培训计划未声明或结构非法。');
+      } else {
+        const sequence = trainingPlanDepartmentSequence(trainingPlanId);
+        if (sequence && sequence.length > 0 && raw.entryDepartmentId !== sequence[0]) {
+          add(
+            'TRAINING_PLAN_DEPARTMENT_MISMATCH',
+            `${path}.entryDepartmentId`,
+            '入口科室必须等于培训计划首个轮转岗位的科室。',
+          );
+        }
+      }
+    }
     if (raw.rotationDepartmentIds !== undefined) {
       if (!Array.isArray(raw.rotationDepartmentIds)) {
         add('INVALID_SCENE_PLAN', `${path}.rotationDepartmentIds`, 'rotationDepartmentIds 必须是数组。');
       } else {
-        if (raw.kind === 'rotation' && raw.rotationDepartmentIds.length === 0) {
+        if (
+          raw.kind === 'rotation' &&
+          trainingPlanId === undefined &&
+          raw.rotationDepartmentIds.length === 0
+        ) {
           add('INVALID_SCENE_PLAN', `${path}.rotationDepartmentIds`, 'rotation 场景必须至少有一个轮转科室。');
         }
         for (const [idIndex, departmentId] of raw.rotationDepartmentIds.entries()) {
@@ -127,8 +196,22 @@ export function validateClinicalCatalog(
             add('UNKNOWN_DEPARTMENT', `${path}.rotationDepartmentIds[${idIndex}]`, '轮转科室未声明。');
           }
         }
+        if (isText(trainingPlanId)) {
+          const sequence = trainingPlanDepartmentSequence(trainingPlanId);
+          if (
+            sequence &&
+            (raw.rotationDepartmentIds.length !== sequence.length ||
+              raw.rotationDepartmentIds.some((departmentId, idIndex) => departmentId !== sequence[idIndex]))
+          ) {
+            add(
+              'TRAINING_PLAN_DEPARTMENT_MISMATCH',
+              `${path}.rotationDepartmentIds`,
+              '若显式填写 rotationDepartmentIds，必须与培训计划展开的科室序列完全一致。',
+            );
+          }
+        }
       }
-    } else if (raw.kind === 'rotation') {
+    } else if (raw.kind === 'rotation' && trainingPlanId === undefined) {
       add('INVALID_SCENE_PLAN', `${path}.rotationDepartmentIds`, 'rotation 场景必须声明轮转科室。');
     }
   }
@@ -497,26 +580,27 @@ export function validateClinicalCatalog(
     void assessmentIds;
   }
 
+  // 全局策略与规培岗位规则共享同一受限条件语法：不绑定具体病例的 flag/vital 及其组合。
+  const checkPolicyPredicate = (raw: unknown, path: string, depth = 0): void => {
+    if (depth > 32 || !isRecord(raw)) {
+      add('INVALID_ESCALATION_RULE', path, 'when 必须是嵌套不超过 32 层的全局临床条件。');
+      return;
+    }
+    if (raw.type === 'all' || raw.type === 'any') {
+      if (!Array.isArray(raw.conditions)) add('INVALID_ESCALATION_RULE', `${path}.conditions`, 'conditions 必须是数组。');
+      else raw.conditions.forEach((child, childIndex) => checkPolicyPredicate(child, `${path}.conditions[${childIndex}]`, depth + 1));
+    } else if (raw.type === 'not') {
+      checkPolicyPredicate(raw.condition, `${path}.condition`, depth + 1);
+    } else if (raw.type === 'flag') {
+      if (!isText(raw.flagId) || (raw.value !== undefined && typeof raw.value !== 'boolean')) add('INVALID_ESCALATION_RULE', path, 'flag 条件非法。');
+    } else if (raw.type === 'vital') {
+      if (!isText(raw.vitalId) || !vitalBounds.has(raw.vitalId) || !isEnum(raw.operator, COMPARISON_OPERATORS) || !isFinite(raw.value)) add('INVALID_ESCALATION_RULE', path, 'vital 条件非法。');
+    } else {
+      // 全局权限策略不绑定具体病例；finding/hypothesis/consult 属于病例局部条件，不能用于这里。
+      add('INVALID_ESCALATION_RULE', path, '全局强制会诊规则只能使用 all / any / not / flag / vital。');
+    }
+  };
   if (isRecord(policy) && isText(policy.playerRoleId) && roleIds.has(policy.playerRoleId)) {
-    const checkPolicyPredicate = (raw: unknown, path: string, depth = 0): void => {
-      if (depth > 32 || !isRecord(raw)) {
-        add('INVALID_ESCALATION_RULE', path, 'when 必须是嵌套不超过 32 层的全局临床条件。');
-        return;
-      }
-      if (raw.type === 'all' || raw.type === 'any') {
-        if (!Array.isArray(raw.conditions)) add('INVALID_ESCALATION_RULE', `${path}.conditions`, 'conditions 必须是数组。');
-        else raw.conditions.forEach((child, childIndex) => checkPolicyPredicate(child, `${path}.conditions[${childIndex}]`, depth + 1));
-      } else if (raw.type === 'not') {
-        checkPolicyPredicate(raw.condition, `${path}.condition`, depth + 1);
-      } else if (raw.type === 'flag') {
-        if (!isText(raw.flagId) || (raw.value !== undefined && typeof raw.value !== 'boolean')) add('INVALID_ESCALATION_RULE', path, 'flag 条件非法。');
-      } else if (raw.type === 'vital') {
-        if (!isText(raw.vitalId) || !vitalBounds.has(raw.vitalId) || !isEnum(raw.operator, COMPARISON_OPERATORS) || !isFinite(raw.value)) add('INVALID_ESCALATION_RULE', path, 'vital 条件非法。');
-      } else {
-        // 全局权限策略不绑定具体病例；finding/hypothesis/consult 属于病例局部条件，不能用于这里。
-        add('INVALID_ESCALATION_RULE', path, '全局强制会诊规则只能使用 all / any / not / flag / vital。');
-      }
-    };
     const rawRules = arrayAt(policy, 'mandatoryEscalations', `${root}.permissionPolicy.mandatoryEscalations`);
     const ruleIds = new Set<string>();
     for (const [index, raw] of rawRules.entries()) {
@@ -556,6 +640,424 @@ export function validateClinicalCatalog(
       }
       if (raw.when === undefined) continue;
       checkPolicyPredicate(raw.when, `${path}.when`);
+    }
+  }
+
+  const rawTraining = input.training;
+  if (rawTraining !== undefined) {
+    if (!isRecord(rawTraining)) {
+      add('INVALID_TRAINING_CATALOG', `${root}.training`, 'training 必须是对象。');
+    } else {
+      const trainingRoot = `${root}.training`;
+      const playerRolePermissions =
+        isRecord(policy) && isText(policy.playerRoleId)
+          ? rolePermissions.get(policy.playerRoleId)
+          : undefined;
+      const readActionKinds = (
+        raw: unknown,
+        path: string,
+        invalidCode: string,
+      ): Set<ClinicalActionKind> => {
+        const kinds = new Set<ClinicalActionKind>();
+        if (!Array.isArray(raw)) {
+          add(invalidCode, path, '动作白名单必须是数组。');
+          return kinds;
+        }
+        for (const [index, kind] of raw.entries()) {
+          if (!isEnum(kind, CLINICAL_ACTION_KINDS)) {
+            add(invalidCode, `${path}[${index}]`, '未知的临床动作。');
+          } else if (kinds.has(kind)) {
+            add('DUPLICATE_TRAINING_PERMISSION', `${path}[${index}]`, `动作 "${kind}" 重复。`);
+          } else {
+            kinds.add(kind);
+          }
+        }
+        return kinds;
+      };
+
+      const stagePermissions = new Map<string, Set<ClinicalActionKind>>();
+      const rawStages = arrayAt(rawTraining, 'stages', `${trainingRoot}.stages`);
+      for (const [index, raw] of rawStages.entries()) {
+        const path = `${trainingRoot}.stages[${index}]`;
+        if (
+          !isRecord(raw) ||
+          !isText(raw.id) ||
+          !isText(raw.label) ||
+          !Array.isArray(raw.permittedActionKinds)
+        ) {
+          add('INVALID_TRAINING_STAGE', path, '培训阶段必须有 id、label 与 permittedActionKinds 数组。');
+          continue;
+        }
+        if (stagePermissions.has(raw.id)) {
+          add('DUPLICATE_TRAINING_STAGE', `${path}.id`, `培训阶段 "${raw.id}" 重复。`);
+          continue;
+        }
+        if (raw.description !== undefined && typeof raw.description !== 'string') {
+          add('INVALID_TRAINING_STAGE', `${path}.description`, 'description 必须是字符串。');
+        }
+        const permissions = readActionKinds(
+          raw.permittedActionKinds,
+          `${path}.permittedActionKinds`,
+          'INVALID_TRAINING_PERMISSION',
+        );
+        if (playerRolePermissions) {
+          for (const kind of permissions) {
+            if (!playerRolePermissions.has(kind)) {
+              add(
+                'TRAINING_PERMISSION_EXCEEDS_ROLE',
+                `${path}.permittedActionKinds`,
+                `阶段 "${raw.id}" 授予了主角角色没有的动作 "${kind}"。`,
+              );
+            }
+          }
+        }
+        stagePermissions.set(raw.id, permissions);
+      }
+
+      const supervisorIds = new Set<string>();
+      const rawSupervisors = arrayAt(rawTraining, 'supervisors', `${trainingRoot}.supervisors`);
+      for (const [index, raw] of rawSupervisors.entries()) {
+        const path = `${trainingRoot}.supervisors[${index}]`;
+        if (
+          !isRecord(raw) ||
+          !isText(raw.id) ||
+          !isText(raw.label) ||
+          !isText(raw.roleLabel) ||
+          !Array.isArray(raw.departmentIds)
+        ) {
+          add('INVALID_TRAINING_SUPERVISOR', path, '带教/上级必须有 id、label、roleLabel 与 departmentIds 数组。');
+          continue;
+        }
+        if (supervisorIds.has(raw.id)) {
+          add('DUPLICATE_TRAINING_SUPERVISOR', `${path}.id`, `带教/上级 "${raw.id}" 重复。`);
+          continue;
+        }
+        supervisorIds.add(raw.id);
+        if (raw.departmentIds.length === 0) {
+          add('INVALID_TRAINING_SUPERVISOR', `${path}.departmentIds`, '至少声明一个所属科室。');
+        }
+        for (const [departmentIndex, departmentId] of raw.departmentIds.entries()) {
+          if (!isText(departmentId) || !departIds.has(departmentId)) {
+            add('UNKNOWN_DEPARTMENT', `${path}.departmentIds[${departmentIndex}]`, '带教/上级所属科室未声明。');
+          }
+        }
+      }
+
+      const poolIds = new Set<string>();
+      const rawPools = arrayAt(rawTraining, 'casePools', `${trainingRoot}.casePools`);
+      for (const [index, raw] of rawPools.entries()) {
+        const path = `${trainingRoot}.casePools[${index}]`;
+        if (
+          !isRecord(raw) ||
+          !isText(raw.id) ||
+          !isText(raw.label) ||
+          !Array.isArray(raw.clinicalCaseIds) ||
+          raw.clinicalCaseIds.length === 0
+        ) {
+          add('INVALID_TRAINING_CASE_POOL', path, '培训病例池必须有 id、label 与非空的 clinicalCaseIds 数组。');
+          continue;
+        }
+        if (poolIds.has(raw.id)) {
+          add('DUPLICATE_TRAINING_CASE_POOL', `${path}.id`, `培训病例池 "${raw.id}" 重复。`);
+          continue;
+        }
+        poolIds.add(raw.id);
+        if (raw.description !== undefined && typeof raw.description !== 'string') {
+          add('INVALID_TRAINING_CASE_POOL', `${path}.description`, 'description 必须是字符串。');
+        }
+        const seenCases = new Set<string>();
+        for (const [caseIndex, caseId] of raw.clinicalCaseIds.entries()) {
+          const casePath = `${path}.clinicalCaseIds[${caseIndex}]`;
+          if (!isText(caseId) || !caseIds.has(caseId)) {
+            add('UNKNOWN_CLINICAL_CASE', casePath, '培训病例池引用了未声明的临床病例。');
+          } else if (seenCases.has(caseId)) {
+            add('INVALID_TRAINING_CASE_POOL', casePath, `临床病例 "${caseId}" 在池内重复。`);
+          } else {
+            seenCases.add(caseId);
+          }
+        }
+        if (raw.contentTags !== undefined) {
+          if (
+            !Array.isArray(raw.contentTags) ||
+            raw.contentTags.some((tag) => !isText(tag)) ||
+            new Set(raw.contentTags).size !== raw.contentTags.length
+          ) {
+            add('INVALID_TRAINING_CASE_POOL', `${path}.contentTags`, 'contentTags 必须是无重复的非空字符串数组。');
+          }
+        }
+      }
+
+      const rotationIds = new Set<string>();
+      const rawRotations = arrayAt(rawTraining, 'rotations', `${trainingRoot}.rotations`);
+      for (const [index, raw] of rawRotations.entries()) {
+        const path = `${trainingRoot}.rotations[${index}]`;
+        if (
+          !isRecord(raw) ||
+          !isText(raw.id) ||
+          !isText(raw.label) ||
+          !isText(raw.stageId) ||
+          !isText(raw.departmentId) ||
+          !Array.isArray(raw.supervisorIds) ||
+          !Array.isArray(raw.permittedActionKinds) ||
+          !Array.isArray(raw.unlockedCasePoolIds) ||
+          !Array.isArray(raw.escalationRules)
+        ) {
+          add(
+            'INVALID_TRAINING_ROTATION',
+            path,
+            '轮转岗位必须有 id、label、stageId、departmentId、supervisorIds、permittedActionKinds、unlockedCasePoolIds 与 escalationRules。',
+          );
+          continue;
+        }
+        if (rotationIds.has(raw.id)) {
+          add('DUPLICATE_TRAINING_ROTATION', `${path}.id`, `轮转岗位 "${raw.id}" 重复。`);
+          continue;
+        }
+        rotationIds.add(raw.id);
+        if (raw.description !== undefined && typeof raw.description !== 'string') {
+          add('INVALID_TRAINING_ROTATION', `${path}.description`, 'description 必须是字符串。');
+        }
+        const stageSet = stagePermissions.get(raw.stageId);
+        if (!stageSet) {
+          add('UNKNOWN_TRAINING_STAGE', `${path}.stageId`, '培训阶段未声明或结构非法。');
+        }
+        if (!departIds.has(raw.departmentId)) {
+          add('UNKNOWN_DEPARTMENT', `${path}.departmentId`, '轮转科室未声明。');
+        }
+        if (raw.supervisorIds.length === 0) {
+          add('INVALID_TRAINING_ROTATION', `${path}.supervisorIds`, '轮转岗位至少需要一位可联络的上级/带教。');
+        }
+        const rotationSupervisorIds = new Set<string>();
+        for (const [supervisorIndex, supervisorId] of raw.supervisorIds.entries()) {
+          const supervisorPath = `${path}.supervisorIds[${supervisorIndex}]`;
+          if (!isText(supervisorId) || !supervisorIds.has(supervisorId)) {
+            add('UNKNOWN_TRAINING_SUPERVISOR', supervisorPath, '带教/上级未声明。');
+          } else if (rotationSupervisorIds.has(supervisorId)) {
+            add('INVALID_TRAINING_ROTATION', supervisorPath, `带教/上级 "${supervisorId}" 重复。`);
+          } else {
+            rotationSupervisorIds.add(supervisorId);
+          }
+        }
+        const rotationPermissions = readActionKinds(
+          raw.permittedActionKinds,
+          `${path}.permittedActionKinds`,
+          'INVALID_TRAINING_PERMISSION',
+        );
+        for (const kind of rotationPermissions) {
+          if (stageSet && !stageSet.has(kind)) {
+            add(
+              'TRAINING_PERMISSION_EXCEEDS_STAGE',
+              `${path}.permittedActionKinds`,
+              `轮转岗位 "${raw.id}" 的动作 "${kind}" 超出所属培训阶段白名单。`,
+            );
+          }
+          if (playerRolePermissions && !playerRolePermissions.has(kind)) {
+            add(
+              'TRAINING_PERMISSION_EXCEEDS_ROLE',
+              `${path}.permittedActionKinds`,
+              `轮转岗位 "${raw.id}" 的动作 "${kind}" 超出主角角色白名单。`,
+            );
+          }
+        }
+        const unlockedPools = new Set<string>();
+        for (const [poolIndex, poolId] of raw.unlockedCasePoolIds.entries()) {
+          const poolPath = `${path}.unlockedCasePoolIds[${poolIndex}]`;
+          if (!isText(poolId) || !poolIds.has(poolId)) {
+            add('UNKNOWN_TRAINING_CASE_POOL', poolPath, '培训病例池未声明。');
+          } else if (unlockedPools.has(poolId)) {
+            add('INVALID_TRAINING_ROTATION', poolPath, `培训病例池 "${poolId}" 重复解锁。`);
+          } else {
+            unlockedPools.add(poolId);
+          }
+        }
+        const seenEscalationIds = new Set<string>();
+        for (const [ruleIndex, rawRule] of raw.escalationRules.entries()) {
+          const rulePath = `${path}.escalationRules[${ruleIndex}]`;
+          if (
+            !isRecord(rawRule) ||
+            !isText(rawRule.id) ||
+            !isText(rawRule.reasonCode) ||
+            !isText(rawRule.supervisorId) ||
+            !isText(rawRule.requiredConsultServiceId) ||
+            !serviceIds.has(rawRule.requiredConsultServiceId) ||
+            !Array.isArray(rawRule.actionKinds) ||
+            rawRule.actionKinds.length === 0 ||
+            rawRule.actionKinds.some((kind) => !isEnum(kind, CLINICAL_ACTION_KINDS))
+          ) {
+            add(
+              'INVALID_TRAINING_ESCALATION',
+              rulePath,
+              '岗位强制请示规则需要 id、非空合法 actionKinds、reasonCode、supervisorId 与已声明的 requiredConsultServiceId。',
+            );
+            continue;
+          }
+          if (seenEscalationIds.has(rawRule.id)) {
+            add('DUPLICATE_TRAINING_ESCALATION', `${rulePath}.id`, `岗位规则 "${rawRule.id}" 重复。`);
+            continue;
+          }
+          seenEscalationIds.add(rawRule.id);
+          if (!supervisorIds.has(rawRule.supervisorId)) {
+            add('UNKNOWN_TRAINING_SUPERVISOR', `${rulePath}.supervisorId`, '规则指定的带教/上级未声明。');
+          } else if (!rotationSupervisorIds.has(rawRule.supervisorId)) {
+            add(
+              'TRAINING_ESCALATION_SUPERVISOR_NOT_IN_ROTATION',
+              `${rulePath}.supervisorId`,
+              '规则指定的带教/上级不在本岗位可联络名单中。',
+            );
+          }
+          if (!schedulableServiceIds.has(rawRule.requiredConsultServiceId)) {
+            add(
+              'UNSATISFIABLE_TRAINING_ESCALATION',
+              rulePath,
+              `岗位规则 "${rawRule.id}" 要求服务 "${rawRule.requiredConsultServiceId}"，但该服务没有能容纳响应时间的可用时段。`,
+            );
+          }
+          const ruleActionKinds = rawRule.actionKinds as ClinicalActionKind[];
+          for (const [kindIndex, actionKind] of ruleActionKinds.entries()) {
+            if (!rotationPermissions.has(actionKind)) {
+              add(
+                'TRAINING_ESCALATION_OUTSIDE_ROTATION',
+                `${rulePath}.actionKinds[${kindIndex}]`,
+                `岗位规则 "${rawRule.id}" 覆盖的动作 "${actionKind}" 不在本岗位基础白名单内，规则无法被触发。`,
+              );
+            }
+          }
+          // 与全局规则相同的保守静态门槛：每个可接触病例都必须有该服务的响应并授予规则动作，
+          // 否则一旦患者满足 when，强制请示将永远无法解除。培训目录只做包级保证，不声称已限制为当前池。
+          for (const [caseIndex, rawCase] of arrayAt(input, 'clinicalCases', `${root}.clinicalCases`).entries()) {
+            if (!isRecord(rawCase)) continue;
+            const responders = (Array.isArray(rawCase.consultResponses) ? rawCase.consultResponses : [])
+              .filter((response): response is Record<string, unknown> =>
+                isRecord(response) && response.serviceId === rawRule.requiredConsultServiceId,
+              );
+            const casePath = `${root}.clinicalCases[${caseIndex}]`;
+            if (responders.length === 0) {
+              add(
+                'UNSATISFIABLE_TRAINING_ESCALATION',
+                casePath,
+                `岗位规则 "${rawRule.id}" 要求服务 "${rawRule.requiredConsultServiceId}"，但本病例没有该服务的响应。`,
+              );
+              continue;
+            }
+            const granted = new Set(
+              responders.flatMap((response) =>
+                Array.isArray(response.grantsActionKinds) ? response.grantsActionKinds : [],
+              ),
+            );
+            for (const actionKind of ruleActionKinds) {
+              if (!granted.has(actionKind)) {
+                add(
+                  'UNSATISFIABLE_TRAINING_ESCALATION',
+                  casePath,
+                  `岗位规则 "${rawRule.id}" 要求解除 "${actionKind}" 的限制，但服务 "${rawRule.requiredConsultServiceId}" 的响应未授予该动作。`,
+                );
+              }
+            }
+          }
+          if (rawRule.when !== undefined) {
+            checkPolicyPredicate(rawRule.when, `${rulePath}.when`);
+          }
+        }
+      }
+
+      const trainingPlanIds = new Set<string>();
+      const rawTrainingPlans = arrayAt(rawTraining, 'plans', `${trainingRoot}.plans`);
+      for (const [index, raw] of rawTrainingPlans.entries()) {
+        const path = `${trainingRoot}.plans[${index}]`;
+        if (
+          !isRecord(raw) ||
+          !isText(raw.id) ||
+          !isText(raw.label) ||
+          !Array.isArray(raw.rotationIds) ||
+          raw.rotationIds.length === 0
+        ) {
+          add('INVALID_TRAINING_PLAN', path, '培训计划必须有 id、label 与非空的 rotationIds 数组。');
+          continue;
+        }
+        if (trainingPlanIds.has(raw.id)) {
+          add('DUPLICATE_TRAINING_PLAN', `${path}.id`, `培训计划 "${raw.id}" 重复。`);
+          continue;
+        }
+        trainingPlanIds.add(raw.id);
+        const seenRotations = new Set<string>();
+        for (const [rotationIndex, rotationId] of raw.rotationIds.entries()) {
+          const rotationPath = `${path}.rotationIds[${rotationIndex}]`;
+          if (!isText(rotationId) || !rotationIds.has(rotationId)) {
+            add('UNKNOWN_TRAINING_ROTATION', rotationPath, '培训计划引用了未声明的轮转岗位。');
+          } else if (seenRotations.has(rotationId)) {
+            add('INVALID_TRAINING_PLAN', rotationPath, `轮转岗位 "${rotationId}" 在计划内重复。`);
+          } else {
+            seenRotations.add(rotationId);
+          }
+        }
+      }
+      const entryPlanId = rawTraining.entryPlanId;
+      if (!isText(entryPlanId) || !trainingPlanIds.has(entryPlanId)) {
+        add('UNKNOWN_TRAINING_PLAN', `${trainingRoot}.entryPlanId`, '入口培训计划未声明或结构非法。');
+      } else if (isText(input.entryScenePlanId)) {
+        const entryScenePlanId = input.entryScenePlanId;
+        const entryScenePlan = Array.isArray(input.scenePlans)
+          ? input.scenePlans.find((item): item is RawRecord => isRecord(item) && item.id === entryScenePlanId)
+          : undefined;
+        if (!entryScenePlan || entryScenePlan.trainingPlanId !== entryPlanId) {
+          add(
+            'TRAINING_ENTRY_PLAN_MISMATCH',
+            `${root}.entryScenePlanId`,
+            '存在 training 时，入口场景计划必须绑定 training.entryPlanId。',
+          );
+        }
+      }
+
+      const seenAssignments = new Set<string>();
+      const rawAssignments = arrayAt(
+        rawTraining,
+        'nightAssignments',
+        `${trainingRoot}.nightAssignments`,
+      );
+      for (const [index, raw] of rawAssignments.entries()) {
+        const path = `${trainingRoot}.nightAssignments[${index}]`;
+        if (
+          !isRecord(raw) ||
+          !isText(raw.id) ||
+          !isText(raw.label) ||
+          !Array.isArray(raw.nightIds) ||
+          raw.nightIds.length === 0 ||
+          !Array.isArray(raw.planIds) ||
+          raw.planIds.length === 0
+        ) {
+          add('INVALID_TRAINING_NIGHT_ASSIGNMENT', path, '夜班培训绑定必须有 id、label 与非空的 nightIds、planIds 数组。');
+          continue;
+        }
+        if (seenAssignments.has(raw.id)) {
+          add('DUPLICATE_TRAINING_NIGHT_ASSIGNMENT', `${path}.id`, `夜班培训绑定 "${raw.id}" 重复。`);
+          continue;
+        }
+        seenAssignments.add(raw.id);
+        const seenNights = new Set<string>();
+        for (const [nightIndex, nightId] of raw.nightIds.entries()) {
+          const nightPath = `${path}.nightIds[${nightIndex}]`;
+          if (!isText(nightId)) {
+            add('INVALID_TRAINING_NIGHT_ASSIGNMENT', nightPath, '夜班 id 必须是非空字符串。');
+          } else if (knownNightIds && !knownNightIds.has(nightId)) {
+            add('UNKNOWN_NIGHT', nightPath, `夜班 "${nightId}" 未在当前内容包声明。`);
+          } else if (seenNights.has(nightId)) {
+            add('INVALID_TRAINING_NIGHT_ASSIGNMENT', nightPath, `夜班 "${nightId}" 重复。`);
+          } else {
+            seenNights.add(nightId);
+          }
+        }
+        const seenPlans = new Set<string>();
+        for (const [planIndex, planId] of raw.planIds.entries()) {
+          const planPath = `${path}.planIds[${planIndex}]`;
+          if (!isText(planId) || !trainingPlanIds.has(planId)) {
+            add('UNKNOWN_TRAINING_PLAN', planPath, '夜班培训绑定引用了未声明的培训计划。');
+          } else if (seenPlans.has(planId)) {
+            add('INVALID_TRAINING_NIGHT_ASSIGNMENT', planPath, `培训计划 "${planId}" 重复。`);
+          } else {
+            seenPlans.add(planId);
+          }
+        }
+      }
     }
   }
   if (!isText(input.entryScenePlanId) || !planIds.has(input.entryScenePlanId)) {

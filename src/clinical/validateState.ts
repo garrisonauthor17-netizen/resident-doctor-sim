@@ -6,6 +6,7 @@ import {
   CLINICAL_RUN_SCHEMA_VERSION,
   type ClinicalEncounterState,
 } from '../domain/clinical';
+import { CLINICAL_TRAINING_STATE_VERSION } from '../domain/training';
 import { getClinicalRotationSequence } from './kernel';
 
 export interface ClinicalStateIssue {
@@ -77,6 +78,69 @@ export function validateClinicalRunState(
           '已访问科室必须与入口至当前阶段的序列一致。',
         );
       }
+    }
+    if (plan.trainingPlanId !== undefined) {
+      const trainingPlan = catalog.training?.plans.find(
+        (item) => item.id === plan.trainingPlanId,
+      );
+      const training = input.training;
+      if (!trainingPlan) {
+        add('INVALID_CLINICAL_STATE', 'training', '场景计划绑定的培训计划未在内容包声明。');
+      } else if (!isRecord(training)) {
+        add('INVALID_CLINICAL_STATE', 'training', '绑定培训计划的临床运行态必须包含 training。');
+      } else {
+        check(
+          training.schemaVersion === CLINICAL_TRAINING_STATE_VERSION,
+          'CLINICAL_TRAINING_STATE_VERSION',
+          'training.schemaVersion',
+          '培训运行态版本不受支持。',
+        );
+        check(
+          training.planId === trainingPlan.id,
+          'INVALID_TRAINING_STATE',
+          'training.planId',
+          '培训运行态的计划与场景绑定不一致。',
+        );
+        const index = training.rotationIndex;
+        if (!isInt(index) || index >= trainingPlan.rotationIds.length) {
+          add('INVALID_TRAINING_STATE', 'training.rotationIndex', '培训岗位下标超出计划范围。');
+        } else {
+          check(
+            training.currentRotationId === trainingPlan.rotationIds[index],
+            'INVALID_TRAINING_STATE',
+            'training.currentRotationId',
+            '当前培训岗位与轮转下标不一致。',
+          );
+          check(
+            Array.isArray(training.visitedRotationIds) &&
+              training.visitedRotationIds.length === index + 1 &&
+              trainingPlan.rotationIds
+                .slice(0, index + 1)
+                .every((id, position) =>
+                  training.visitedRotationIds instanceof Array
+                    ? training.visitedRotationIds[position] === id
+                    : false,
+                ),
+            'INVALID_TRAINING_STATE',
+            'training.visitedRotationIds',
+            '培训岗位履历必须与计划前缀一致。',
+          );
+          if (isRecord(input.rotation)) {
+            check(
+              input.rotation.stepIndex === index,
+              'INVALID_TRAINING_STATE',
+              'training.rotationIndex',
+              '培训岗位下标必须与场景轮转步进同步。',
+            );
+          }
+        }
+      }
+    } else if (input.training !== undefined) {
+      add(
+        'INVALID_TRAINING_STATE',
+        'training',
+        '未绑定培训计划的场景运行态不应携带 training。',
+      );
     }
   }
 

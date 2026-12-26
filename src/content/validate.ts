@@ -1576,7 +1576,7 @@ export function validateContentPack(input: unknown): ValidationResult {
     }
   }
   if (input.clinical !== undefined) {
-    issues.push(...validateClinicalCatalog(input.clinical));
+    issues.push(...validateClinicalCatalog(input.clinical, 'clinical', nightIds));
   }
 
   return {
